@@ -1,5 +1,5 @@
-// Fills the V44 front door's evidence placeholders from status.json at build and dev time,
-// so the published page and the published record can never disagree.
+// Fills the front door's evidence placeholders (V45 at /, and the preserved V44 edition at /v44/) from status.json
+// at build and dev time, so the published pages and the published record can never disagree.
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -86,7 +86,8 @@ export function checkStatus(status) {
   return status;
 }
 
-export function statusTokens(root) {
+/** `receipt` is the release receipt the page names in its footer and E.V.E.: the current one, or an edition's own. */
+export function statusTokens(root, receipt = "public/v40/site-release.json") {
   // The published export itself, so the page and /status.json are built from one file.
   const status = checkStatus(JSON.parse(readFileSync(path.join(root, "public/status.json"), "utf8")));
   const tokens = new Map();
@@ -104,11 +105,11 @@ export function statusTokens(root) {
   put("backup.latestVerified", status.backup.latestVerified);
   put("backup.latestChecked", status.backup.latestChecked);
   // The release date and name come from the receipt, so the footer and E.V.E. never drift from it.
-  const receipt = JSON.parse(readFileSync(path.join(root, "public/v40/site-release.json"), "utf8"));
+  const named = JSON.parse(readFileSync(path.join(root, receipt), "utf8"));
   const release = {
-    version: `V${String(receipt.experienceVersion).split(".")[0]}`,
-    name: receipt.presentation?.name,
-    updated: houseDate(receipt.updatedDate),
+    version: `V${String(named.experienceVersion).split(".")[0]}`,
+    name: named.presentation?.name,
+    updated: houseDate(named.updatedDate),
   };
   if (!release.name) throw new Error("the release receipt has no presentation name");
   tokens.set("{{release.updated}}", escapeHtml(release.updated));
@@ -162,24 +163,28 @@ export function buildCommit(root) {
   }
 }
 
-export function fillStatus(html, root) {
+export function fillStatus(html, root, receipt) {
   let out = html;
-  for (const [token, value] of statusTokens(root)) out = out.split(token).join(value);
+  for (const [token, value] of statusTokens(root, receipt)) out = out.split(token).join(value);
   out = out.split("{{build.commit}}").join(escapeHtml(buildCommit(root)));
   const left = out.match(/\{\{(?:status|film|release|build)\.[^}]+\}\}/);
   if (left) throw new Error(`Unfilled evidence placeholder ${left[0]}`);
   return out;
 }
 
-export function v44Status(root) {
+/**
+ * One page's filling: `page` is its source file and `receipt` the release it names. The V45 front door
+ * names the current receipt; the V44 edition at /v44/ keeps naming its own.
+ */
+export function v44Status(root, { page = "index.html", receipt = "public/v40/site-release.json" } = {}) {
   return {
-    name: "v44-status",
+    name: `front-door-status:${page}`,
     transformIndexHtml: {
       order: "pre",
       handler(html, ctx) {
         if (!/\{\{(?:status|film|release)\./.test(html)) return html;
-        if (ctx.filename && path.resolve(ctx.filename) !== path.join(root, "index.html")) return html;
-        return fillStatus(html, root);
+        if (ctx.filename && path.resolve(ctx.filename) !== path.join(root, page)) return html;
+        return fillStatus(html, root, receipt);
       },
     },
   };

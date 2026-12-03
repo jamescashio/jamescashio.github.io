@@ -14,6 +14,12 @@ export default defineConfig([
     rules: { "no-unused-vars": ["error", { argsIgnorePattern: "^_", caughtErrors: "none" }] },
   },
   {
+    files: ["src/v45/*.js"],
+    extends: [js.configs.recommended],
+    languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: globals.browser },
+    rules: { "no-unused-vars": ["error", { argsIgnorePattern: "^_", caughtErrors: "none" }] },
+  },
+  {
     files: ["src/helios/*.js"],
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: 2022, globals: globals.browser },

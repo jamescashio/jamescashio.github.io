@@ -9,21 +9,29 @@ import { v44Status } from "./scripts/v44-status.mjs";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const assetDelivery = heliosAssetDelivery();
 
-// The front door's passage script goes last in its head, after the stylesheet the build adds there, so the
+// The V44 edition's passage script goes last in its head, after the stylesheet the build adds there, so the
 // browser has the styles that opt the page into the passage before it starts the body. See public/passage.js.
+// The V45 front door makes its own jump in its sky and does not take part.
 const passageLast: Plugin = {
   name: "passage-last",
   transformIndexHtml: {
     order: "post",
     handler(html, ctx) {
-      if (path.resolve(ctx.filename) !== path.join(__dirname, "index.html")) return html;
+      if (path.resolve(ctx.filename) !== path.join(__dirname, "v44/index.html")) return html;
       return [{ tag: "script", attrs: { src: "/passage.js" }, injectTo: "head" }];
     },
   },
 };
 
 export default defineConfig({
-  plugins: [v44Status(__dirname), react(), tailwindcss(), assetDelivery.plugin, passageLast],
+  plugins: [
+    v44Status(__dirname),
+    v44Status(__dirname, { page: "v44/index.html", receipt: "public/v44/site-release.json" }),
+    react(),
+    tailwindcss(),
+    assetDelivery.plugin,
+    passageLast,
+  ],
   experimental: { renderBuiltUrl: assetDelivery.renderBuiltUrl },
   resolve: {
     alias: { "@": path.resolve(__dirname, "src") },
@@ -50,7 +58,8 @@ export default defineConfig({
       },
       input: {
         helios: path.resolve(__dirname, "v39/index.html"),
-        drummer: path.resolve(__dirname, "index.html"),
+        heartOfGold: path.resolve(__dirname, "index.html"),
+        navigator: path.resolve(__dirname, "v44/index.html"),
         mostlyHarmless: path.resolve(__dirname, "v43/index.html"),
         heliosAlias: path.resolve(__dirname, "v38/index.html"),
         mostlyHarmlessAlias: path.resolve(__dirname, "v40/index.html"),

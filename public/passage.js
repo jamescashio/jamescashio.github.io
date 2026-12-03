@@ -1,5 +1,6 @@
 // The passage between a world card and its room, held steady. Loaded in the head after the stylesheets, on
-// the front door and the interactive rooms, which are the pages that take part.
+// the V44 edition (/v44/) and the interactive rooms, which are the pages that take part. The V45 front door
+// makes its own jump in its sky and takes no part.
 //
 // The browser decides whether a page takes part in a passage as it starts the body, from the styles it has
 // by then. A script in the head makes it finish the stylesheets first, so the answer is always the one the
@@ -30,7 +31,7 @@
   }
   function takesPart(address) {
     var path = address ? new URL(address).pathname : "";
-    return path === "/" || /^\/rooms\/[a-z]+\/interactive\/$/.test(path);
+    return path === "/v44/" || /^\/rooms\/[a-z]+\/interactive\/$/.test(path);
   }
   addEventListener("pageswap", function (event) {
     if (!event.viewTransition) return;
@@ -67,12 +68,12 @@
     /* Storage is optional. */
   }
 
-  // A first visit to the front door arrives by a short dolly toward the gate (src/v44/styles/02-sky-hud.css).
+  // A first visit to the V44 edition arrives by a short dolly toward the gate (src/v44/styles/02-sky-hud.css).
   // The mark goes on before the first paint, so the painting never jumps; the page's own script lifts it once
   // the dolly is over. A visit that already saw the gate this session, or arrives at a station, starts still.
   try {
     if (
-      (location.pathname === "/" || location.pathname === "/index.html") &&
+      (location.pathname === "/v44/" || location.pathname === "/v44/index.html") &&
       !location.hash &&
       sessionStorage.getItem("cashio-v44-gate") !== "1" &&
       !paused() &&

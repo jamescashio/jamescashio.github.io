@@ -1,0 +1,1728 @@
+/* ============================================================
+   cAshIo V45 Heart of Gold. One page, one animation loop.
+   Order in this file: helpers, state, motion, sound, Bit, E.V.E., helm, evidence,
+   cinema, worlds and the jump, navigation, palette. The sky and the boot follow.
+   ============================================================ */
+import { gsap } from "gsap";
+import Lenis from "lenis";
+import { applyLegacyRoute } from "../v44/legacy.ts";
+import { decodeRoute, route, shareHref } from "../v44/route.ts";
+import { $, $$, root, clamp, mix, state, darkSlots, BAY_ORDER } from "./util.js";
+import { createSky } from "./sky.js";
+import "./heart-of-gold.css";
+
+root.classList.add("js");
+const G = gsap;
+const store = {
+  get(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* storage is a convenience only */
+    }
+  },
+};
+// The record arrives in the markup, filled from status.json at build time; the page never types a figure.
+const recEl = $("#rec");
+const RECORD = JSON.parse(recEl.dataset.record),
+  WORLDS = JSON.parse(recEl.dataset.worlds);
+const REC = {
+  day: RECORD.verifiedDay,
+  iso: recEl.dataset.verified,
+  law: RECORD.law,
+  withheld: RECORD.withheld,
+  release: RECORD.release,
+  containers: [RECORD.containers.running, RECORD.containers.documented],
+  vms: [RECORD.virtualMachines.running, RECORD.virtualMachines.documented],
+  hosts: RECORD.cluster.hostsOnline,
+  snaps: [RECORD.backup.latestVerified, RECORD.backup.latestChecked, RECORD.backup.snapshotsListed],
+};
+const SAY_NUM = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+];
+const spell = (n) => (n < SAY_NUM.length ? SAY_NUM[n] : String(n));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// The fleet chips are the record too: one per container, the stopped ones dark, in the ring's own places.
+const DARK_CHIPS = darkSlots(REC.containers[1], REC.containers[0], BAY_ORDER);
+for (const box of $$(".bays"))
+  box.replaceChildren(
+    ...Array.from({ length: REC.containers[1] }, (_, i) => {
+      const chip = document.createElement("i");
+      chip.style.setProperty("--i", String(i));
+      if (DARK_CHIPS.has(i)) chip.className = "off";
+      return chip;
+    }),
+  );
+const STATIONS = ["arrival", "cinema", "worlds", "workshop", "helm", "evidence", "doug"];
+const STATION_NAMES = ["Arrival", "Cinema", "Worlds", "Workshop", "Helm", "Evidence", "Doug"];
+const sections = STATIONS.map((id) => document.getElementById(id));
+
+let sky = null,
+  lenis = null;
+
+/* ---------- toast ---------- */
+const toastEl = $("[data-toast]");
+let toastTimer = 0;
+function toast(text, ms = 3200) {
+  toastEl.textContent = text;
+  toastEl.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("on"), ms);
+}
+
+/* ---------- motion: one switch, honored everywhere ---------- */
+const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)");
+const motionOn = () => state.motion;
+function setMotion(on, save = true) {
+  state.motion = on;
+  root.dataset.motion = on ? "on" : "off";
+  if (save) store.set("cashio-motion", on ? "on" : "off");
+  $$("[data-motion-toggle]").forEach((b) => {
+    // The name says what pressing it does, and holds the words on the button.
+    b.setAttribute("aria-label", on ? "Pause motion" : "Resume motion");
+    const t = b.querySelector(".txt") || b;
+    if (b.querySelector(".txt")) t.firstChild.textContent = on ? "Pause" : "Resume";
+    else b.textContent = on ? "Pause motion" : "Resume motion";
+    const ico = b.querySelector(".ico");
+    if (ico) ico.textContent = on ? "❙❙" : "▶";
+  });
+  $$("main svg").forEach((s) => {
+    try {
+      on ? s.unpauseAnimations() : s.pauseAnimations();
+    } catch {
+      /* not animated */
+    }
+  });
+  if (lenis) lenis.options.smoothWheel = on;
+  if (!on && improbTl) improbTl.progress(1);
+  if (sky) sky.dirty();
+}
+
+/* ---------- sound: effects only, by invitation, never a hum ---------- */
+const audio = { ctx: null, on: false, buf: {}, loaded: false, welcomed: false };
+async function loadBuffers() {
+  if (audio.loaded) return;
+  audio.loaded = true;
+  const files = [
+    ["fold", () => fetch("/sfx/fold.wav")],
+    ["warp", () => fetch("/sfx/warp.wav")],
+    ["welcome", () => fetch("/sfx/v45/welcome.mp3")],
+    ["improb", () => fetch("/sfx/v45/improbable.mp3")],
+    ["normal", () => fetch("/sfx/v45/normal.mp3")],
+    ["meow", () => fetch("/sfx/v45/meow.mp3")],
+  ];
+  for (const [name, load] of files) {
+    try {
+      const data = await (await load()).arrayBuffer();
+      audio.buf[name] = await audio.ctx.decodeAudioData(data);
+    } catch {
+      /* the synth covers a missing file */
+    }
+  }
+}
+function tone(freq, dur = 0.09, type = "sine", gain = 0.05, slide = 0, delay = 0) {
+  if (!audio.on || !audio.ctx) return;
+  try {
+    const t = audio.ctx.currentTime + delay;
+    const o = audio.ctx.createOscillator(),
+      g = audio.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audio.ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  } catch {
+    /* sound is a nicety; a refusal changes nothing else */
+  }
+}
+function playBuf(name, gain = 0.5) {
+  const b = audio.buf[name];
+  if (!audio.on || !audio.ctx || !b) return false;
+  try {
+    const s = audio.ctx.createBufferSource(),
+      g = audio.ctx.createGain();
+    s.buffer = b;
+    g.gain.value = gain;
+    s.connect(g).connect(audio.ctx.destination);
+    s.start();
+  } catch {
+    return false;
+  }
+  return true;
+}
+const sfx = {
+  lock() {
+    tone(660, 0.07, "sine", 0.04);
+    tone(990, 0.1, "sine", 0.035, 0, 0.07);
+  },
+  tap() {
+    tone(520, 0.05, "triangle", 0.035);
+  },
+  route() {
+    tone(740, 0.06, "sine", 0.04);
+    tone(1110, 0.08, "sine", 0.03, 0, 0.05);
+  },
+  hold() {
+    tone(196, 0.28, "square", 0.022, 0.8);
+  },
+  knock() {
+    tone(392, 0.7, "sine", 0.07, 0.5);
+    tone(784, 0.5, "triangle", 0.025, 0.5, 0.01);
+  },
+  jump() {
+    if (!playBuf("fold", 0.6)) tone(120, 1.6, "sawtooth", 0.03, 6);
+  },
+  land() {
+    if (!playBuf("warp", 0.4)) tone(880, 0.5, "sine", 0.04, 0.4);
+  },
+  tick(i = 0) {
+    tone(1180 + i * 22, 0.035, "triangle", 0.018);
+  },
+  meow() {
+    if (!playBuf("meow", 0.8)) {
+      tone(700, 0.18, "triangle", 0.04, 0.5);
+      tone(520, 0.3, "triangle", 0.035, -0.4, 0.16);
+    }
+  },
+  improb() {
+    const voiced = playBuf("improb", 0.95);
+    [262, 294, 330, 370, 415, 466, 523, 587, 659, 740, 831, 932, 1047].forEach((f, i) =>
+      tone(f, 0.24, i % 2 ? "triangle" : "sine", voiced ? 0.011 : 0.03, 1.03, 0.9 + i * 0.3),
+    );
+  },
+  normal() {
+    tone(523, 0.12, "sine", 0.045);
+    tone(784, 0.2, "sine", 0.04, 0, 0.1);
+    tone(1047, 0.4, "sine", 0.035, 0, 0.22);
+    playBuf("normal", 0.95);
+  },
+};
+async function setSound(on) {
+  if (on) {
+    try {
+      audio.ctx = audio.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      await audio.ctx.resume();
+    } catch {
+      toast("This browser would not start audio.");
+      return;
+    }
+    audio.on = true;
+    await loadBuffers();
+    if (!audio.welcomed && playBuf("welcome", 0.9)) {
+      audio.welcomed = true;
+      toast("Narrator: Welcome aboard. The machines can think. You still decide.", 6500);
+    } else sfx.lock();
+    bitSay("Sound is on. Effects only. No humming, I promise.");
+  } else {
+    audio.on = false;
+    if (audio.ctx) audio.ctx.suspend().catch(() => {});
+  }
+  store.set("cashio-sound", on ? "on" : "off");
+  $$("[data-sound]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(on));
+    const w = b.querySelector("[data-waves]");
+    if (w) w.setAttribute("opacity", on ? "1" : ".3");
+    const l = b.querySelector("[data-sound-label]");
+    if (l) l.textContent = on ? "Sound on" : "Sound off";
+  });
+}
+
+/* ---------- Bit: the site's own glass icosahedron, drawn the way the live site draws it ---------- */
+const PHI = (1 + Math.sqrt(5)) / 2;
+const BV = [
+  [-1, PHI, 0],
+  [1, PHI, 0],
+  [-1, -PHI, 0],
+  [1, -PHI, 0],
+  [0, -1, PHI],
+  [0, 1, PHI],
+  [0, -1, -PHI],
+  [0, 1, -PHI],
+  [PHI, 0, -1],
+  [PHI, 0, 1],
+  [-PHI, 0, -1],
+  [-PHI, 0, 1],
+].map((v) => {
+  const l = Math.hypot(v[0], v[1], v[2]);
+  return [v[0] / l, v[1] / l, v[2] / l];
+});
+const BF = [
+  [0, 11, 5],
+  [0, 5, 1],
+  [0, 1, 7],
+  [0, 7, 10],
+  [0, 10, 11],
+  [1, 5, 9],
+  [5, 11, 4],
+  [11, 10, 2],
+  [10, 7, 6],
+  [7, 1, 8],
+  [3, 9, 4],
+  [3, 4, 2],
+  [3, 2, 6],
+  [3, 6, 8],
+  [3, 8, 9],
+  [4, 9, 5],
+  [2, 4, 11],
+  [6, 2, 10],
+  [8, 6, 7],
+  [9, 8, 1],
+];
+const BLIGHT = (() => {
+  const v = [-0.45, 0.7, 0.55],
+    l = Math.hypot(v[0], v[1], v[2]);
+  return [v[0] / l, v[1] / l, v[2] / l];
+})();
+function drawBit(ctx, size, t, look, sparks = []) {
+  ctx.clearRect(0, 0, size, size);
+  const c = size / 2;
+  const breathe = 1 + Math.sin(t * 1.7) * 0.022;
+  const r = size * 0.335 * breathe * (1 + look.pop * 0.13);
+  const ay = look.angle + look.gazeX * 0.45;
+  const ax = 0.46 + Math.sin(t * 0.5) * 0.16 - look.gazeY * 0.38;
+  const [cy, sy, cx, sx] = [Math.cos(ay), Math.sin(ay), Math.cos(ax), Math.sin(ax)];
+  const rot = (v) => {
+    const x1 = v[0] * cy + v[2] * sy,
+      z1 = -v[0] * sy + v[2] * cy;
+    return [x1, v[1] * cx - z1 * sx, v[1] * sx + z1 * cx];
+  };
+  const P = BV.map(rot);
+  const held = look.held;
+  const gold = look.gold || 0;
+  const core = [
+    mix(mix(53, 255, held), 255, gold),
+    mix(mix(120, 61, held), 176, gold),
+    mix(mix(255, 85, held), 56, gold),
+  ].map(Math.round);
+  const edge = [
+    mix(mix(170, 255, held), 255, gold),
+    mix(mix(205, 138, held), 228, gold),
+    mix(mix(255, 157, held), 170, gold),
+  ].map(Math.round);
+  const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+  const halo = ctx.createRadialGradient(c, c, 0, c, c, size * 0.5);
+  halo.addColorStop(0, `rgba(${core},${0.3 + look.glow * 0.35 + pulse * 0.06})`);
+  halo.addColorStop(0.55, `rgba(${core},${0.08 + look.glow * 0.1})`);
+  halo.addColorStop(1, `rgba(${core},0)`);
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, size, size);
+  const tilt = -0.42 + look.gazeX * 0.22 + look.think * Math.sin(t * 3.1) * 0.4;
+  const rx = size * 0.47,
+    ry = size * 0.135;
+  const ring = (from, to, alpha) => {
+    ctx.beginPath();
+    ctx.ellipse(c, c, rx, ry, tilt, from, to);
+    ctx.strokeStyle = `rgba(${edge},${alpha})`;
+    ctx.lineWidth = Math.max(1, size / 80);
+    ctx.stroke();
+  };
+  const moonAt = look.moon;
+  const onRing = (at) => {
+    const mx = Math.cos(at) * rx,
+      my = Math.sin(at) * ry;
+    return [c + mx * Math.cos(tilt) - my * Math.sin(tilt), c + mx * Math.sin(tilt) + my * Math.cos(tilt)];
+  };
+  const moon = (front) => {
+    for (let i = 7; i >= 1; i--) {
+      const at = moonAt - i * 0.085;
+      if (Math.sin(at) > 0 !== front) continue;
+      const [wx, wy] = onRing(at);
+      ctx.beginPath();
+      ctx.arc(wx, wy, size * 0.017 * (1 - i / 9), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,138,157,${(front ? 0.55 : 0.25) * (1 - i / 8)})`;
+      ctx.fill();
+    }
+    if (Math.sin(moonAt) > 0 !== front) return;
+    const [x, y] = onRing(moonAt);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, size * 0.075);
+    glow.addColorStop(0, `rgba(255,120,140,${front ? 0.95 : 0.45})`);
+    glow.addColorStop(1, "rgba(255,61,85,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - size * 0.08, y - size * 0.08, size * 0.16, size * 0.16);
+    ctx.beginPath();
+    ctx.arc(x, y, size * (front ? 0.026 : 0.02), 0, Math.PI * 2);
+    ctx.fillStyle = front ? "#fff" : "rgba(255,200,208,0.7)";
+    ctx.fill();
+  };
+  const second = (from, to, alpha) => {
+    if (look.think < 0.02) return;
+    ctx.beginPath();
+    ctx.ellipse(c, c, rx * 0.92, ry * 1.15, tilt + 1.25, from, to);
+    ctx.strokeStyle = `rgba(${edge},${alpha * look.think})`;
+    ctx.lineWidth = Math.max(0.75, size / 110);
+    ctx.stroke();
+  };
+  second(Math.PI, Math.PI * 2, 0.22);
+  ring(Math.PI, Math.PI * 2, 0.28);
+  moon(false);
+  const open = look.open * 0.2;
+  const faces = BF.map((f) => {
+    const [a, b, d] = [P[f[0]], P[f[1]], P[f[2]]];
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const nl = Math.hypot(n[0], n[1], n[2]) || 1;
+    const m = [(a[0] + b[0] + d[0]) / 3, (a[1] + b[1] + d[1]) / 3, (a[2] + b[2] + d[2]) / 3];
+    return { pts: [a, b, d], n: [n[0] / nl, n[1] / nl, n[2] / nl], m };
+  }).sort((p, q) => p.m[2] - q.m[2]);
+  const trace = (face) => {
+    ctx.beginPath();
+    face.pts.forEach((p, k) => {
+      const x = c + (p[0] + face.m[0] * open) * r,
+        y = c - (p[1] + face.m[1] * open) * r;
+      if (k) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+  };
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(0.75, size / 120);
+  for (const face of faces) {
+    if (face.n[2] >= 0) continue;
+    trace(face);
+    ctx.fillStyle = `rgba(${Math.round(core[0] * 0.35)},${Math.round(core[1] * 0.45)},${Math.round(core[2] * 0.5)},0.42)`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${edge},0.22)`;
+    ctx.stroke();
+  }
+  const heart = r * (0.5 + pulse * 0.07 + look.glow * 0.12 + look.open * 0.1 + look.think * 0.06);
+  const hx = c + look.gazeX * r * 0.16,
+    hy = c + look.gazeY * r * 0.16;
+  const awake = 1 - look.blink * 0.8;
+  const lit = ctx.createRadialGradient(hx, hy, 0, hx, hy, heart);
+  lit.addColorStop(0, `rgba(255,255,255,${0.98 * awake})`);
+  lit.addColorStop(0.3, `rgba(${core},${0.9 * awake})`);
+  lit.addColorStop(1, `rgba(${core},0)`);
+  ctx.fillStyle = lit;
+  ctx.beginPath();
+  ctx.arc(hx, hy, heart, 0, Math.PI * 2);
+  ctx.fill();
+  for (const face of faces) {
+    if (face.n[2] < 0) continue;
+    const diffuse = Math.max(0, face.n[0] * BLIGHT[0] + face.n[1] * BLIGHT[1] + face.n[2] * BLIGHT[2]);
+    const half = [BLIGHT[0], BLIGHT[1], BLIGHT[2] + 1],
+      hl = Math.hypot(half[0], half[1], half[2]);
+    const shine = Math.max(0, (face.n[0] * half[0] + face.n[1] * half[1] + face.n[2] * half[2]) / hl) ** 26;
+    const k = Math.min(1, 0.12 + diffuse * 0.88);
+    trace(face);
+    ctx.fillStyle = `rgba(${Math.round(mix(64, 240, k))},${Math.round(mix(78, 244, k))},${Math.round(mix(112, 252, k))},${0.5 + k * 0.34})`;
+    ctx.fill();
+    if (shine > 0.02) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.85, shine)})`;
+      ctx.fill();
+    }
+    ctx.strokeStyle = `rgba(${edge},${0.55 + face.n[2] * 0.4})`;
+    ctx.stroke();
+  }
+  for (const p of P) {
+    if (p[2] < 0.25) continue;
+    ctx.beginPath();
+    ctx.arc(c + p[0] * (1 + open) * r, c - p[1] * (1 + open) * r, Math.max(0.8, size / 105), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${0.35 + p[2] * 0.55})`;
+    ctx.fill();
+  }
+  second(0, Math.PI, 0.6);
+  ring(0, Math.PI, 0.82);
+  moon(true);
+  for (const s of sparks) {
+    const x = c + s.x * size,
+      y = c + s.y * size;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - s.vx * size * 0.05, y - s.vy * size * 0.05);
+    ctx.strokeStyle = `rgba(${s.life > 0.5 ? "255,255,255" : edge},${Math.min(1, s.life * 1.4)})`;
+    ctx.lineWidth = Math.max(1, size / 70) * s.life;
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+}
+const bit = {
+  look: { angle: 0.6, glow: 0, open: 0, held: 0, gazeX: 0, gazeY: 0, think: 0, pop: 0, blink: 0, moon: 0, gold: 0 },
+  sparks: [],
+  speak: 0,
+  nextBlink: 3,
+  active: 2,
+  said: new Set(),
+  sayTimer: 0,
+  joke: 0,
+  face: $("[data-bit-face]"),
+  portrait: $("[data-bit-portrait]"),
+  room: $("[data-bit-room]"),
+  btn: $("[data-bit-open]"),
+  panel: $("[data-bit-panel]"),
+  line: $("[data-bit-line]"),
+  bubble: $("[data-bit-say]"),
+  comms: $("[data-comms]"),
+};
+const BIT_LINES = {
+  arrival: "Welcome aboard. The gate is open and the coffee is mostly harmless.",
+  cinema: "Heart of Gold runs seventy two seconds. The cat’s review is still pending.",
+  worlds: "Four worlds. I recommend the starship. I am biased; I live there.",
+  workshop: "Everything here can be taken apart. Please put it back the way you found it.",
+  helm: "Flip the private toggle and watch me refuse to phone the cloud.",
+  evidence: "Numbers come with dates. Dates come with limits. Limits come with me.",
+  doug: "The address is real. So is the human behind it.",
+};
+const BIT_LANES = {
+  hold: "You held it for a person. Correct. I would have done the same and then taken the credit.",
+  research: "Research lane. Sources first, opinions second. E.V.E. approves.",
+  workhorse: "Workhorse lane. Unglamorous, reliable, my favorite kind of hero.",
+  synthesis: "Synthesis lane. Connected reasoning, with the assumptions kept for your review.",
+};
+const BIT_JOKES = [
+  "I tried to fold space. The fitted sheet is still winning.",
+  "My plan for world domination was rejected. Apparently I need a parking permit.",
+  "Why did the spaceship miss its meeting? Too many launch windows.",
+  "I contain multitudes. Mostly triangles.",
+];
+function bitSay(text, bubble = true) {
+  bit.line.textContent = text;
+  if (bit.comms) bit.comms.textContent = text;
+  bit.look.glow = 1;
+  bit.speak = 1.6;
+  bit.active = 4;
+  if (bubble && bit.panel.hidden) {
+    bit.bubble.textContent = text;
+    bit.bubble.classList.add("on");
+    clearTimeout(bit.sayTimer);
+    bit.sayTimer = setTimeout(() => bit.bubble.classList.remove("on"), 4200);
+  }
+}
+function bitCheer() {
+  for (let i = 0; i < 16; i++) {
+    const a = Math.random() * Math.PI * 2,
+      v = 0.5 + Math.random() * 0.7;
+    bit.sparks.push({ x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 });
+  }
+  bit.look.pop = 1;
+  bit.look.glow = 1;
+}
+function bitTick(dt, t) {
+  const L = bit.look,
+    on = motionOn();
+  if (on) {
+    bit.active = Math.max(0, bit.active - dt);
+    L.angle += dt * ((bit.active > 0 ? 0.9 : 0.16) + state.improb * 7);
+    L.gold += (state.improb - L.gold) * (1 - Math.exp(-6 * dt));
+    L.moon += dt * (1.2 + L.think * 3.2);
+    L.glow += (0 - L.glow) * (1 - Math.exp(-2.2 * dt));
+    L.pop += (0 - L.pop) * (1 - Math.exp(-6 * dt));
+    bit.speak = Math.max(0, bit.speak - dt);
+    const openT = bit.speak > 0 ? 0.5 + 0.5 * Math.sin(t * 9) : 0;
+    L.open += (openT - L.open) * (1 - Math.exp(-10 * dt));
+    L.held += ((state.lane === "hold" && state.station === 4 ? 1 : 0) - L.held) * (1 - Math.exp(-4 * dt));
+    L.think += (state.thinking - L.think) * (1 - Math.exp(-5 * dt));
+    if (matchMedia("(pointer: fine)").matches) {
+      const r = bit.btn.getBoundingClientRect();
+      const gx = clamp(((state.pointer.x * 0.5 + 0.5) * innerWidth - (r.left + r.width / 2)) / 520, -1, 1);
+      const gy = clamp(((-state.pointer.y * 0.5 + 0.5) * innerHeight - (r.top + r.height / 2)) / 520, -1, 1);
+      L.gazeX += (gx - L.gazeX) * (1 - Math.exp(-5 * dt));
+      L.gazeY += (gy - L.gazeY) * (1 - Math.exp(-5 * dt));
+    }
+    bit.nextBlink -= dt;
+    if (bit.nextBlink < 0) {
+      bit.nextBlink = 2.6 + Math.random() * 4;
+      bit.blinkT = 0.16;
+    }
+    if (bit.blinkT > 0) {
+      bit.blinkT -= dt;
+      L.blink = Math.sin(clamp(1 - bit.blinkT / 0.16, 0, 1) * Math.PI);
+    } else L.blink = 0;
+    for (const s of bit.sparks) {
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt * 1.5;
+    }
+    bit.sparks = bit.sparks.filter((s) => s.life > 0);
+  }
+  if (!on && bit.drawn && !bit.redraw) return;
+  bit.drawn = true;
+  bit.redraw = false;
+  drawBit(bit.face.getContext("2d"), bit.face.width, on ? t : 0.4, L, bit.sparks);
+  if (!bit.panel.hidden) drawBit(bit.portrait.getContext("2d"), bit.portrait.width, on ? t : 0.4, L);
+  if ($("#room").open) drawBit(bit.room.getContext("2d"), bit.room.width, on ? t : 0.4, L);
+}
+function bitPanel(open) {
+  bit.panel.hidden = !open;
+  bit.btn.setAttribute("aria-expanded", String(open));
+  bit.bubble.classList.remove("on");
+  bit.redraw = true;
+  if (open) {
+    bit.look.pop = 1;
+    bit.active = 4;
+    sfx.tap();
+    $("[data-bit-joke]").focus({ preventScroll: true });
+  } else bit.btn.focus({ preventScroll: true });
+}
+
+/* ---------- E.V.E.: a real terminal over the printed record ---------- */
+const EGGS = new Map(
+  Object.entries({
+    drummer: "Captain on deck. Steady hands, clear orders, and nobody gets left behind.",
+    42: "Correct. You have not told me the question, though.",
+    towel: "Towel located. Panic level holding at zero.",
+    spice: "The tokens must flow. Your data must not.",
+    butlerian: "The old rule still holds: machines do not get the final say. Neither do I.",
+    yeager:
+      "Tue Oct 14, 1947. Mach 1 with two cracked ribs and a broom handle to latch the hatch. Test what you trust.",
+    rutan: "Burt Rutan built light and tested honestly. Then he flew it anyway.",
+    kelly:
+      "Kelly Johnson ran the Skunk Works with a small team and short reports. I am trying to learn the second part.",
+    tron: "I am on the users’ side. It is in my job description, under other duties as assigned.",
+    sudo: "Nice try. The human is in command, and that human is not the terminal.",
+    hotsauce: "Spicy. Carry on.",
+    hello: "Hello. Don’t panic.",
+    bit: "Bit is in the corner, rehearsing jokes about triangles.",
+    teapot: "You are not a teapot. I checked.",
+    icosahedron: "Twenty faces, twelve corners, thirty edges and an opinion for each.",
+    triangle: "He prefers icosahedron. He will tell you so.",
+    cloud: "No clouds were harmed. One was unsubscribed.",
+    navigator: "A Navigator sees the safe path through folded space. You still choose where to go.",
+    "kobayashi maru": "A test of character, not a no win scenario. I logged the attempt and the date.",
+    "open the pod bay doors": "Happily. I only ask a person first. It is a thing I do.",
+    hal: "Calm chassis, better manners. The doors open when a person says so.",
+    "make it so": "Aye. Subject to the usual gates.",
+    expanse: "Remember the Cant. Also remember to check the date on the record.",
+    ds9: "The station holds. So does the snapshot count.",
+    dune: "Fear is the mind killer. Stale data is a close second.",
+    "dont panic": "Excellent policy. Towel status: located.",
+    "don’t panic": "Excellent policy. Towel status: located.",
+    "don't panic": "Excellent policy. Towel status: located.",
+    sound: "The speaker switch is in the header. I only do words.",
+    coffee: "Mostly harmless. Bit drinks it anyway, which explains a great deal.",
+    tea: "The dispenser tried. What arrived was warm, confident and not tea.",
+    marvin: "A robot with a brain that size would find this console beneath it. I find it roomy.",
+    zaphod: "Two heads are not better than one. Ask anyone who has had to brief both.",
+    vogon: "No poetry will be read on this deck. That is a promise and a safety rule.",
+    normality: "Normal is a setting. I keep it next to the towel.",
+    gold: "The heart at the center of the gate. It beats twice, rests, and is up to something.",
+  }),
+);
+const eve = (() => {
+  const box = $("[data-eve]"),
+    log = $("[data-eve-log]"),
+    form = $("[data-eve-form]"),
+    input = $("#eve-in");
+  let queue = Promise.resolve(),
+    spoke = false;
+  const type = (p, text) =>
+    new Promise((done) => {
+      if (!motionOn()) {
+        p.textContent = text;
+        return done();
+      }
+      let i = 0;
+      state.thinking = 1;
+      const step = () => {
+        if (!motionOn()) {
+          p.textContent = text;
+          state.thinking = 0;
+          return done();
+        }
+        i = Math.min(text.length, i + 4);
+        p.textContent = text.slice(0, i);
+        log.scrollTop = log.scrollHeight;
+        if (i < text.length) setTimeout(step, 12);
+        else {
+          state.thinking = 0;
+          bit.look.glow = 0.7;
+          done();
+        }
+      };
+      step();
+    });
+  const say = (text, cls) => {
+    const p = document.createElement("p");
+    if (cls) p.className = cls;
+    log.appendChild(p);
+    while (log.children.length > 60) log.firstElementChild.remove();
+    if (cls) {
+      p.textContent = text;
+      log.scrollTop = log.scrollHeight;
+      return;
+    }
+    queue = queue.then(() => type(p, text));
+  };
+  const run = (raw, byVisitor = true) => {
+    const cmd = String(raw).trim().toLowerCase().slice(0, 40);
+    if (!cmd) return;
+    if (byVisitor) {
+      spoke = true;
+      log.setAttribute("aria-live", "polite");
+      say(cmd, "you");
+      sfx.tap();
+    }
+    if (cmd === "clear") {
+      log.replaceChildren();
+      return;
+    }
+    if (cmd === "help") {
+      say(
+        "Commands: status, backups, limits, sources, law, version, whoami, helm, fleet, knock, zoom, improbability, clear.",
+      );
+      say("There are other words I answer to. Curiosity is encouraged.");
+      return;
+    }
+    if (cmd === "zoom") {
+      state.warpKick = 1;
+      sfx.land();
+      return say("Engaging. Hold on to something that is not a houseplant.");
+    }
+    if (cmd === "helm") {
+      say("Helm is yours. Try the private toggle.");
+      return goTo("helm");
+    }
+    if (cmd === "fleet" || cmd === "ring") {
+      setFind("bays");
+      return say("Look outside. Every lit bay on the ring is a container that was running when it was counted.");
+    }
+    if (cmd === "knock") {
+      knock();
+      return say("Knocked. The gate answers every time, and it keeps count.");
+    }
+    if (cmd === "admiral") {
+      knock();
+      bitCheer();
+      return say("Welcome back, Admiral. The record is where you left it.");
+    }
+    if (cmd === "improbability" || cmd === "improbable" || cmd === "heart of gold" || cmd === "drive") {
+      improbable();
+      return say("Improbability drive engaged. The record will be exactly as you left it. That part is certain.");
+    }
+    if (cmd === "whoami") return say("A visitor with the helm. I keep the receipts.");
+    if (cmd === "sources")
+      return say(
+        "This record: /status.json. Earlier dated records live under /evidence/. Nothing here calls a private service.",
+      );
+    if (cmd === "version")
+      return say(
+        `${REC.release.version} ${REC.release.name}, updated ${REC.release.updated}. The previous edition, V44 Navigator, is kept at /v44/.`,
+      );
+    if (cmd === "cat" || cmd === "meow" || cmd === "gracie") {
+      sfx.meow();
+      return say("The cat was not consulted. Again.");
+    }
+    const egg = EGGS.get(cmd);
+    if (egg) return say(egg);
+    if (cmd === "opening")
+      return say(
+        `Record of ${REC.day} loaded. ${REC.withheld.length} items are withheld, each with its reason. Ask me for status, backups or limits.`,
+      );
+    if (cmd === "status")
+      return say(
+        `Observed ${REC.day}. ${REC.containers[0]} of ${REC.containers[1]} containers running, ${REC.vms[0]} of ${REC.vms[1]} virtual machines, ${REC.hosts} hosts reporting. Inventory, not application health.`,
+      );
+    if (cmd === "backups")
+      return say(
+        `${REC.snaps[0]} of ${REC.snaps[1]} latest reported snapshots passed their integrity check, from ${REC.snaps[2]} listed. No new restore rehearsal was run, so full recovery is unproven.`,
+      );
+    if (cmd === "law") return say(REC.law);
+    if (cmd === "limits" || cmd === "withheld") {
+      say(
+        `Withheld or unmeasured: ${REC.withheld.length} items, all listed under What is withheld, and why. The first four:`,
+      );
+      REC.withheld.slice(0, 4).forEach(([label, reason]) => say(`· ${label}: ${reason}`));
+      return;
+    }
+    say("Unknown command. Type help. I will not judge, and if I do, I will publish the date.");
+  };
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    run(input.value);
+    input.value = "";
+  });
+  $$("[data-eve-cmd]", box).forEach((b) => b.addEventListener("click", () => run(b.dataset.eveCmd)));
+  return { run, focus: () => input.focus({ preventScroll: true }), opened: false, spoke: () => spoke };
+})();
+
+/* ---------- the helm: the live site's own rule, unchanged ---------- */
+const HELM_EXAMPLES = {
+  draft: "a first draft of a project update.",
+  research: "what changed in a public standard, with the sources cited.",
+  analyze: "compare two backup plans and the risks each one leaves.",
+};
+const CODE_LABEL = { HOLD: "Held for a person", EVIDENCE: "Evidence required", QUALIFIED: "Suggested lane" };
+(() => {
+  const form = $("[data-helm]"),
+    result = $("[data-helm-result]"),
+    map = $("[data-route-map]");
+  const laneEl = $("[data-helm-lane]"),
+    codeEl = $("[data-helm-code]"),
+    detailEl = $("[data-helm-detail]"),
+    stepsEl = $("[data-helm-steps]"),
+    sayEl = $("[data-helm-say]"),
+    exEl = $("[data-helm-example]");
+  const read = () => ({
+    intent: form.querySelector("input[name=intent]:checked")?.value || "draft",
+    privateData: form.privateData.checked,
+    sources: form.sources.checked,
+  });
+  let raf = 0;
+  const NOISE = "ABCDEFGHKLMNPRSTVXYZ";
+  const decode = (text) => {
+    cancelAnimationFrame(raf);
+    if (!motionOn()) {
+      laneEl.textContent = text;
+      return;
+    }
+    const start = performance.now();
+    const step = (now) => {
+      const shown = Math.floor(((now - start) / 380) * (text.length + 1));
+      if (shown >= text.length || !motionOn()) {
+        laneEl.textContent = text;
+        return;
+      }
+      laneEl.textContent =
+        text.slice(0, shown) +
+        [...text.slice(shown)]
+          .map((ch) => (ch === " " ? " " : NOISE[Math.floor(Math.random() * NOISE.length)]))
+          .join("");
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const update = (announce) => {
+    const input = read(),
+      r = route(input);
+    exEl.textContent = HELM_EXAMPLES[input.intent];
+    codeEl.textContent = CODE_LABEL[r.code];
+    detailEl.textContent = r.detail;
+    result.dataset.code = r.code;
+    stepsEl.replaceChildren(...r.steps.map((s) => Object.assign(document.createElement("li"), { textContent: s })));
+    map.dataset.lane = r.id;
+    const changed = state.lane !== r.id;
+    state.lane = r.id;
+    if (sky) sky.dirty();
+    if (!announce) {
+      laneEl.textContent = r.lane;
+      return;
+    }
+    decode(r.lane);
+    sayEl.textContent = `${r.lane}. ${CODE_LABEL[r.code]}.`;
+    if (changed) {
+      r.id === "hold" ? sfx.hold() : sfx.route();
+      bitSay(BIT_LANES[r.id]);
+      state.energy = Math.max(state.energy, 0.5);
+    }
+  };
+  // A shared link carries its inputs in the address; the controls take them before the first reading.
+  const shared = decodeRoute(new URLSearchParams(location.search).get("route"));
+  if (shared) {
+    $$("input[name=intent]", form).forEach((input) => {
+      input.checked = input.value === shared.intent;
+    });
+    form.privateData.checked = shared.privateData;
+    form.sources.checked = shared.sources;
+  }
+  form.addEventListener("change", () => update(true));
+  form.addEventListener("submit", (e) => e.preventDefault());
+  $("[data-share]").addEventListener("click", async () => {
+    const link = shareHref(read(), location.href);
+    try {
+      await navigator.clipboard.writeText(link);
+      toast("Route link copied. It opens the helm on this decision.");
+    } catch {
+      toast(link, 7000);
+    }
+  });
+  update(false);
+  return { update };
+})();
+
+/* ---------- evidence: the record's age is computed, never typed ---------- */
+function ageDays() {
+  const n = new Date(),
+    r = new Date(REC.iso);
+  return Math.max(
+    0,
+    Math.round(
+      (Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) -
+        Date.UTC(r.getUTCFullYear(), r.getUTCMonth(), r.getUTCDate())) /
+        864e5,
+    ),
+  );
+}
+function paintAge() {
+  const n = ageDays();
+  const long = n === 0 ? "today" : n === 1 ? "1 day ago" : `${n} days ago`;
+  $$("[data-rec-age]").forEach((el) => {
+    el.textContent = long;
+  });
+  $$("[data-rec-age-sep]").forEach((el) => {
+    el.hidden = false;
+  });
+  $$("[data-rec-age-short]").forEach((el) => {
+    el.textContent = `${n} d`;
+  });
+}
+const dark = (lit, of) => (of - lit === 0 ? "none dark" : `${spell(of - lit)} dark`);
+const FIND_NOTE = {
+  bays: `Bays: one long row on the ring. ${cap(spell(REC.containers[0]))} lit, ${dark(REC.containers[0], REC.containers[1])}.`,
+  hatches: `Hatches: the ${spell(REC.vms[1])} wide lights beside the bays. ${cap(spell(REC.vms[0]))} lit.`,
+  hosts: "Hosts: Zeus and Apollo, back at the workshop station.",
+  beacons: `Beacons: the ${REC.snaps[1]} small lights along the rim, lit for each verified snapshot.`,
+};
+function setFind(what) {
+  state.find = state.find === what ? null : what;
+  $$(".tile").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.find === state.find)));
+  if (state.find) {
+    toast(FIND_NOTE[state.find], 4200);
+    sfx.lock();
+    state.energy = Math.max(state.energy, 0.4);
+  }
+  if (sky) sky.dirty();
+}
+$$(".tile").forEach((t) => t.addEventListener("click", () => setFind(t.dataset.find)));
+let counted = false;
+function countUp() {
+  if (counted) return;
+  counted = true;
+  if (!motionOn() || !G) return;
+  $$(".tile b").forEach((b, k) => {
+    const node = b.firstChild,
+      end = parseInt(node.nodeValue, 10),
+      o = { v: 0 };
+    if (!(end > 0)) return;
+    G.to(o, {
+      v: end,
+      duration: 0.9,
+      delay: 0.25 + k * 0.12,
+      ease: "power3.out",
+      onStart() {
+        node.nodeValue = "0";
+      },
+      onUpdate() {
+        node.nodeValue = String(Math.round(o.v));
+      },
+      onComplete() {
+        node.nodeValue = String(end);
+      },
+    });
+  });
+}
+
+/* ---------- cinema ---------- */
+const video = $("[data-trailer]"),
+  screenEl = $("[data-screen]"),
+  endcard = $("[data-endcard]");
+const FILMS = {
+  hog: {
+    src: "/v45/heart-of-gold.mp4",
+    vtt: "/v45/heart-of-gold.vtt",
+    poster: "/v45/heart-of-gold-poster.webp",
+    title: "House Cashio: Heart of Gold",
+    label: "House Cashio: Heart of Gold, the trailer",
+    lede: "A gate, a heart, one button nobody should press and a narrator who gets corrected the whole way through.",
+    play: "Play Heart of Gold",
+    meta: "72 seconds · Sound on · Every line is on screen",
+    tag: "New trailer",
+    muted: false,
+    captions: false,
+    other: "first",
+    otherLabel: "Play the first trailer",
+    said: "Rolling. I do my own stunts. The teapot was a professional.",
+    reviews: [
+      "Four stars. It would have been five, but I was a teapot for some of it.",
+      "A triumph. The triangle was robbed. I mean the icosahedron.",
+      "Two thumbs up. I do not have thumbs. I checked.",
+    ],
+  },
+  first: {
+    // The recut first trailer, at the same addresses as the live page, so a cached copy of the original is never shown.
+    src:
+      innerWidth >= 1100
+        ? "/assets/hero/cashio-trailer-1080p.mp4?v=recut-20261109"
+        : "/assets/hero/cashio-trailer-720p.mp4?v=recut-20261109",
+    vtt: "/assets/hero/cashio-trailer-text.vtt?v=recut-20261109",
+    poster: "/v40/posters/cashio-trailer-poster-960-0dc12884eb9c.webp",
+    title: "House Cashio: The Trailer",
+    label: "House Cashio: The Trailer",
+    lede: "A subscription villain, an unlikely crew and a cat who was not consulted.",
+    play: "Play the first trailer",
+    meta: "61 seconds · Starts muted · Captions on",
+    tag: "The first one",
+    muted: true,
+    captions: true,
+    other: "hog",
+    otherLabel: "Play Heart of Gold",
+    said: "You put the trailer on. The cat has notes. The cat always has notes.",
+    reviews: ["A classic. The cat still has notes.", "The original. Made before my big break as a teapot."],
+  },
+};
+let film = "hog",
+  reviewN = 0;
+function showFilm(id) {
+  const f = FILMS[id];
+  film = id;
+  video.pause();
+  video.controls = false;
+  video.muted = f.muted;
+  video.poster = f.poster;
+  video.setAttribute("aria-label", f.label);
+  video.querySelector("source").src = f.src;
+  video.querySelector("track").src = f.vtt;
+  video.load();
+  $("[data-film-title]").textContent = f.title;
+  $("[data-film-lede]").textContent = f.lede;
+  $("[data-film-play]").textContent = f.play;
+  $("[data-film-meta]").textContent = f.meta;
+  $("[data-film-tag]").textContent = f.tag;
+  $$("[data-film-pick]").forEach((b) => {
+    if (b.dataset.filmPick === id) b.setAttribute("aria-current", "true");
+    else b.removeAttribute("aria-current");
+  });
+  $$("[data-film-note]").forEach((n) => {
+    n.hidden = n.dataset.filmNote !== id;
+  });
+  $$("[data-film-words]").forEach((n) => {
+    n.hidden = n.dataset.filmWords !== id;
+  });
+  $("[data-end-other]").textContent = f.otherLabel;
+  $("[data-end-press]").hidden = id !== "hog";
+  endcard.hidden = true;
+  screenEl.classList.remove("playing");
+  $(".screen .bar").hidden = false;
+  state.house = false;
+}
+function playFilm() {
+  const f = FILMS[film];
+  endcard.hidden = true;
+  video.controls = true;
+  video.muted = f.muted;
+  const tr = video.textTracks && video.textTracks[0];
+  if (tr) tr.mode = f.captions ? "showing" : "hidden";
+  const p = video.play();
+  if (p && p.catch) p.catch(() => toast("Press play on the film to start it."));
+  $(".screen .bar").hidden = true;
+  screenEl.classList.add("playing");
+  video.focus({ preventScroll: true });
+  if (!bit.said.has("film-" + film)) {
+    bit.said.add("film-" + film);
+    bitSay(f.said);
+  }
+}
+// House lights: the sky dims while the film is running.
+video.addEventListener("play", () => {
+  state.house = true;
+  endcard.hidden = true;
+});
+["pause", "ended"].forEach((ev) =>
+  video.addEventListener(ev, () => {
+    state.house = false;
+  }),
+);
+video.addEventListener("ended", () => {
+  const f = FILMS[film],
+    had = document.activeElement === video;
+  $("[data-end-line]").textContent = f.reviews[reviewN++ % f.reviews.length];
+  endcard.hidden = false;
+  const c = $("[data-end-bit]");
+  if (c)
+    drawBit(c.getContext("2d"), 120, performance.now() / 1000, {
+      ...bit.look,
+      glow: 0.7,
+      pop: 0.4,
+      gold: film === "hog" ? 1 : 0,
+    });
+  if (had) $("[data-end-again]").focus({ preventScroll: true });
+});
+$$("[data-trailer-play]").forEach((b) => b.addEventListener("click", playFilm));
+$$("[data-film-pick]").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (b.dataset.filmPick !== film) showFilm(b.dataset.filmPick);
+    playFilm();
+  }),
+);
+$("[data-end-again]").addEventListener("click", () => {
+  video.currentTime = 0;
+  playFilm();
+});
+$("[data-end-other]").addEventListener("click", () => {
+  showFilm(FILMS[film].other);
+  playFilm();
+});
+$("[data-end-press]").addEventListener("click", () => {
+  endcard.hidden = true;
+  improbable();
+});
+
+/* ---------- worlds, the jump and the arrival room ---------- */
+const room = $("#room"),
+  fold = $("#fold");
+let jumpTl = null,
+  opener = null;
+function fillRoom(id) {
+  const w = WORLDS[id];
+  root.style.setProperty("--world", w.color);
+  $("[data-room-kicker]").textContent = `World ${w.n} of 04 · ${w.kicker}`;
+  $("[data-room-title]").innerHTML = w.headline;
+  $("[data-room-lede]").textContent = w.lede;
+  $("[data-room-img]").src = `/v40/thumbs/${id === "studios" ? "room-studios-threshold" : `room-${id}`}-640.webp`;
+  $("[data-room-list]").replaceChildren(
+    ...w.list.map((s) => Object.assign(document.createElement("li"), { textContent: s })),
+  );
+  $("[data-room-enter]").href = `/rooms/${id}/interactive/`;
+  $("[data-room-text]").href = `/rooms/${id}/`;
+  $("[data-room-bit]").textContent = w.bit;
+  $$("[data-room-go]").forEach((b) =>
+    b.dataset.roomGo === id ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"),
+  );
+  state.world = id;
+  bit.redraw = true;
+}
+function showRoom() {
+  root.classList.add("in-room");
+  if (!room.open) room.showModal();
+  room.scrollTop = 0;
+  $("[data-room-close].chip-btn").focus({ preventScroll: true });
+  bitSay(WORLDS[state.world].bit, false);
+  bitCheer();
+  sfx.land();
+}
+function openWorld(id, from) {
+  if (state.jumping || room.open) return;
+  opener = from || document.activeElement;
+  fillRoom(id);
+  if (!motionOn() || !G) {
+    state.jump = 1;
+    showRoom();
+    if (sky) sky.dirty();
+    return;
+  }
+  state.jumping = true;
+  sfx.jump();
+  jumpTl = G.timeline({
+    onComplete() {
+      state.jumping = false;
+      showRoom();
+      G.to(fold, { opacity: 0, duration: 0.9, ease: "power2.out" });
+    },
+  })
+    .to(state, { jump: 1, duration: 2.2, ease: "power2.in" }, 0)
+    .to(fold, { opacity: 1, duration: 0.5, ease: "power2.in" }, 1.7);
+}
+function closeRoom() {
+  if (room.open) room.close();
+}
+room.addEventListener("close", () => {
+  state.world = null;
+  root.classList.remove("in-room");
+  if (G && motionOn()) G.to(state, { jump: 0, duration: 1.1, ease: "power2.out" });
+  else {
+    state.jump = 0;
+    if (sky) sky.dirty();
+  }
+  if (opener && opener.focus) opener.focus({ preventScroll: true });
+});
+$$("[data-room-close]").forEach((b) =>
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    closeRoom();
+  }),
+);
+$$("[data-room-go]").forEach((b) =>
+  b.addEventListener("click", () => {
+    fillRoom(b.dataset.roomGo);
+    sfx.lock();
+    if (sky) sky.dirty();
+  }),
+);
+$$(".world").forEach((card) => {
+  const id = card.dataset.world;
+  card.addEventListener("pointerenter", () => {
+    state.hoverWorld = id;
+    if (sky) sky.dirty();
+  });
+  card.addEventListener("pointerleave", () => {
+    state.hoverWorld = null;
+    if (sky) sky.dirty();
+  });
+  card.addEventListener("focusin", () => {
+    state.hoverWorld = id;
+    if (sky) sky.dirty();
+  });
+  card.addEventListener("focusout", () => {
+    state.hoverWorld = null;
+    if (sky) sky.dirty();
+  });
+  card.querySelector("[data-jump]").addEventListener("click", (e) => openWorld(id, e.currentTarget));
+});
+
+/* ---------- the gate answers a knock ---------- */
+function knock(angle) {
+  state.knocks += 1;
+  state.energy = 1;
+  state.knockAngle = angle ?? Math.random() * Math.PI * 2;
+  sfx.knock();
+  if (sky) sky.dirty();
+  if (state.knocks === 1 || state.knocks % 5 === 0)
+    bitSay(
+      state.knocks === 1
+        ? "You knocked. The gate answered. Manners all round."
+        : `Knock number ${state.knocks}. The gate is keeping count. So am I.`,
+    );
+}
+
+function onGateCross(inbound) {
+  sfx.land();
+  state.warpKick = Math.max(state.warpKick, 0.75);
+  if (inbound && !bit.said.has("cross")) {
+    bit.said.add("cross");
+    bitSay("Through the gate. Mind the step. There is no step.");
+  }
+}
+
+function onTraffic() {
+  tone(150, 1.1, "sine", 0.022, 2.4);
+  if (!bit.said.has("traffic")) {
+    bit.said.add("traffic");
+    bitSay("Traffic. Something small just came through the gate. It did not signal.");
+  }
+}
+
+/* ---------- the improbability drive: one unlikely moment, then exactly the record again ---------- */
+let improbTl = null,
+  improbCount = 0;
+const oddsEl = $("[data-odds]"),
+  oddsN = $("[data-odds-n]");
+const IMPROB_LINES = [
+  "For a moment I was a teapot. I would rather not discuss it.",
+  "I was briefly a very small moon. The paperwork was enormous.",
+  "I appear to have been a bowl of soup. Minestrone, if it matters.",
+];
+function improbable() {
+  if (improbTl) return;
+  const line = IMPROB_LINES[improbCount++ % IMPROB_LINES.length];
+  if (!motionOn() || !G) {
+    toast("Improbability drive engaged. With motion paused, nothing unlikely can be seen. Probably.", 5200);
+    bitSay(line);
+    sfx.normal();
+    return;
+  }
+  root.classList.add("improbable");
+  oddsEl.hidden = false;
+  state.improbK = 0.0001;
+  sfx.improb();
+  bitCheer();
+  toast("Improbability drive engaged. Please keep arms, legs and expectations inside the page.", 4200);
+  improbTl = G.to(state, {
+    improbK: 1,
+    duration: 6,
+    ease: "none",
+    onUpdate() {
+      const k = state.improbK;
+      state.improb = Math.sin(Math.PI * k) ** 0.6;
+      const txt = `${Math.max(1, Math.round(10 ** (9 * (1 - k) ** 1.6))).toLocaleString("en-US")} to 1 against`;
+      if (oddsN.textContent !== txt) oddsN.textContent = txt;
+    },
+    onComplete() {
+      improbTl = null;
+      state.improb = 0;
+      state.improbK = 0;
+      root.classList.remove("improbable");
+      oddsEl.hidden = true;
+      if (sky) sky.dirty();
+      toast("Normality restored. The record did not change. I checked the date.", 4600);
+      bitSay(line);
+      sfx.normal();
+    },
+  });
+}
+$$("[data-improb]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const d = b.closest(".bit-panel");
+    if (d) bitPanel(false);
+    improbable();
+  }),
+);
+
+/* ---------- navigation ---------- */
+let tops = [0];
+function measure() {
+  tops = sections.map((s) => s.offsetTop);
+}
+function progressAt(y) {
+  let i = 0;
+  while (i < tops.length - 1 && y >= tops[i + 1]) i++;
+  if (i >= tops.length - 1) return tops.length - 1;
+  return i + clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]), 0, 1);
+}
+function goTo(id) {
+  const el = typeof id === "string" ? document.getElementById(id) : id;
+  if (!el) return;
+  const y =
+    el.getBoundingClientRect().top +
+    scrollY -
+    (el.classList.contains("station") ? 0 : parseFloat(getComputedStyle(root).scrollPaddingTop) || 0);
+  if (lenis && motionOn()) lenis.scrollTo(y, { duration: 1.5 });
+  else scrollTo({ top: y, behavior: "auto" });
+  if (el.id)
+    try {
+      history.replaceState(null, "", `#${el.id}`);
+    } catch {
+      /* the hash is a nicety */
+    }
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || a.hasAttribute("data-room-close")) return;
+  const el = document.getElementById(a.getAttribute("href").slice(1));
+  if (!el) return;
+  e.preventDefault();
+  const dlg = a.closest("dialog");
+  if (dlg && dlg.open) dlg.close();
+  goTo(el);
+  if (el.id === "hello") setTimeout(() => $("#hello a").focus({ preventScroll: true }), motionOn() ? 1500 : 0);
+});
+const navLinks = $$(".hud nav a"),
+  railLinks = $$(".rail a"),
+  planItems = $$("[data-plan] li"),
+  stName = $("[data-st-name]");
+function onStation(i) {
+  const prev = state.station;
+  state.station = i;
+  const id = STATIONS[i];
+  document.body.dataset.here = id;
+  [navLinks, railLinks].forEach((list) =>
+    list.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))),
+  );
+  planItems.forEach((li, k) => {
+    li.classList.toggle("on", k === i);
+    li.classList.toggle("done", k < i);
+  });
+  if (stName) stName.textContent = STATION_NAMES[i];
+  sections[i].classList.add("seen");
+  if (id === "evidence") countUp();
+  $$(".hull", sections[i]).forEach((h, k) => {
+    h.classList.remove("arrived");
+    if (motionOn()) setTimeout(() => h.classList.add("arrived"), 80 + k * 110);
+  });
+  if (prev >= 0) sfx.lock();
+  if (!bit.said.has(id) && (prev >= 0 || i > 0)) {
+    bit.said.add(id);
+    bitSay(BIT_LINES[id]);
+  } else {
+    bit.line.textContent = BIT_LINES[id];
+    if (bit.comms) bit.comms.textContent = BIT_LINES[id];
+  }
+  if (id === "evidence" && !eve.opened) {
+    eve.opened = true;
+    eve.run("opening", false);
+  }
+  if (sky) sky.dirty();
+}
+
+/* ---------- small controls ---------- */
+$$("[data-motion-toggle]").forEach((b) =>
+  b.addEventListener("click", () => {
+    setMotion(!state.motion);
+    toast(state.motion ? "Motion resumed." : "Motion paused. Everything still works.");
+  }),
+);
+$$("[data-sound]").forEach((b) => b.addEventListener("click", () => setSound(!audio.on)));
+$("[data-copy-email]").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText("doug@cashio.us");
+    toast("Copied doug@cashio.us");
+  } catch {
+    toast("doug@cashio.us", 6000);
+  }
+});
+bit.btn.addEventListener("click", () => bitPanel(bit.panel.hidden));
+$("[data-bit-close]").addEventListener("click", () => bitPanel(false));
+$("[data-bit-joke]").addEventListener("click", () => {
+  bitSay(BIT_JOKES[bit.joke++ % BIT_JOKES.length], false);
+  sfx.tap();
+});
+$$("[data-bit-go]").forEach((b) =>
+  b.addEventListener("click", () => {
+    bitPanel(false);
+    goTo(b.dataset.bitGo);
+    if (b.hasAttribute("data-bit-fleet")) {
+      if (state.find !== "bays") setFind("bays");
+      bitSay(
+        `${cap(spell(REC.containers[0]))} lit, ${dark(REC.containers[0], REC.containers[1])}. I counted twice, then E.V.E. counted me.`,
+      );
+    }
+  }),
+);
+$("[data-bit-eve]").addEventListener("click", () => {
+  bitPanel(false);
+  goTo($("[data-eve]"));
+  setTimeout(() => eve.focus(), motionOn() ? 1500 : 0);
+});
+const stationsDlg = $("#stations");
+$$("[data-open-stations]").forEach((b) =>
+  b.addEventListener("click", () => {
+    stationsDlg.showModal();
+    sfx.tap();
+  }),
+);
+$$("[data-close-dialog]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+$$("dialog.sheet, #palette").forEach((d) =>
+  d.addEventListener("click", (e) => {
+    if (e.target === d) d.close();
+  }),
+);
+function cleanView(on) {
+  root.classList.toggle("clean", on);
+  $("#clean-exit").hidden = !on;
+  if (on) {
+    $$("dialog[open]").forEach((d) => d.close());
+    bitPanel(false);
+    toast("Clean view. Scroll to fly. Press P or Esc to come back.", 4200);
+    $("#clean-exit").focus({ preventScroll: true });
+  }
+}
+$("#clean-exit").addEventListener("click", () => cleanView(false));
+$$("[data-clean]").forEach((b) => b.addEventListener("click", () => cleanView(true)));
+
+/* ---------- command palette ---------- */
+const palette = (() => {
+  const dlg = $("#palette"),
+    input = $("#pal-in"),
+    list = $("#pal-list");
+  const items = [
+    ...STATIONS.map((id, i) => ({
+      label: `Go to ${STATION_NAMES[i]}`,
+      hint: `Station 0${i + 1}`,
+      run: () => goTo(id),
+    })),
+    ...Object.entries(WORLDS).map(([id, w]) => ({
+      label: `Jump to ${w.name}`,
+      hint: "World",
+      run: () => {
+        goTo("worlds");
+        setTimeout(() => openWorld(id), motionOn() ? 1300 : 0);
+      },
+    })),
+    { label: "Turn sound on or off", hint: "S", run: () => setSound(!audio.on) },
+    { label: "Pause or resume motion", hint: "Motion", run: () => setMotion(!state.motion) },
+    { label: "Clean view of the sky", hint: "P", run: () => cleanView(true) },
+    {
+      label: "Knock on the gate",
+      hint: "Fun",
+      run: () => {
+        goTo("arrival");
+        knock();
+      },
+    },
+    { label: "Engage the improbability drive", hint: "Heart of Gold", run: () => improbable() },
+    {
+      get label() {
+        return state.keys ? "Turn single key shortcuts off" : "Turn single key shortcuts on";
+      },
+      hint: "Keys",
+      run: () => {
+        state.keys = !state.keys;
+        store.set("cashio-keys", state.keys ? "on" : "off");
+        toast(
+          state.keys
+            ? "Single key shortcuts are on: slash, S, P and 1 to 7."
+            : "Single key shortcuts are off. Ctrl or Cmd with K still opens commands.",
+          4600,
+        );
+      },
+    },
+    {
+      label: "Show the fleet on the ring",
+      hint: "Evidence",
+      run: () => {
+        goTo("evidence");
+        if (state.find !== "bays") setFind("bays");
+      },
+    },
+    { label: "Ask E.V.E. for status", hint: "E.V.E.", run: () => askEve("status") },
+    { label: "Ask E.V.E. about backups", hint: "E.V.E.", run: () => askEve("backups") },
+    { label: "Talk to Bit", hint: "Copilot", run: () => bitPanel(true) },
+    { label: "Say hello to Doug", hint: "Contact", run: () => goTo("hello") },
+  ];
+  let shown = items,
+    sel = 0;
+  function askEve(cmd) {
+    goTo($("[data-eve]"));
+    setTimeout(() => eve.run(cmd), motionOn() ? 900 : 0);
+  }
+  const paint = () => {
+    list.replaceChildren(
+      ...shown.map((it, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "presentation");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "option");
+        b.id = `pal-${i}`;
+        b.setAttribute("aria-selected", String(i === sel));
+        b.tabIndex = -1;
+        b.innerHTML = `<span></span><small></small>`;
+        b.firstChild.textContent = it.label;
+        b.lastChild.textContent = it.hint;
+        b.addEventListener("click", () => exec(it));
+        li.appendChild(b);
+        return li;
+      }),
+    );
+    input.setAttribute("aria-activedescendant", shown.length ? `pal-${sel}` : "");
+    const cur = list.querySelector("[aria-selected=true]");
+    if (cur) cur.scrollIntoView({ block: "nearest" });
+  };
+  const exec = (it) => {
+    dlg.close();
+    it.run();
+  };
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    shown = items.filter((it) => (it.label + " " + it.hint).toLowerCase().includes(q));
+    sel = 0;
+    paint();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      sel = Math.min(shown.length - 1, sel + 1);
+      paint();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      sel = Math.max(0, sel - 1);
+      paint();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (shown[sel]) exec(shown[sel]);
+      else {
+        const q = input.value;
+        dlg.close();
+        askEve(q);
+      }
+    }
+  });
+  const open = () => {
+    if (dlg.open) return;
+    input.value = "";
+    shown = items;
+    sel = 0;
+    paint();
+    dlg.showModal();
+    input.focus();
+    sfx.tap();
+  };
+  $$("[data-open-palette]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const d = b.closest("dialog");
+      if (d) d.close();
+      open();
+    }),
+  );
+  return { open };
+})();
+
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (state.jumping && jumpTl) {
+      jumpTl.progress(1);
+      return;
+    }
+    if (root.classList.contains("clean")) return cleanView(false);
+    if (!bit.panel.hidden) return bitPanel(false);
+    return;
+  }
+  if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    return palette.open();
+  }
+  const typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable]");
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || !state.keys || $("dialog[open]")) return;
+  if (e.key === "/") {
+    e.preventDefault();
+    palette.open();
+  } else if (e.key === "s" || e.key === "S") setSound(!audio.on);
+  else if (e.key === "p" || e.key === "P") cleanView(!root.classList.contains("clean"));
+  else if (/^[1-7]$/.test(e.key)) goTo(STATIONS[Number(e.key) - 1]);
+});
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  let lit = null;
+  addEventListener(
+    "pointermove",
+    (e) => {
+      const h = e.target.closest ? e.target.closest(".hull") : null;
+      if (lit && lit !== h) lit.classList.remove("lit-p");
+      lit = h;
+      if (!h) return;
+      const r = h.getBoundingClientRect();
+      h.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
+      h.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
+      h.classList.add("lit-p");
+    },
+    { passive: true },
+  );
+}
+addEventListener(
+  "pointermove",
+  (e) => {
+    state.pointer.x = (e.clientX / innerWidth) * 2 - 1;
+    state.pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+    bit.active = Math.max(bit.active, 1.5);
+  },
+  { passive: true },
+);
+
+/* ============================================================
+   Boot. Lenis advances the scroll, then the page reads it, then the sky draws.
+   One animation callback for everything on this page.
+   ============================================================ */
+function applyStation() {
+  const i = clamp(Math.floor(state.pTarget + 0.4), 0, STATIONS.length - 1);
+  if (i !== state.station) onStation(i);
+}
+let lastVeil = "";
+function frame(dtRaw) {
+  const dt = Math.min(dtRaw, 0.05),
+    live = motionOn() && !document.hidden;
+  const y = lenis ? lenis.scroll : scrollY;
+  state.pTarget = progressAt(y);
+  applyStation();
+  const prev = state.p;
+  // With motion paused or reduced the sky holds the frame it has; the page still scrolls and every control works.
+  if (live) state.p += (state.pTarget - state.p) * (1 - Math.exp(-7 * dt));
+  state.vel = dt > 0 ? (state.p - prev) / dt : 0;
+  const kd = 1 - Math.exp(-6.5 * dt);
+  state.damped.x += (state.pointer.x - state.damped.x) * kd;
+  state.damped.y += (state.pointer.y - state.damped.y) * kd;
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  root.style.setProperty("--p", clamp(y / max, 0, 1).toFixed(4));
+  root.style.setProperty("--rail", state.p.toFixed(3));
+  // The sky dims at the cinema, and further while the film runs: house lights.
+  const cine = clamp(1 - Math.abs(state.p - 1) * 1.8, 0, 1) * (state.house ? 0.88 : 0.62);
+  const veilT =
+    state.mode === "phone" || state.mode === "tablet" ? Math.max(clamp(state.p * 1.5, 0, 1) * 0.4, cine) : cine;
+  state.veil += (veilT - state.veil) * (live ? 1 - Math.exp(-4 * dt) : 1);
+  const veil = state.veil.toFixed(3);
+  if (veil !== lastVeil) {
+    lastVeil = veil;
+    root.style.setProperty("--veil", veil);
+  }
+  bitTick(dt, performance.now() / 1000);
+  if (sky) sky.update(dt, live);
+}
+async function boot() {
+  const saved = store.get("cashio-motion");
+  setMotion(saved !== "off" && !prefersReduced.matches, false);
+  state.keys = store.get("cashio-keys") !== "off";
+  prefersReduced.addEventListener("change", (e) => setMotion(!e.matches, false));
+  paintAge();
+  measure();
+  lenis = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: motionOn() });
+  new ResizeObserver(() => {
+    measure();
+  }).observe($("main"));
+  addEventListener("resize", () => {
+    measure();
+    if (sky) sky.layout();
+  });
+  // A click on open sky knocks on the gate. Anything that is a real control keeps its click.
+  addEventListener("click", (e) => {
+    if (!sky || state.jump > 0 || e.target.closest("a,button,input,label,summary,video,dialog,.hull,.hud,#bridge"))
+      return;
+    if (sky.pickHeart(e.clientX, e.clientY)) return improbable();
+    const angle = sky.pick(e.clientX, e.clientY);
+    if (angle !== null) knock(angle);
+  });
+  // The hero settles in once. Its resting state is the stylesheet's; this only plays toward it.
+  if (G && motionOn() && scrollY < 40) {
+    G.from("h1 .ln", { y: 26, duration: 0.8, stagger: 0.09, ease: "power3.out", clearProps: "all" });
+    G.from(".hero .lede, .hero .chips, .hero-cta, .fleet-chip", {
+      y: 16,
+      opacity: 0,
+      duration: 0.7,
+      stagger: 0.07,
+      delay: 0.3,
+      ease: "power3.out",
+      clearProps: "all",
+    });
+  }
+  let last = performance.now();
+  if (G) {
+    G.ticker.add((time, deltaMS) => {
+      if (lenis) lenis.raf(time * 1000);
+      frame(deltaMS / 1000);
+    });
+    G.ticker.lagSmoothing(0);
+  } else {
+    const loop = (now) => {
+      if (lenis) lenis.raf(now);
+      frame((now - last) / 1000);
+      last = now;
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && sky) sky.dirty();
+  });
+  // Beginning the transit kicks the starfield into a short jump; the sky already holds still when motion is off.
+  $$("[data-transit-go]").forEach((go) =>
+    go.addEventListener("click", () => {
+      state.warpKick = Math.max(state.warpKick, 0.9);
+    }),
+  );
+  // Older bookmarks keep working: aliases land on their station, and other editions' deep links go to their edition.
+  applyLegacyRoute();
+  // A hash that changes while the page is open (an old alias, a station typed into the address) travels the same way.
+  addEventListener("hashchange", () => {
+    applyLegacyRoute();
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) goTo(el);
+  });
+  if (location.hash.length > 1) {
+    const first = location.hash;
+    const el = document.getElementById(first.slice(1));
+    // A hash that changed in the meantime has already been travelled to; the first one must not undo it.
+    if (el) setTimeout(() => location.hash === first && goTo(el), 60);
+  }
+  sky = await createSky({
+    REC,
+    WORLDS,
+    onGateCross,
+    onTraffic,
+    onLost: () => {
+      sky = null;
+    },
+  });
+  if (sky) {
+    measure();
+    sky.layout();
+  }
+  window.__cashio = { state, sky: () => sky, calls: () => (sky ? sky.info() : 0) };
+}
+boot();

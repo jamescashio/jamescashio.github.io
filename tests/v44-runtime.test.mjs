@@ -31,7 +31,9 @@ async function visit(t, { width = 1440, height = 900, mobile = false, motion = "
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   t.after(() => assert.deepEqual(errors, [], "the front door runs without errors"));
-  await page.goto(new URL(`/${hash}`, url).href, { waitUntil: "networkidle" });
+  // A station hash or query stays on the V44 edition at /v44/; a path such as "rooms/studios/" is a page of the site.
+  const target = !hash || /^[#?]/.test(hash) ? hash : `/${hash}`;
+  await page.goto(new URL(target, url).href, { waitUntil: "networkidle" });
   return page;
 }
 
@@ -244,13 +246,13 @@ test("Bit stays out of the arrival on phones and answers for what the visitor di
 test("V43 deep links open the preserved edition and V44 stations stay home", async (t) => {
   const page = await visit(t, { hash: "#studies" });
   await expect.poll(() => new URL(page.url()).pathname).toBe("/v43/");
-  await page.goto(new URL("/#rooms", url).href);
+  await page.goto(new URL("#rooms", url).href);
   await expect.poll(() => new URL(page.url()).hash).toBe("#worlds");
-  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(new URL(page.url()).pathname, "/v44/");
   // A link to a heading or a field on this page is this page's own, never the old edition's.
   for (const id of ["helm-title", "evidence-title", "eve-cmd", "map-title"]) {
-    await page.goto(new URL(`/#${id}`, url).href, { waitUntil: "networkidle" });
-    assert.equal(new URL(page.url()).pathname, "/", id);
+    await page.goto(new URL(`#${id}`, url).href, { waitUntil: "networkidle" });
+    assert.equal(new URL(page.url()).pathname, "/v44/", id);
     assert.equal(new URL(page.url()).hash, `#${id}`, id);
   }
 });
@@ -336,7 +338,7 @@ test("without JavaScript the controls that need it are switched off and the noti
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   t.after(() => context.close());
   const page = await context.newPage();
-  await page.goto(new URL("/", url).href);
+  await page.goto(url);
   await expect(page.locator("[data-screen-play]")).toBeDisabled();
   await expect(page.locator("[data-bit-open]")).toBeDisabled();
   await expect(page.locator("#eve-cmd")).toBeDisabled();
@@ -507,7 +509,7 @@ test("Pause stops the live gate's frame loop, not only the page's animations", a
   t.after(() => gl.close());
   const context = await gl.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: "no-preference" });
   const page = await context.newPage();
-  await page.goto(new URL("/?gl=force", url).href, { waitUntil: "networkidle" });
+  await page.goto(new URL("?gl=force", url).href, { waitUntil: "networkidle" });
   const canvas = page.locator(".sky-canvas");
   await expect(canvas).toHaveAttribute("data-running", "", { timeout: 10000 });
   await page.locator("[data-motion-toggle]").click();
@@ -616,7 +618,7 @@ test("the live gate takes over from its poster at the gate or past it, never mid
     addEventListener("DOMContentLoaded", () => scrollTo({ top: 300, behavior: "instant" }), { once: true });
   });
   const page = await context.newPage();
-  await page.goto(new URL("/?gl=force", url).href, { waitUntil: "domcontentloaded" });
+  await page.goto(new URL("?gl=force", url).href, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
   assert.equal(await page.evaluate(() => scrollY), 300, "the visitor has set off");
   await page.waitForTimeout(1500);
@@ -635,7 +637,7 @@ test("the live gate takes over from its poster at the gate or past it, never mid
       },
     ),
   );
-  await deep.goto(new URL("/?gl=force", url).href, { waitUntil: "domcontentloaded" });
+  await deep.goto(new URL("?gl=force", url).href, { waitUntil: "domcontentloaded" });
   await expect.poll(() => deep.evaluate(() => window.__wentLive), { timeout: 10000 }).toBe(true);
   assert.equal(await deep.evaluate(() => document.documentElement.dataset.stage), "deep");
 });
@@ -647,9 +649,9 @@ test("a shared route opens the helm on the same decision", async (t) => {
   await expect(page.locator('input[name="sources"]')).not.toBeChecked();
   await expect(page.locator("[data-helm-lane]")).toHaveText("Human review");
   await expect(page.locator("[data-route-map]")).toHaveAttribute("data-route", "hold");
-  assert.equal(new URL(page.url()).pathname, "/", "a shared route stays on the front door");
+  assert.equal(new URL(page.url()).pathname, "/v44/", "a shared route stays on the V44 edition");
   // A link the helm did not write opens the helm as it ships.
-  await page.goto(new URL("/?route=banana#helm", url).href, { waitUntil: "networkidle" });
+  await page.goto(new URL("?route=banana#helm", url).href, { waitUntil: "networkidle" });
   await expect(page.locator("[data-helm-lane]")).toHaveText("Workhorse");
 });
 
@@ -677,7 +679,7 @@ test("sharing a route hands over a link to the decision on screen", async (t) =>
     assert.ok(box.x >= 0 && box.x + box.width <= width, `${width}: the share control fits the screen`);
     await share.click();
     await expect(page.locator(".toast")).toContainText("Link copied");
-    assert.equal(await page.evaluate(() => window.__copied), new URL("/?route=analyze.sources#helm", url).href);
+    assert.equal(await page.evaluate(() => window.__copied), new URL("?route=analyze.sources#helm", url).href);
     // When copying is refused, the address bar carries the link instead.
     await page.evaluate(() => {
       navigator.clipboard.writeText = async () => {
@@ -987,8 +989,11 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
   const root = page.locator("html");
   // Opening a world is a jump: the page falls away, the fold takes the view, and only then does the page leave.
   // The room is marked as reached by a jump before its first frame, opens out of the same light, and clears
-  // the mark. The browser's own passage stands aside for it. Leaving, the room folds back into its card.
+  // the mark. The browser's own passage stands aside for it. Leaving, a room returns to the current front
+  // door, V45 Heart of Gold, which makes its own jump in its sky and takes no part in the passage: its world
+  // cards carry no names and it opens plainly. The next world is opened from this edition again.
   for (const room of ["studios", "starship"]) {
+    await page.goto(new URL("#worlds", url).href, { waitUntil: "networkidle" });
     await card(room).hover();
     const began = Date.now();
     await card(room).click();
@@ -996,7 +1001,7 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
     await expect(page.locator(".fold")).toBeVisible();
     // Seen on this page, before it leaves: the page has fallen away and the camera is still flying.
     await page.waitForFunction(
-      () => location.pathname === "/" && getComputedStyle(document.querySelector("main")).opacity === "0",
+      () => location.pathname === "/v44/" && getComputedStyle(document.querySelector("main")).opacity === "0",
       null,
       { polling: "raf" },
     );
@@ -1006,10 +1011,12 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
     await expect(root).not.toHaveAttribute("data-arrival", /./);
     await expect(page.locator(`#${room}`)).toHaveAttribute("data-room-state", "ready");
     await leave();
-    assert.deepEqual(await state(), { passage: true, names: cards, arrival: "" });
+    assert.equal(new URL(page.url()).pathname, "/");
+    assert.deepEqual(await state(), { passage: false, names: cards.map(() => "none"), arrival: "" });
     await expect(root).not.toHaveAttribute("data-jump", /./);
     await expect(page.locator("main")).toHaveCSS("opacity", "1");
   }
+  await page.goto(new URL("#worlds", url).href, { waitUntil: "networkidle" });
   // Back from the room by the browser's own button: the page that was left mid jump has landed again.
   await enter("studios");
   await state();
@@ -1023,7 +1030,7 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
   await page.waitForURL(/\/rooms\/studios\/interactive\/$/);
   await page.reload();
   assert.equal((await state()).arrival, "");
-  await page.goto(new URL("/#worlds", url).href, { waitUntil: "networkidle" });
+  await page.goto(new URL("#worlds", url).href, { waitUntil: "networkidle" });
   // A reading edition runs no script, so it takes no part: it carries no name and simply opens. It is set in
   // the front door's faces all the same.
   await page.locator('.world[data-world="studios"] a[href="/rooms/studios/"]').first().click();
@@ -1039,14 +1046,14 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
     ['a[href="/command-deck.html"]', /\/command-deck\.html$/],
     ['a[href="/v43/"]', /\/v43\/$/],
   ]) {
-    await page.goto(new URL("/#doug", url).href, { waitUntil: "networkidle" });
+    await page.goto(new URL("#doug", url).href, { waitUntil: "networkidle" });
     await page.locator(link).first().click();
     await page.waitForURL(landed);
     assert.equal((await state()).passage, false);
     await page.waitForLoadState("load");
   }
   // An old bookmark the front door forwards to the archive: the same.
-  await page.goto(new URL("/?keep=a%2Bb#deck=eve", url).href);
+  await page.goto(new URL("?keep=a%2Bb#deck=eve", url).href);
   await page.waitForURL(/\/command-deck\.html\?keep=a%2Bb#deck=eve$/);
   assert.equal((await state()).passage, false);
   await page.waitForLoadState("load");
@@ -1056,7 +1063,7 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
   await page.waitForURL(/\/rooms\/studios\/$/);
   assert.equal((await state()).passage, false);
   // Paused on the front door: a card is a link. No jump, no passage, into the room and back out of it.
-  await page.goto(new URL("/#worlds", url).href, { waitUntil: "networkidle" });
+  await page.goto(new URL("#worlds", url).href, { waitUntil: "networkidle" });
   await expect(page.locator("[data-motion-toggle]")).toBeEnabled();
   await page.locator("[data-motion-toggle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "off");

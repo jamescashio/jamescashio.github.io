@@ -14,25 +14,32 @@ const asset = (path) => new URL(`../${path}`, import.meta.url);
 const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
-test("Navigator identity advances the current release and preserves the exact V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "44.5.0");
-  assert.equal(currentRelease.releaseName, "NAVIGATOR");
-  assert.equal(currentRelease.visualEdition, "Navigator");
+test("Heart of Gold identity advances the current release and preserves the exact V44, V43 and V42 receipts", async () => {
+  assert.equal(currentRelease.experienceVersion, "45.0.0");
+  assert.equal(currentRelease.releaseName, "HEART OF GOLD");
+  assert.equal(currentRelease.visualEdition, "Heart of Gold");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "navigator-44.5.0-20261122");
-  assert.equal(currentRelease.updatedDate, "2026-11-22");
+  assert.equal(currentRelease.releaseId, "heart-of-gold-45.0.0-20261202");
+  assert.equal(currentRelease.updatedDate, "2026-12-02");
+  // The record is the same dated observation; a release does not re-date it.
   assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-11-22");
-  assert.equal(currentRelease.presentation.preparedDate, "2026-11-22");
+  assert.equal(currentRelease.presentation.preparedDate, "2026-12-02");
   // Doug approved publication; approval sets the release date and published flag together.
   assert.equal(currentRelease.published, currentRelease.status === "released");
   assert.equal(currentRelease.releaseDate === null, !currentRelease.published);
   assert.deepEqual(currentRelease.previousRelease, {
-    version: "43.0.0",
-    name: "Centauri",
-    receipt: "/v43/site-release.json",
-    commit: "b21725755cab03412fd77fe85493580d5342d105",
+    version: "44.5.0",
+    name: "Navigator",
+    receipt: "/v44/site-release.json",
+    commit: "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b",
   });
   assert.equal(currentRelease.rollbackCommit, currentRelease.previousRelease.commit);
+  const navigator = await readFile(asset("public/v44/site-release.json"));
+  assert.equal(
+    createHash("sha256").update(navigator).digest("hex"),
+    "7ec4138991929b49627a53bef505faff04b4b9581efb8381a43a5edc5229f728",
+  );
+  assert.deepEqual(await readFile(asset("dist/v44/site-release.json")), navigator);
   const centauri = await readFile(asset("public/v43/site-release.json"));
   assert.equal(
     createHash("sha256").update(centauri).digest("hex"),
@@ -159,7 +166,7 @@ test("V43 Centauri keeps its real reading edition at /v43/ under the strict prod
   assert.ok((await stat(asset("dist/v41/first-light-share-card.jpg"))).size < 250_000);
   assert.ok((await stat(asset("dist/brand/platinum/share-card.jpg"))).size < 250_000);
   assert.ok((await stat(asset("dist/brand/platinum/signature-840.webp"))).size < 60_000);
-  // The preserved edition keeps its own version; the package now carries the V44 front door.
+  // The preserved edition keeps its own version; the package now carries the V45 front door.
   assert.equal(receipt.experienceVersion, "43.0.0");
   assert.equal(receipt.previousExperience.entry, "/v39/");
   assert.equal(receipt.published, receipt.status === "released");
@@ -203,8 +210,10 @@ test("V43 Centauri keeps its real reading edition at /v43/ under the strict prod
   for (const workflow of ["pages.yml", "public-safety.yml"]) {
     assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v40/);
     assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v44/);
+    assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v45/);
   }
   assert.match(await read(".github/workflows/public-safety.yml"), /steps\.v40_runtime\.outcome != 'success'/);
+  assert.match(await read(".github/workflows/public-safety.yml"), /steps\.v45_runtime\.outcome != 'success'/);
 });
 
 function imageDimensions(buffer, extension) {
@@ -312,7 +321,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
   }
   assert.equal(packageJson.scripts.lint, "eslint . --max-warnings 0");
   const formattingScope =
-    '"src/**/*.{ts,tsx,js,jsx,css,html}" "tests/**/*.mjs" "scripts/**/*.{mjs,mts}" "*.{js,json,md,ts}" "docs/**/*.md" ".github/**/*.{md,yml,yaml}" "public/**/*.json" "v38/**/*.html" "v39/**/*.html" "v40/**/*.html" "v43/**/*.html" "index.html" "public/helios-entry.js" "public/v40-entry.js" "public/passage.js"';
+    '"src/**/*.{ts,tsx,js,jsx,css,html}" "tests/**/*.mjs" "scripts/**/*.{mjs,mts}" "*.{js,json,md,ts}" "docs/**/*.md" ".github/**/*.{md,yml,yaml}" "public/**/*.json" "v38/**/*.html" "v39/**/*.html" "v40/**/*.html" "v43/**/*.html" "v44/**/*.html" "index.html" "public/helios-entry.js" "public/v40-entry.js" "public/passage.js"';
   assert.equal(packageJson.scripts.format, `prettier --write ${formattingScope}`);
   assert.equal(packageJson.scripts["format:check"], `prettier --check ${formattingScope}`);
   const expandedTest = expandScript(packageJson.scripts, "test");
@@ -336,7 +345,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
   assert.doesNotMatch(expandedTest[0], /tests\/release-gates\.test\.mjs/);
   assert.equal(
     packageJson.scripts["test:artifact"],
-    "node --import tsx --test tests/release-gates.test.mjs tests/v44-artifact.test.mjs",
+    "node --import tsx --test tests/release-gates.test.mjs tests/v44-artifact.test.mjs tests/v45-heart-of-gold.test.mjs",
   );
   assert.match(expandedTest.at(-2), /tests\/release-gates\.test\.mjs/);
   assert.match(expandedTest.at(-1), /^python -m unittest /);
@@ -359,6 +368,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
     "node scripts/check_v36_runtime.mjs",
     packageJson.scripts["test:v40"],
     packageJson.scripts["test:v44"],
+    packageJson.scripts["test:v45"],
     packageJson.scripts["test:release"],
     "python scripts/public_repo_guard.py",
     "python scripts/check_release_consistency.py",
