@@ -209,10 +209,11 @@ test("the screening room opens on the new film and keeps the first one, with eve
   assert.deepEqual(picks, ["hog", "first"]);
   for (const img of document.querySelectorAll(".reel img, .hangar img"))
     assert.ok(await exists(path.join("dist", img.getAttribute("src"))), img.getAttribute("src"));
-  const reel = [...document.querySelectorAll(".reel a")].map((a) => a.getAttribute("href"));
-  assert.ok(reel.includes("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
-  assert.ok(reel.includes("https://roadster-studio.hotsaucecashio.chatgpt.site/"), "Roadster Studio");
-  assert.ok(reel.includes("/rooms/studios/interactive/"), "the studio shorts");
+  // Exact addresses, matched whole.
+  const reel = new Set([...document.querySelectorAll(".reel a")].map((a) => a.getAttribute("href")));
+  assert.ok(reel.has("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
+  assert.ok(reel.has("https://roadster-studio.hotsaucecashio.chatgpt.site/"), "Roadster Studio");
+  assert.ok(reel.has("/rooms/studios/interactive/"), "the studio shorts");
 });
 
 test("every image is sized and described, and every local link resolves in the build", async () => {
