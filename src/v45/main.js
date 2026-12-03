@@ -753,7 +753,7 @@ const eve = (() => {
       say(
         `Withheld or unmeasured: ${REC.withheld.length} items, all listed under What is withheld, and why. The first four:`,
       );
-      REC.withheld.slice(0, 4).forEach(([label, reason]) => say(`· ${label}: ${reason}`));
+      REC.withheld.slice(0, 4).forEach(({ label, reason }) => say(`· ${label}: ${reason}`));
       return;
     }
     say("Unknown command. Type help. I will not judge, and if I do, I will publish the date.");

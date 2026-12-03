@@ -135,6 +135,16 @@ test("E.V.E. answers from the published record", async (t) => {
   await input.fill("version");
   await input.press("Enter");
   await expect(page.locator("[data-eve-log]")).toContainText("V45 Heart of Gold");
+  // Both names for the limits print each withheld item with the reason the record gives for it.
+  const firstReason = Object.values(status.withheldReasons)[0];
+  for (const cmd of ["limits", "withheld"]) {
+    const before = await page.locator("[data-eve-log]").textContent();
+    await input.fill(cmd);
+    await input.press("Enter");
+    await expect
+      .poll(async () => (await page.locator("[data-eve-log]").textContent()).slice(before.length))
+      .toContain(`: ${firstReason}`);
+  }
 });
 
 test("reduced motion holds the sky still and keeps every control working", async (t) => {
