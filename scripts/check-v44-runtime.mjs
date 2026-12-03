@@ -11,7 +11,8 @@ try {
     await once(probe, "listening");
     const port = probe.address().port;
     await new Promise((resolve) => probe.close(resolve));
-    url = `http://127.0.0.1:${port}/`;
+    // Since V45 the V44 front door is preserved at /v44/; the root is Heart of Gold (scripts/check-v45-runtime.mjs).
+    url = `http://127.0.0.1:${port}/v44/`;
     server = spawn(process.execPath, ["scripts/serve-helios-preview.mjs", "dist", String(port)], {
       stdio: ["ignore", "pipe", "inherit"],
     });

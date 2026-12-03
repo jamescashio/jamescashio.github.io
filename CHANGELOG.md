@@ -1,5 +1,23 @@
 # Changelog
 
+## V45.0.0 · Heart of Gold · 12-02-2026
+
+Named for the ship in Douglas Adams's _The Hitchhiker's Guide to the Galaxy_ that runs on improbability. Doug asked for a nine category review of V44 Navigator and then for a redesign, radical if it earned it, with tens in every category and the wow factor most of all. He reviewed three preview rounds and approved this one on Wed Dec 2, 2026.
+
+The front door is rebuilt as one flight. A live WebGL sky sits under the page (`src/v45/sky.js`, Three.js loaded after the page paints) and the camera is a function of the scroll: from the transit gate at the arrival, through the ring, past the four worlds and the far gate, down to the workshop where Zeus, Apollo and Hermes stand as towers and a crystal, along the helm's lanes, and back out to the ring for the evidence. The ring is the record. Each bay on it is a container in `status.json`, lit if it was running when counted, and the hatches and rim beacons are the virtual machines and the verified snapshots; the page and the sky draw the same dark bays from the same figures (`darkSlots` in `src/v45/util.js`). The fleet powers on bay by bay on arrival. The gate's film ripples under the pointer and when a ship passes through.
+
+The gate has a heart. At its center a small gold heart beats twice and rests. Press it, or the gold button in the ship's log, and the improbability drive runs for six seconds: the sky turns once, the lights go every color, Bit turns gold and the odds count down, and then everything is exactly where the record left it. With motion paused it says so and leaves the page still.
+
+The screening room opens on a new film, House Cashio: Heart of Gold, 72 seconds, filmed one frame at a time in this page's own sky. The narrator, E.V.E. and Bit are ElevenLabs voices speaking an original script, and the sound effects are ElevenLabs too; the score is synthesized for it. Every line is on screen and in the caption file, which adds speakers and sound descriptions. The first trailer stays one tap away, still muted with captions on, and the reel now shows real previews for The Sovereign, the studio shorts and the Roadster Studio. When a film ends Bit gives a short review with an encore, the other film, and a button nobody should press.
+
+Everything else carries over in the new design: the seven stations, the helm and its shared routes (a link from either edition opens the same route), E.V.E. reading the dated record, Bit in the corner, a bridge of instruments on wide screens, a command palette and clean view, sound effects only and off until asked for, and one switch for motion. Old bookmarks keep working: station aliases land on their station and other editions' deep links open those editions, by the same rules as before (`src/v44/legacy.ts`).
+
+V44 Navigator is preserved at `/v44/` with its receipt at `/v44/site-release.json`, out of the index, and its own browser tests now run there. The passage between a world card and its room now belongs to that edition and the interactive rooms; the new front door makes its own jump and takes no part.
+
+The page keeps the site's strict policy: its own files only, one script and one stylesheet, no inline code or styles and no data images. The figures are filled from `public/status.json` at build time by `scripts/v44-status.mjs`, which now fills both editions, each naming its own release. The record is the same dated observation of November 22, 2026: 20 running containers out of 21, 2 running virtual machines out of 3, 2 hosts reporting running guests, and 23 of 23 latest snapshots verified out of 277 listed. A release does not re-date it.
+
+What could not be proven here. The sandbox has no GPU and cannot listen. The sky was measured in software and the film's sound was mixed by measurement; its voices and its look on a real screen need Doug's eyes and ears. Rollback is the previous production commit `8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b`.
+
 ## V44.5.0 · Navigator · 11-22-2026
 
 Named for the Guild Navigators of _Dune_, who steer a ship through folded space. Doug looked at Holtzman on his own screen and said it was fine and left him without the wow he had hoped for. That was fair: Holtzman was safe polish, and it was never scored for wow. He said go on the two largest ideas, so this release is a swing at the front door's best moment and at how the page sits on his screen.

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "film": {
+    "title": "House Cashio: Heart of Gold",
+    "files": ["/v45/heart-of-gold.mp4", "/v45/heart-of-gold.vtt", "/v45/heart-of-gold-poster.webp"],
+    "picture": "Filmed one frame at a time in this page's own WebGL sky (src/v45/sky.js), with original title cards drawn over it",
+    "voices": "ElevenLabs text to speech: Cashio Narrator Raspy, Lily (E.V.E.) and Peanut (Bit), speaking an original script",
+    "effects": "ElevenLabs sound effects from original prompts",
+    "score": "Original, synthesized for this film",
+    "captions": "Every line is on screen; the caption file adds speakers and sound descriptions"
+  },
+  "thumbnails": {
+    "/v45/thumb-heart-of-gold.webp": "A frame of House Cashio: Heart of Gold",
+    "/v45/thumb-first-trailer.webp": "The poster of House Cashio: The Trailer, from /v40/posters/",
+    "/v45/thumb-sovereign.webp": "The poster of The Sovereign, from /assets/sovereign-v9-poster.webp",
+    "/v45/thumb-studio-shorts.webp": "The poster of Portal Arrival, from /assets/zenith/portal-arrival-poster.webp",
+    "/v45/thumb-roadster.webp": "The Roadster Studio preview, from /images/roadster-studio-960.webp"
+  }
+}

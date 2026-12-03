@@ -1,0 +1,249 @@
+// V45 Heart of Gold, the front door at /: what the build ships, read without a browser.
+// The browser half is tests/v45-runtime.test.mjs (npm run test:v45).
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { access, readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+import { JSDOM } from "jsdom";
+import { transcript, withheldList, longDate } from "../scripts/v44-status.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = (p) => readFile(path.join(root, p), "utf8");
+const exists = (p) =>
+  access(path.join(root, p)).then(
+    () => true,
+    () => false,
+  );
+const page = async () => new JSDOM(await read("dist/index.html")).window.document;
+const record = (document) => JSON.parse(document.querySelector("#rec").dataset.record);
+
+test("Heart of Gold is the front door: its own title, indexed at the root, seven stations in order", async () => {
+  const document = await page();
+  const receipt = JSON.parse(await read("public/v40/site-release.json"));
+  assert.equal(receipt.presentation.name, "Heart of Gold");
+  assert.equal(document.title, `Doug Cashio · cAshIo · Local AI workshop · V45 ${receipt.presentation.name}`);
+  assert.equal(document.querySelector('meta[name="robots"]').content, "index, follow");
+  assert.equal(document.querySelector('link[rel="canonical"]').href, "https://cashio.us/");
+  const stations = [...document.querySelectorAll("main > section[data-station]")].map((s) => s.id);
+  assert.deepEqual(stations, ["arrival", "cinema", "worlds", "workshop", "helm", "evidence", "doug"]);
+  assert.deepEqual(
+    [...document.querySelectorAll('.hud nav[aria-label="Stations"] a')].map((a) => a.getAttribute("href")),
+    stations.map((id) => `#${id}`),
+  );
+  assert.equal(document.querySelectorAll("h1").length, 1);
+  assert.match(
+    document.querySelector("h1").textContent.replace(/\s+/g, " "),
+    /The machines can think\. You still decide\./,
+  );
+  assert.equal(document.querySelector("body > a").className, "skip", "the skip link is the first stop");
+  assert.ok(document.querySelector("[data-bit-open]"), "Bit stays aboard");
+  assert.ok(document.querySelector("[data-eve]"), "E.V.E. stays aboard");
+  assert.ok(document.querySelector('a[href="/v44/"]'), "the previous edition stays one link away");
+  assert.ok(document.querySelector('a[href="/v43/"]'));
+  assert.match(
+    document.querySelector("footer").textContent.replace(/\s+/g, " "),
+    new RegExp(`V45 Heart of Gold\\. .* Updated ${longDate(receipt.updatedDate)}\\.`),
+  );
+  assert.equal(document.querySelector(".preview-tag").textContent, "V45 Heart of Gold");
+  assert.doesNotMatch(document.body.textContent, /\bin preview\b/i, "the release no longer calls itself a preview");
+});
+
+test("the release receipt advances to V45 and preserves V44 Navigator's exactly", async () => {
+  const receipt = JSON.parse(await read("public/v40/site-release.json"));
+  const pkg = JSON.parse(await read("package.json"));
+  assert.equal(receipt.experienceVersion, pkg.version);
+  assert.equal(pkg.version, "45.0.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.0.0-20261202");
+  assert.equal(receipt.published, receipt.status === "released");
+  assert.deepEqual(receipt.previousRelease, {
+    version: "44.5.0",
+    name: "Navigator",
+    receipt: "/v44/site-release.json",
+    commit: "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b",
+  });
+  assert.equal(receipt.rollbackCommit, receipt.previousRelease.commit);
+  assert.equal(receipt.evidenceSnapshot.fleetObserved, JSON.parse(await read("public/status.json")).verified);
+  const navigator = await readFile(path.join(root, "public/v44/site-release.json"));
+  assert.equal(
+    createHash("sha256").update(navigator).digest("hex"),
+    "7ec4138991929b49627a53bef505faff04b4b9581efb8381a43a5edc5229f728",
+  );
+  assert.deepEqual(await readFile(path.join(root, "dist/v44/site-release.json")), navigator);
+});
+
+test("every figure on the page is the published record, and the page says what it withholds", async () => {
+  const document = await page();
+  const status = JSON.parse(await read("dist/status.json"));
+  const rec = record(document);
+  assert.equal(document.querySelector("#rec").dataset.verified, status.verified);
+  assert.equal(rec.verifiedDay, longDate(status.verified));
+  assert.equal(rec.containers.running, status.containers.running);
+  assert.equal(rec.containers.documented, status.containers.documented);
+  assert.equal(rec.virtualMachines.running, status.virtualMachines.running);
+  assert.equal(rec.cluster.hostsOnline, status.cluster.hostsOnline);
+  assert.equal(rec.backup.latestVerified, status.backup.latestVerified);
+  assert.equal(rec.backup.snapshotsListed, status.backup.snapshotsListed);
+  assert.deepEqual(rec.withheld, withheldList(status));
+  const tiles = [...document.querySelectorAll(".tiles .tile b")].map((b) => b.textContent.replace(/\s+/g, " ").trim());
+  assert.deepEqual(tiles, [
+    `${status.containers.running}of ${status.containers.documented}`,
+    `${status.virtualMachines.running}of ${status.virtualMachines.documented}`,
+    `${status.cluster.hostsOnline}`,
+    `${status.backup.latestVerified}of ${status.backup.latestChecked}`,
+  ]);
+  assert.equal(document.querySelectorAll("details.withheld li").length, withheldList(status).length);
+  assert.match(
+    document.querySelector("details.withheld summary").textContent,
+    new RegExp(`\\(${withheldList(status).length} items\\)`),
+  );
+  for (const day of document.querySelectorAll("[data-rec-day]"))
+    assert.equal(day.textContent, longDate(status.verified));
+  // No age is typed into the markup; the page computes it from the date.
+  for (const age of document.querySelectorAll("[data-rec-age]")) assert.equal(age.textContent, "");
+  const text = document.body.textContent;
+  assert.ok(text.includes(`${status.containers.running} of ${status.containers.documented} bays lit`));
+  for (const link of document.querySelectorAll('details.earlier a[href^="/evidence/status-"]'))
+    assert.ok(await exists(path.join("dist", link.getAttribute("href"))), link.getAttribute("href"));
+});
+
+test("the page keeps the strict policy: its own files only, no inline script, style or data image", async () => {
+  const document = await page();
+  const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  for (const directive of [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "media-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ])
+    assert.ok(csp.includes(directive), directive);
+  assert.doesNotMatch(csp, /unsafe|https:|data:|blob:/);
+  assert.equal(document.querySelectorAll("script:not([src])").length, 0);
+  assert.equal(document.querySelectorAll("style, [style]").length, 0);
+  const scripts = [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"));
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0], /^\/assets\/heartOfGold-[\w-]+\.js$/);
+  const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href"));
+  assert.equal(sheets.length, 1);
+  assert.match(sheets[0], /^\/assets\/heartOfGold-[\w-]+\.css$/);
+  const css = await read(`dist${sheets[0]}`);
+  assert.doesNotMatch(css, /url\(\s*["']?(?:data:|https?:)/, "the stylesheet draws only on the site's own files");
+  assert.doesNotMatch(document.documentElement.outerHTML, /fonts\.googleapis|cdn\.jsdelivr|unpkg|cdnjs/);
+  // The mail link passes the edge's email rewriting untouched, as on the earlier edition.
+  const html = (await read("dist/index.html")).replace(/\s+/g, " ");
+  assert.match(
+    html,
+    /<!--email_off--><a class="chip-btn solid" href="mailto:doug@cashio\.us[^"]*" ?>doug@cashio\.us<\/a ?><!--\/email_off-->/,
+  );
+});
+
+test("the source fetches only its own sound files and loads its libraries from the build, not a CDN", async () => {
+  const sources = await Promise.all(["main.js", "sky.js", "util.js"].map((f) => read(`src/v45/${f}`)));
+  const all = sources.join("\n");
+  const targets = [...all.matchAll(/fetch\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
+  assert.deepEqual(targets.sort(), [
+    "/sfx/fold.wav",
+    "/sfx/v45/improbable.mp3",
+    "/sfx/v45/meow.mp3",
+    "/sfx/v45/normal.mp3",
+    "/sfx/v45/welcome.mp3",
+    "/sfx/warp.wav",
+  ]);
+  assert.equal((all.match(/\bfetch\(/g) || []).length, targets.length, "every fetch names its file where it is made");
+  assert.doesNotMatch(all, /XMLHttpRequest|WebSocket|sendBeacon|EventSource/);
+  assert.doesNotMatch(all, /https?:\/\//, "no absolute address in the code");
+  assert.match(sources[0], /from ["']gsap["']/);
+  assert.match(sources[0], /from ["']lenis["']/);
+  assert.match(sources[1], /import\(["']three["']\)/, "the sky's renderer loads after the page");
+  // The helm and the old bookmarks share the earlier edition's rules, so a link from either edition behaves the same.
+  assert.match(sources[0], /from ["']\.\.\/v44\/route\.ts["']/);
+  assert.match(sources[0], /from ["']\.\.\/v44\/legacy\.ts["']/);
+  for (const file of ["/sfx/fold.wav", "/sfx/warp.wav"]) assert.ok(await exists(path.join("dist", file)), file);
+  const provenance = JSON.parse(await read("public/sfx/v45/provenance.json"));
+  assert.deepEqual(provenance.policy.default, "off");
+  assert.deepEqual(provenance.policy.trigger, "explicit-selection-only");
+  for (const [name, item] of Object.entries(provenance.assets)) {
+    assert.ok(await exists(path.join("public", item.file)), name);
+    assert.match(item.source, /ElevenLabs/);
+    assert.ok((await stat(path.join(root, "public", item.file))).size < 150_000, `${name} stays a short cue`);
+  }
+});
+
+test("the screening room opens on the new film and keeps the first one, with every word in the markup", async () => {
+  const document = await page();
+  const video = document.querySelector("video[data-trailer]");
+  assert.equal(video.getAttribute("poster"), "/v45/heart-of-gold-poster.webp");
+  assert.equal(video.getAttribute("preload"), "none", "the film downloads only when it is played");
+  assert.equal(video.querySelector("source").getAttribute("src"), "/v45/heart-of-gold.mp4");
+  assert.equal(video.querySelector("track").getAttribute("src"), "/v45/heart-of-gold.vtt");
+  const film = await stat(path.join(root, "dist/v45/heart-of-gold.mp4"));
+  assert.ok(film.size > 5_000_000 && film.size < 25_000_000, `film size ${film.size}`);
+  // The words on the page and the captions are the same lines, in the same order.
+  const captions = transcript(await read("public/v45/heart-of-gold.vtt"))
+    .filter((line) => !/^\[[^\]]+\]$/.test(line))
+    .map((line) =>
+      line
+        .replace(/^<v [^>]+>/, "")
+        .replace(/\s*\[Meow\.\]\s*/, " ")
+        .trim(),
+    );
+  const words = [...document.querySelectorAll('ol[data-film-words="hog"] li')].map((li) =>
+    li.textContent.replace(/\s+/g, " ").trim(),
+  );
+  assert.equal(words.length, captions.length);
+  for (const [i, line] of captions.entries()) {
+    const said = line.replace(/^[^:]+:\s*/, "");
+    assert.ok(words[i].endsWith(said), `${words[i]} / ${line}`);
+  }
+  // The first trailer's words come from its own caption file.
+  const first = [...document.querySelectorAll('ol[data-film-words="first"] li')].map((li) => li.textContent);
+  assert.deepEqual(first, transcript(await read("public/assets/hero/cashio-trailer-text.vtt")));
+  const picks = [...document.querySelectorAll(".reel [data-film-pick]")].map((b) => b.dataset.filmPick);
+  assert.deepEqual(picks, ["hog", "first"]);
+  for (const img of document.querySelectorAll(".reel img, .hangar img"))
+    assert.ok(await exists(path.join("dist", img.getAttribute("src"))), img.getAttribute("src"));
+  // Exact addresses, matched whole.
+  const reel = new Set([...document.querySelectorAll(".reel a")].map((a) => a.getAttribute("href")));
+  assert.ok(reel.has("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
+  assert.ok(reel.has("https://roadster-studio.hotsaucecashio.chatgpt.site/"), "Roadster Studio");
+  assert.ok(reel.has("/rooms/studios/interactive/"), "the studio shorts");
+});
+
+test("every image is sized and described, and every local link resolves in the build", async () => {
+  const document = await page();
+  for (const img of document.querySelectorAll("img")) {
+    assert.ok(img.hasAttribute("alt"), img.outerHTML.slice(0, 80));
+    assert.ok(img.getAttribute("width") && img.getAttribute("height"), img.outerHTML.slice(0, 80));
+  }
+  const local = new Set();
+  for (const el of document.querySelectorAll("[href], [src], [poster]"))
+    for (const attr of ["href", "src", "poster"]) {
+      const v = el.getAttribute(attr);
+      if (v && v.startsWith("/") && !v.startsWith("//")) local.add(v.split("#")[0].split("?")[0]);
+    }
+  for (const url of local) {
+    const file = url.endsWith("/") ? `${url}index.html` : url;
+    assert.ok(await exists(path.join("dist", file)), `missing ${url}`);
+  }
+  for (const world of ["starship", "principles", "studios", "heritage"]) {
+    assert.ok(document.querySelector(`.world[data-world="${world}"] [data-jump="${world}"]`));
+    assert.ok(document.querySelector(`.world[data-world="${world}"] a[href="/rooms/${world}/"]`));
+  }
+});
+
+test("visible copy carries no hyphenated words or long dashes", async () => {
+  const document = await page();
+  for (const el of document.querySelectorAll("script, style, noscript")) el.remove();
+  const text = document.body.textContent.replace(/\s+/g, " ");
+  assert.doesNotMatch(text, /[–—]/);
+  const hyphenated = (text.match(/\b[\w]+-[\w-]+\b/g) || []).filter((w) => w !== "james-cashio");
+  assert.deepEqual(hyphenated, []);
+  assert.doesNotMatch(text, /\bcentre\b/);
+});

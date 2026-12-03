@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "policy": {
+    "default": "off",
+    "trigger": "explicit-selection-only",
+    "use": "Short voiced cues on the V45 front door. Sound stays off until the visitor turns it on, and nothing plays continuously."
+  },
+  "assets": {
+    "welcome": {
+      "file": "/sfx/v45/welcome.mp3",
+      "kind": "generated-voice",
+      "source": "ElevenLabs text to speech, Cashio Narrator Raspy, generated for this site from an original line",
+      "line": "Welcome aboard. The machines can think. You still decide."
+    },
+    "improbable": {
+      "file": "/sfx/v45/improbable.mp3",
+      "kind": "generated-voice",
+      "source": "ElevenLabs text to speech, generated for this site from an original line",
+      "line": null,
+      "note": "A short original line announcing the improbability drive."
+    },
+    "normal": {
+      "file": "/sfx/v45/normal.mp3",
+      "kind": "generated-voice",
+      "source": "ElevenLabs text to speech, generated for this site from an original line",
+      "line": null,
+      "note": "A short original line announcing that normality is restored."
+    },
+    "meow": {
+      "file": "/sfx/v45/meow.mp3",
+      "kind": "generated-effect",
+      "source": "ElevenLabs sound effects, generated for this site from an original prompt",
+      "line": null
+    }
+  }
+}

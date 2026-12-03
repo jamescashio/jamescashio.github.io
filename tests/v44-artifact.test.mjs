@@ -13,14 +13,15 @@ const exists = (p) =>
     () => false,
   );
 
-const page = async () => new JSDOM(await read("dist/index.html")).window.document;
+// V44 Navigator is preserved at /v44/; the root is the V45 front door (tests/v45-heart-of-gold.test.mjs).
+const page = async () => new JSDOM(await read("dist/v44/index.html")).window.document;
 
-test("V44 Navigator is the built Drummer front door with seven stations in order", async () => {
+test("V44 Navigator is preserved at /v44/ with its seven stations in order, out of the index", async () => {
   const document = await page();
-  const receipt = JSON.parse(await read("public/v40/site-release.json"));
+  const receipt = JSON.parse(await read("public/v44/site-release.json"));
   assert.equal(document.title, `Doug Cashio · cAshIo · Local AI workshop · V44 ${receipt.presentation.name}`);
-  assert.equal(document.querySelector('meta[name="robots"]').content, "index, follow");
-  assert.equal(document.querySelector('link[rel="canonical"]').href, "https://cashio.us/");
+  assert.equal(document.querySelector('meta[name="robots"]').content, "noindex, follow");
+  assert.equal(document.querySelector('link[rel="canonical"]').href, "https://cashio.us/v44/");
   const stations = [...document.querySelectorAll("main > section[data-station]")].map((s) => s.id);
   assert.deepEqual(stations, ["arrival", "cinema", "worlds", "workshop", "helm", "evidence", "doug"]);
   const nav = [...document.querySelectorAll("nav.stations a")].map((a) => a.getAttribute("href"));
@@ -37,6 +38,7 @@ test("V44 Navigator is the built Drummer front door with seven stations in order
   assert.ok(document.querySelector("[data-bit-open]"), "Bit stays aboard");
   assert.ok(document.querySelector("[data-eve]"), "E.V.E. stays aboard");
   assert.ok(document.querySelector('a[href="/v43/"]'), "the previous edition stays one link away");
+  assert.ok(document.querySelector('a[href="/"]'), "the current site is one link away");
 });
 
 test("the built page prints the record exactly and keeps a strict policy", async () => {
@@ -110,7 +112,7 @@ test("V43 Centauri is preserved at /v43/ and stays out of the index", async () =
 });
 
 test("the contact card shows the signature without its painted ground, so no box or oval reads around it", async () => {
-  const document = new JSDOM(await read("dist/index.html")).window.document;
+  const document = new JSDOM(await read("dist/v44/index.html")).window.document;
   const signature = document.querySelector("#contact img.signature");
   assert.equal(signature.getAttribute("src"), "/brand/platinum/signature-clear-840.webp");
   assert.match(
@@ -139,7 +141,7 @@ test("the contact card shows the signature without its painted ground, so no box
 });
 
 test("a world card and its room share a name, and the passage script comes after the styles that opt in", async () => {
-  const document = new JSDOM(await read("dist/index.html")).window.document;
+  const document = new JSDOM(await read("dist/v44/index.html")).window.document;
   const door = (
     await Promise.all(
       [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => read(`dist${link.getAttribute("href")}`)),
@@ -203,7 +205,7 @@ test("a world card and its room share a name, and the passage script comes after
   // It ends a passage toward any page but the front door and the interactive rooms, and any passage for a
   // paused visitor, and it answers for the promise an ended passage rejects.
   assert.match(passage, /addEventListener\("pageswap"/);
-  assert.ok(passage.includes(String.raw`path === "/" || /^\/rooms\/[a-z]+\/interactive\/$/.test(path)`));
+  assert.ok(passage.includes(String.raw`path === "/v44/" || /^\/rooms\/[a-z]+\/interactive\/$/.test(path)`));
   assert.match(passage, /getItem\("cashio-v40-motion"\) === "off"/);
   assert.match(passage, /ready\.catch\(function \(\) \{\}\);\s*passage\.skipTransition\(\)/);
   // Every page that opts in loads it: a page whose stylesheets opt in without the script would hand a
@@ -225,7 +227,7 @@ test("a world card and its room share a name, and the passage script comes after
     takingPart += 1;
     assert.ok(page.head.querySelector('script[src="/passage.js"]'), `${name} opts in without the passage script`);
   }
-  assert.equal(takingPart, 5, "the front door and the four interactive rooms");
+  assert.equal(takingPart, 5, "the V44 edition and the four interactive rooms");
   // The jump: the front door ends on a screen of the world's light and the room opens out of the same one,
   // so both hold the same four lights. The room's half is marked by the passage script and styled only in
   // the interactive rooms' own sheet.

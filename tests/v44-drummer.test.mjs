@@ -45,7 +45,7 @@ test("a shared route reads back as the input that wrote it, and ignores anything
 });
 
 test("the gate stays on screen and clear of the headline at every size, where the poster puts it", async () => {
-  const html = await read("index.html");
+  const html = await read("v44/index.html");
   // The poster each screen gets, in the order the <picture> offers them.
   const posterAt = (w, h) => (w <= h ? (h <= 600 ? "gate-short" : "gate-portrait") : w / h >= 2 ? "gate-wide" : "gate");
   for (const poster of POSTERS) {
@@ -117,7 +117,7 @@ test("evidence placeholders fill from status.json and refuse to publish a missin
     ),
     ["Hello. Again."],
   );
-  const filled = fillStatus(await read("index.html"), root);
+  const filled = fillStatus(await read("v44/index.html"), root, "public/v44/site-release.json");
   assert.doesNotMatch(filled, /\{\{status\./);
   const record = JSON.parse(
     filled
@@ -158,8 +158,8 @@ test("evidence placeholders fill from status.json and refuse to publish a missin
   assert.equal(checkStatus(status), status);
 });
 
-test("the front door source keeps a strict policy and makes no network calls of its own", async () => {
-  const html = await read("index.html");
+test("the V44 edition source keeps a strict policy and makes no network calls of its own", async () => {
+  const html = await read("v44/index.html");
   const csp = html.match(/Content-Security-Policy"\s+content="([^"]+)"/)[1];
   assert.match(csp, /script-src 'self';/);
   assert.match(csp, /style-src 'self';/);

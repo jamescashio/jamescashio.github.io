@@ -1,0 +1,27 @@
+# V45 Heart of Gold release contract
+
+Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publication the same day.
+
+## Scope
+
+- The front door at `/` is rebuilt: one flight through a live WebGL sky, seven stations on glass panels above it, and a bridge of instruments on screens 2000 pixels and wider. The camera is a function of the scroll and nothing else moves it but the jump to a world and the improbability drive.
+- V44 Navigator stays reachable, unchanged in content, at `/v44/` (noindex, canonical to itself, with a line in its footer naming the current site). Its receipt is preserved byte for byte at `/v44/site-release.json`, and its own unit, build and browser tests run against it there. `public/passage.js` now treats `/v44/` and the interactive rooms as the pages that take part in the passage.
+- The page title says what the site is and then names the release, `Doug Cashio · cAshIo · Local AI workshop · V45 Heart of Gold`, which `scripts/check_release_consistency.py` enforces.
+- The ring is the record: one bay per container in `public/status.json`, hatches for the virtual machines and rim beacons for the verified snapshots. Dark lights are chosen by `darkSlots` in `src/v45/util.js`, so the chips on the page and the lights in the sky agree for any record.
+- The screening room opens on House Cashio: Heart of Gold (`public/v45/heart-of-gold.mp4`, 1920 by 804, 72 seconds, H.264 and AAC). Its voices and effects were made with ElevenLabs; its picture was filmed from this page's sky; its score is original. `public/v45/provenance.json` and `public/sfx/v45/provenance.json` record where each file came from.
+- Old bookmarks follow `src/v44/legacy.ts` on load and on a live hash change. Shared helm routes use the format and rule in `src/v44/route.ts`, so a link from either edition opens the same route.
+- The page keeps the strict policy: `default-src 'self'` with no inline code, inline styles, data images or third party origins. Its only fetches are its own sound files under `/sfx/`, named where they are made, after a visitor turns sound on.
+
+## Acceptance
+
+- Every one of the nine scorecard categories at 9.0 or above before Doug is asked to approve.
+- `npm run test:artifact` and `npm run test:v45` pass, with axe at zero WCAG 2.2 AA violations on a desk and a phone and no sideways scroll from 320 to 3822 pixels.
+- Pause and reduced motion leave a complete still page; the improbability drive says so instead of running.
+- Evidence on the page equals `status.json`. Dates read like Wed Dec 2, 2026.
+- No hyphens or em or en dashes in visible copy, except handles such as @james-cashio.
+
+## Known limits
+
+- The sandbox renders WebGL in software, so the sky's frame cost and look must be confirmed on a real GPU.
+- The film's mix was set by measurement, not by ear. Its voices, and how they say Cashio, need a listen.
+- The record is the observation of November 22, 2026. A fresh export from the fleet is the next step for the figures; this release does not re-date them.

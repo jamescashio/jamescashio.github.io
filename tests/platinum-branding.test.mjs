@@ -212,6 +212,7 @@ test("current brand assets decode at their advertised sizes while the archived e
 // and the motion indicator that must stay still under reduced motion.
 const pages = {
   "/": { action: ".cta[data-transit-go]", narrowIcon: false, orbiter: null, motion: true },
+  "/v44/": { action: ".cta[data-transit-go]", narrowIcon: false, orbiter: null, motion: true },
   "/v43/": { action: ".tour-launch", narrowIcon: false, orbiter: ".hud-orbiter", motion: true },
   "/cashio.html": { action: ".hero .button", narrowIcon: true, orbiter: null, motion: false },
 };
