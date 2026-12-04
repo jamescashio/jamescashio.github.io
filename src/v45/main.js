@@ -939,8 +939,9 @@ const video = $("[data-trailer]"),
   endcard = $("[data-endcard]");
 const FILMS = {
   hog: {
-    src: "/v45/heart-of-gold.mp4",
-    vtt: "/v45/heart-of-gold.vtt",
+    // The recut keeps its addresses; the query makes sure no cached copy of the first cut is shown.
+    src: "/v45/heart-of-gold.mp4?v=recut-20261203",
+    vtt: "/v45/heart-of-gold.vtt?v=recut-20261203",
     poster: "/v45/heart-of-gold-poster.webp",
     title: "House Cashio: Heart of Gold",
     label: "House Cashio: Heart of Gold, the trailer",
@@ -952,9 +953,9 @@ const FILMS = {
     captions: false,
     other: "first",
     otherLabel: "Play the first trailer",
-    said: "Rolling. I do my own stunts. The teapot was a professional.",
+    said: "Rolling. I had two words in this one. I said both of them twice.",
     reviews: [
-      "Four stars. It would have been five, but I was a teapot for some of it.",
+      "Four stars. Yes. My agent says two words is a breakout role.",
       "A triumph. The triangle was robbed. I mean the icosahedron.",
       "Two thumbs up. I do not have thumbs. I checked.",
     ],
@@ -978,7 +979,7 @@ const FILMS = {
     other: "hog",
     otherLabel: "Play Heart of Gold",
     said: "You put the trailer on. The cat has notes. The cat always has notes.",
-    reviews: ["A classic. The cat still has notes.", "The original. Made before my big break as a teapot."],
+    reviews: ["A classic. The cat still has notes.", "The original. Made before I learned to say yes."],
   },
 };
 let film = "hog",

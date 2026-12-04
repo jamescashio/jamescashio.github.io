@@ -95,7 +95,8 @@ test("the screening room plays Heart of Gold with sound, keeps the first trailer
   await page.locator("[data-trailer-play]").click();
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 20000 }).toBeGreaterThan(0.3);
   assert.equal(await video.evaluate((v) => v.muted), false, "the new film plays with its sound");
-  assert.match(await video.evaluate((v) => v.currentSrc), /\/v45\/heart-of-gold\.mp4$/);
+  // The recut keeps the address and adds a version, the same way the first trailer did.
+  assert.match(await video.evaluate((v) => v.currentSrc), /\/v45\/heart-of-gold\.mp4\?v=recut-20261203$/);
   assert.equal(await video.evaluate((v) => Math.round(v.duration)), 72);
   await video.evaluate((v) => (v.currentTime = v.duration - 0.3));
   await expect(page.locator("[data-endcard]")).toBeVisible({ timeout: 15000 });

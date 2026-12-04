@@ -25,3 +25,10 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - The sandbox renders WebGL in software, so the sky's frame cost and look must be confirmed on a real GPU.
 - The film's mix was set by measurement, not by ear. Its voices, and how they say Cashio, need a listen.
 - The record is the observation of November 22, 2026. A fresh export from the fleet is the next step for the figures; this release does not re-date them.
+
+## 45.1 · the trailer recut (Thu Dec 3, 2026)
+
+- The film's improbability drive sequence (0:37 to 0:53) is replaced by the heart of gold engaging; Bit says only yes or no, in a high robotic voice. The page's own improbability drive is unchanged.
+- The film, poster, thumbnail and captions keep their addresses; the page asks for the film and captions with `?v=recut-20261203` so no cached first cut is shown.
+- The words printed on the page and the caption file stay line for line the same, as `tests/v45-heart-of-gold.test.mjs` checks.
+- Rollback for this round is `35f2a419623fd2e3df1615a5f518d530c3c6ecbf`.

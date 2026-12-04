@@ -1,5 +1,15 @@
 # Changelog
 
+## V45.1.0 · Heart of Gold · 12-03-2026
+
+The trailer, recut. Doug watched House Cashio: Heart of Gold, liked all of it except the improbability drive, and asked for Bit to speak like a small 1982 computer that only says yes or no, with the heart of gold in place of the drive and new music and effects close to the rest. He approved the recut on Thu Dec 3, 2026.
+
+From 0:37 to 0:53 the film is new. E.V.E. says do not press it; Bit says yes and presses it. The heart of gold engages: a gold flash, a shockwave ring, gold dust, the gate turning gold and a heartbeat trace across the screen, while the narrator says "Heart of Gold... engaged!" E.V.E. then asks Bit whether it is real gold (no) and whether it is a real heart (yes), a checklist ticks each answer, and she closes on the record not changing. In the workshop scene Bit no longer shouts icosahedron; he says no, and the correction is written above the struck word. The rating card now reads "Contains mild sentiment and a robot who only says yes or no."
+
+Bit's voice is an ElevenLabs take run through an original synthesizer vocoder, high, robotic and crushed to an early 1980s sample rate. The narrator and E.V.E. keep their voices; E.V.E.'s last line is her original take. The polka is gone: the new cue keeps the score's key, chords and instruments, moves to the major with a sequenced synth arpeggio, and its heartbeat lands on the same beats as the heart on screen. The new effects are ElevenLabs too. The rest of the film and its score are unchanged.
+
+The film keeps its addresses with a version query (`?v=recut-20261203`), so no cached copy of the first cut is shown; the poster, the reel thumbnail, the captions and the words printed on the page were made again from the recut, and Bit's reviews of both films lost their teapot. The improbability drive on the page itself, the gate's heart and its button, is unchanged. Rollback for this round is the previous production commit `35f2a419623fd2e3df1615a5f518d530c3c6ecbf`.
+
 ## V45.0.0 · Heart of Gold · 12-02-2026
 
 Named for the ship in Douglas Adams's _The Hitchhiker's Guide to the Galaxy_ that runs on improbability. Doug asked for a nine category review of V44 Navigator and then for a redesign, radical if it earned it, with tens in every category and the wow factor most of all. He reviewed three preview rounds and approved this one on Wed Dec 2, 2026.
