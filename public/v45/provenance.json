@@ -4,10 +4,11 @@
     "title": "House Cashio: Heart of Gold",
     "files": ["/v45/heart-of-gold.mp4", "/v45/heart-of-gold.vtt", "/v45/heart-of-gold-poster.webp"],
     "picture": "Filmed one frame at a time in this page's own WebGL sky (src/v45/sky.js), with original title cards drawn over it",
-    "voices": "ElevenLabs text to speech: Cashio Narrator Raspy, Lily (E.V.E.) and Peanut (Bit), speaking an original script",
-    "effects": "ElevenLabs sound effects from original prompts",
-    "score": "Original, synthesized for this film",
-    "captions": "Every line is on screen; the caption file adds speakers and sound descriptions"
+    "voices": "ElevenLabs text to speech: Cashio Narrator Raspy and Lily (E.V.E.) speaking an original script; Bit's yes and no are ElevenLabs takes (Peanut) run through an original synthesizer vocoder, high and robotic",
+    "effects": "ElevenLabs sound effects from original prompts, including the heart of gold surge, shockwave rings and gold dust",
+    "score": "Original, synthesized for this film; the Heart of Gold cue keeps the score's key, chords and instruments",
+    "captions": "Every line is on screen; the caption file adds speakers and sound descriptions",
+    "recut": "Recut on Thu Dec 3, 2026 at Doug's request: the improbability drive sequence is replaced by the heart of gold engaging, and Bit says only yes or no. Poster, thumbnail and captions were made again from the recut."
   },
   "thumbnails": {
     "/v45/thumb-heart-of-gold.webp": "A frame of House Cashio: Heart of Gold",

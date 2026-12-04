@@ -54,8 +54,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.0.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.0.0-20261202");
+  assert.equal(pkg.version, "45.1.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.1.0-20261203");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -181,8 +181,8 @@ test("the screening room opens on the new film and keeps the first one, with eve
   const video = document.querySelector("video[data-trailer]");
   assert.equal(video.getAttribute("poster"), "/v45/heart-of-gold-poster.webp");
   assert.equal(video.getAttribute("preload"), "none", "the film downloads only when it is played");
-  assert.equal(video.querySelector("source").getAttribute("src"), "/v45/heart-of-gold.mp4");
-  assert.equal(video.querySelector("track").getAttribute("src"), "/v45/heart-of-gold.vtt");
+  assert.equal(video.querySelector("source").getAttribute("src"), "/v45/heart-of-gold.mp4?v=recut-20261203");
+  assert.equal(video.querySelector("track").getAttribute("src"), "/v45/heart-of-gold.vtt?v=recut-20261203");
   const film = await stat(path.join(root, "dist/v45/heart-of-gold.mp4"));
   assert.ok(film.size > 5_000_000 && film.size < 25_000_000, `film size ${film.size}`);
   // The words on the page and the captions are the same lines, in the same order.
