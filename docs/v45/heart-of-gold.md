@@ -41,3 +41,11 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - Its words are printed on the page and match its caption file line for line, as `tests/v45-heart-of-gold.test.mjs` checks for both films.
 - The dev toolchain's flagged packages are patched (`minimatch` 11.0.10 by override, `cross-spawn` 7.1.2, `ws` 8.23.1); `npm audit` reports none.
 - Rollback for this round is `9d0a54330bd6658091459e61798d217676fabfc6`.
+
+## 45.3 · one film and the Arms Atlas (Sat Dec 5, 2026)
+
+- The screening room keeps only So Long. The Heart of Gold trailer and the first trailer leave the page with their notes and word lists; `public/v45/heart-of-gold.*` and `public/assets/hero/cashio-trailer-*` stay in the repo and are still published at their addresses.
+- The reel's studio shorts are replaced by the Cashio Arms Atlas (`https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg`, public). "Enter the Studios for the full collection" stays. The Atlas also has a hangar card. Both pictures are cropped from Doug's screenshot of the atlas.
+- The endcard offers Encore and the Atlas. The improbability drive keeps its own button on the page.
+- Sound: `bus()` routes every cue through a `DynamicsCompressor` (threshold -12 dB, ratio 6) before the speakers; the fold cue's gain goes from 0.6 to 0.78 so the jump and the landing play within 0.1 dB of each other.
+- Rollback for this round is `469cf725f27cb9ee2b7323d02916053090c26a79`.

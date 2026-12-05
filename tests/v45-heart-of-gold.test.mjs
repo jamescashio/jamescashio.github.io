@@ -54,8 +54,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.2.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.2.0-20261204");
+  assert.equal(pkg.version, "45.3.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.3.0-20261205");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -183,15 +183,13 @@ test("the screening room opens on the new film and keeps the first one, with eve
   assert.equal(video.getAttribute("preload"), "none", "the film downloads only when it is played");
   assert.equal(video.querySelector("source").getAttribute("src"), "/v45/so-long.mp4");
   assert.equal(video.querySelector("track").getAttribute("src"), "/v45/so-long.vtt");
-  for (const file of ["so-long.mp4", "heart-of-gold.mp4"]) {
-    const film = await stat(path.join(root, "dist/v45", file));
-    assert.ok(film.size > 5_000_000 && film.size < 30_000_000, `${file} size ${film.size}`);
-  }
-  // For each film, the words on the page and the captions are the same lines, in the same order.
-  for (const [id, vtt] of [
-    ["ram", "public/v45/so-long.vtt"],
-    ["hog", "public/v45/heart-of-gold.vtt"],
-  ]) {
+  const film = await stat(path.join(root, "dist/v45/so-long.mp4"));
+  assert.ok(film.size > 5_000_000 && film.size < 30_000_000, `film size ${film.size}`);
+  // The earlier films left the screening room on Sat Dec 5, 2026, but their files stay in the repo.
+  for (const file of ["public/v45/heart-of-gold.mp4", "public/assets/hero/cashio-trailer-text.vtt"])
+    assert.ok(await exists(file), file);
+  // The words on the page and the captions are the same lines, in the same order.
+  for (const [id, vtt] of [["ram", "public/v45/so-long.vtt"]]) {
     const captions = transcript(await read(vtt))
       .filter((line) => !/^\[[^\]]+\]$/.test(line))
       .map((line) =>
@@ -209,18 +207,33 @@ test("the screening room opens on the new film and keeps the first one, with eve
       assert.ok(words[i].endsWith(said), `${words[i]} / ${line}`);
     }
   }
-  // The first trailer's words come from its own caption file.
-  const first = [...document.querySelectorAll('ol[data-film-words="first"] li')].map((li) => li.textContent);
-  assert.deepEqual(first, transcript(await read("public/assets/hero/cashio-trailer-text.vtt")));
   const picks = [...document.querySelectorAll(".reel [data-film-pick]")].map((b) => b.dataset.filmPick);
-  assert.deepEqual(picks, ["ram", "hog", "first"]);
+  assert.deepEqual(picks, ["ram"]);
+  assert.equal(
+    document.querySelectorAll("[data-film-note], [data-film-words]").length,
+    2,
+    "one note and one word list",
+  );
   for (const img of document.querySelectorAll(".reel img, .hangar img"))
     assert.ok(await exists(path.join("dist", img.getAttribute("src"))), img.getAttribute("src"));
   // Exact addresses, matched whole.
   const reel = new Set([...document.querySelectorAll(".reel a")].map((a) => a.getAttribute("href")));
   assert.ok(reel.has("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
   assert.ok(reel.has("https://roadster-studio.hotsaucecashio.chatgpt.site/"), "Roadster Studio");
-  assert.ok(reel.has("/rooms/studios/interactive/"), "the studio shorts");
+  const atlas = "https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg";
+  assert.ok(reel.has(atlas), "the Cashio Arms Atlas");
+  assert.ok(!reel.has("/rooms/studios/interactive/"), "the studio shorts left the reel");
+  assert.equal(
+    document.querySelector(".reel + p a, .reel p a")?.getAttribute("href"),
+    "/rooms/studios/",
+    "the Studios stay a step away",
+  );
+  assert.ok(
+    [...document.querySelectorAll("a.hangar")].some((a) => a.getAttribute("href") === atlas),
+    "the Atlas in the hangar",
+  );
+  assert.equal(document.querySelector("[data-end-atlas]").getAttribute("href"), atlas);
+  assert.equal(document.querySelector("[data-end-press], [data-end-other]"), null);
 });
 
 test("every image is sized and described, and every local link resolves in the build", async () => {
