@@ -30,5 +30,12 @@
     "/v45/thumb-sovereign.webp": "The poster of The Sovereign, from /assets/sovereign-v9-poster.webp",
     "/v45/thumb-studio-shorts.webp": "The poster of Portal Arrival, from /assets/zenith/portal-arrival-poster.webp",
     "/v45/thumb-roadster.webp": "The Roadster Studio preview, from /images/roadster-studio-960.webp"
+  },
+  "rooms": {
+    "/v45/rooms/starship-sky-1920.webp": "A frame of the front door's own sky at the helm, rendered in the browser with the page's overlays hidden; a 1280 pixel copy sits beside it",
+    "/v45/rooms/principles-sky-1920.webp": "A frame of the front door's own sky at the heart of gold, rendered the same way",
+    "/v45/rooms/studios-sky-1920.webp": "A frame of the front door's own sky at the ring, rendered the same way",
+    "/v45/rooms/heritage-sky-1920.webp": "A frame of the front door's own sky at the far gate, rendered the same way",
+    "/v45/rooms/bit-still.webp": "Bit, drawn by the front door's own Bit code to a 256 pixel canvas, for the reading editions"
   }
 }

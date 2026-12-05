@@ -1,0 +1,325 @@
+/*
+ * cAshIo V45 for the four rooms. The front door's look over the rooms' own content: its sky behind the page
+ * (a still from the front door's sky for each room), its platinum, blue, red and amber, its glass panels with
+ * cut corners, its header and Bit in the corner. Loaded last, after the room stylesheets, by every room page,
+ * the reading editions included. The rooms' words, controls and links are unchanged.
+ */
+html[data-room] {
+  --v45-bg: #05070c;
+  --v45-hull: rgba(10, 13, 20, 0.6);
+  --v45-line: rgba(226, 230, 238, 0.14);
+  --v45-line-strong: rgba(226, 230, 238, 0.32);
+  --v45-platinum: #e2e6ee;
+  --v45-pearl: #f5f5f7;
+  --v45-muted: #aab2c3;
+  --v45-blue: #3578ff;
+  --v45-blue-text: #9abeff;
+  --v45-red: #ff3d55;
+  --v45-amber: #ffb454;
+  --v45-gold-text: #ffc56b;
+  --cut: 16px;
+  /* The room stylesheets' own names, in the front door's colors. */
+  --void: var(--v45-bg);
+  --ink: var(--v45-platinum);
+  --ink2: #c9d1e2;
+  --muted: var(--v45-muted);
+  --cyan: var(--v45-blue-text);
+  --gold: var(--v45-gold-text);
+  --line: var(--v45-line);
+  --line2: var(--v45-line-strong);
+  --room-sky: url("/v45/rooms/studios-sky-1920.webp");
+  background: var(--v45-bg);
+}
+html[data-room="studios"] {
+  --room-sky: url("/v45/rooms/studios-sky-1920.webp");
+}
+html[data-room="heritage"] {
+  --room-sky: url("/v45/rooms/heritage-sky-1920.webp");
+}
+html[data-room="principles"] {
+  --room-sky: url("/v45/rooms/principles-sky-1920.webp");
+}
+html[data-room="starship"] {
+  --room-sky: url("/v45/rooms/starship-sky-1920.webp");
+}
+@media (max-width: 1100px) {
+  html[data-room="studios"] {
+    --room-sky: url("/v45/rooms/studios-sky-1280.webp");
+  }
+  html[data-room="heritage"] {
+    --room-sky: url("/v45/rooms/heritage-sky-1280.webp");
+  }
+  html[data-room="principles"] {
+    --room-sky: url("/v45/rooms/principles-sky-1280.webp");
+  }
+  html[data-room="starship"] {
+    --room-sky: url("/v45/rooms/starship-sky-1280.webp");
+  }
+}
+
+/* The sky stays put while the room scrolls over it, dimmed so every line of text keeps its contrast. */
+html[data-room] body {
+  background: transparent;
+}
+html[data-room] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 12, 0.28) 0%, rgba(5, 7, 12, 0.5) 45%, rgba(5, 7, 12, 0.78) 100%),
+    var(--room-sky) center / cover no-repeat,
+    var(--v45-bg);
+}
+
+/* ---------- the header: the front door's glass, mark and chips ---------- */
+html[data-room] .room-bar {
+  /* The old site bar no longer sits over a room, so the room's own bar starts at the top. */
+  max-width: none;
+  padding: 0;
+  background: rgba(5, 7, 12, 0.72);
+  border-bottom: 1px solid var(--v45-line);
+}
+html[data-room] .room-bar-inner {
+  /* The same column as the room panel below it, so the header and the glass line up. */
+  box-sizing: border-box;
+  width: min(100% - 2 * clamp(12px, 3vw, 40px), 88rem);
+  max-width: none;
+  margin-inline: auto;
+}
+html[data-room] .room-bar-title {
+  border-left-color: var(--v45-line);
+}
+html[data-room] .room-world {
+  color: var(--v45-blue-text);
+  letter-spacing: 0.2em;
+}
+html[data-room] .room-title {
+  color: var(--v45-pearl);
+}
+html[data-room] .room-back {
+  color: var(--v45-blue-text);
+}
+html[data-room] .room-bar .room-mode-link,
+html[data-room] .room-bar .room-motion {
+  border-radius: 0;
+  border-color: var(--v45-line-strong);
+  background: rgba(13, 16, 23, 0.72);
+  color: var(--v45-platinum);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+html[data-room] .room-bar .room-mode-link:hover,
+html[data-room] .room-bar .room-motion:hover:not(:disabled) {
+  border-color: var(--v45-amber);
+  color: var(--v45-gold-text);
+}
+html[data-room] .room-bar .room-mode-primary,
+html[data-room] .room-bar .room-mode-primary:hover {
+  border-color: transparent;
+  color: var(--v45-bg);
+  background: linear-gradient(135deg, var(--v45-pearl), #c9d1e2);
+}
+
+/* ---------- the room itself: one glass panel with the front door's cut corners ---------- */
+html[data-room] main > section.room {
+  width: min(100% - 2 * clamp(12px, 3vw, 40px), 88rem);
+  margin: clamp(20px, 3.5vw, 48px) auto clamp(40px, 6vw, 88px);
+  border: 1px solid var(--v45-line);
+  background:
+    linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        var(--v45-line-strong) calc(50% - 1px) 50%,
+        transparent 50%
+      )
+      top right / 22px 22px no-repeat,
+    linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        var(--v45-line-strong) calc(50% - 1px) 50%,
+        transparent 50%
+      )
+      bottom left / 22px 22px no-repeat,
+    var(--v45-hull);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: none;
+}
+html[data-room] main > section.room::before,
+html[data-room] main > section.room::after {
+  opacity: 0.35;
+}
+
+/* Type and labels in the front door's voice. */
+html[data-room] .kick,
+html[data-room] .mono:not(button) {
+  letter-spacing: 0.16em;
+}
+html[data-room] .kick {
+  color: var(--v45-blue-text);
+}
+html[data-room] .kick.gold,
+html[data-room] .em {
+  color: var(--v45-gold-text);
+}
+html[data-room] main h2 {
+  color: var(--v45-pearl);
+}
+html[data-room] .cy {
+  color: var(--v45-blue-text);
+}
+
+/* Buttons: the front door's pearl primary and glass secondary, square with a cut corner. */
+html[data-room] main .btn {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+html[data-room] main .btn.gold {
+  background: linear-gradient(135deg, var(--v45-pearl), #c9d1e2);
+  color: var(--v45-bg);
+  box-shadow: none;
+}
+html[data-room] main .btn:not(.gold) {
+  border-color: var(--v45-line-strong);
+  background: rgba(13, 16, 23, 0.6);
+  color: var(--v45-platinum);
+}
+html[data-room] main .btn:not(.gold):hover {
+  border-color: var(--v45-amber);
+  color: var(--v45-gold-text);
+}
+
+/* Pictures and cards get the same cut corner as the panels around them. */
+html[data-room] .studio-portal,
+html[data-room] .zenith-shelf .zenith-card :is(img, video, .zenith-frame),
+html[data-room] .hangar img {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+html[data-room] .studio-portal {
+  border-color: var(--v45-line);
+}
+html[data-room] .studio-card:is(:hover, :focus-visible) .studio-portal {
+  border-color: var(--v45-line-strong);
+}
+html[data-room] .studio-index {
+  color: var(--v45-blue-text);
+}
+html[data-room] .studio-enter {
+  color: var(--v45-pearl);
+}
+html[data-room] .studio-card:is(:hover, :focus-visible) .studio-enter {
+  color: var(--v45-gold-text);
+}
+/* The Celestial Forge picture is the full signature on its own field; it sits on the panel's navy. */
+html[data-room] .studio-card[href$="#signature"] .studio-portal {
+  background: radial-gradient(ellipse at 50% 55%, #10233d 0%, #070b13 70%);
+}
+
+/* The way out of a room, in the front door's chips. */
+html[data-room] .room-end {
+  border-top-color: var(--v45-line);
+}
+
+/* ---------- Bit: in the same corner as on the front door ---------- */
+.room-bit {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.room-bit-face {
+  pointer-events: auto;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.room-bit-face:focus-visible {
+  outline: 2px solid var(--v45-blue-text);
+  outline-offset: 2px;
+}
+.room-bit canvas {
+  display: block;
+  width: 96px;
+  height: 96px;
+}
+.room-bit-say {
+  max-width: min(320px, calc(100vw - 140px));
+  margin: 0 0 54px;
+  padding: 12px 14px;
+  border: 1px solid var(--v45-line-strong);
+  background: rgba(10, 13, 20, 0.94);
+  color: var(--v45-platinum);
+  font: 500 15px/1.45 var(--sans, system-ui);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.room-bit-say:empty {
+  display: none;
+}
+.room-bit.speaking .room-bit-say {
+  opacity: 1;
+  transform: none;
+}
+html.motion-off .room-bit-say {
+  transition: none;
+  transform: none;
+}
+/* Without script, Bit is a still picture in the same corner. */
+html[data-room]:not(.bit-live) body::after {
+  content: "";
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  background: url("/v45/rooms/bit-still.webp") center / contain no-repeat;
+}
+@media (max-width: 600px) {
+  .room-bit-face,
+  .room-bit canvas,
+  html[data-room]:not(.bit-live) body::after {
+    width: 72px;
+    height: 72px;
+  }
+  .room-bit-say {
+    margin-bottom: 40px;
+    font-size: 14px;
+  }
+}
+@media (forced-colors: active) {
+  html[data-room] body::before {
+    display: none;
+  }
+}
+
+/* ---------- phones: the mark and the way back each get their own line ---------- */
+@media (max-width: 560px) {
+  html[data-room] .room-bar-lead {
+    grid-auto-flow: row;
+    justify-content: start;
+    gap: 0;
+  }
+  html[data-room] .room-bar .room-wordmark {
+    min-height: 40px;
+  }
+  html[data-room] .room-back {
+    display: inline-block;
+    padding-block: 8px;
+  }
+}

@@ -49,3 +49,12 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - The endcard offers Encore and the Atlas. The improbability drive keeps its own button on the page.
 - Sound: `bus()` routes every cue through a `DynamicsCompressor` (threshold -12 dB, ratio 6) before the speakers; the fold cue's gain goes from 0.6 to 0.78 so the jump and the landing play within 0.1 dB of each other.
 - Rollback for this round is `469cf725f27cb9ee2b7323d02916053090c26a79`.
+
+## 45.4 · the four rooms (Sat Dec 5, 2026)
+
+- `src/v45/rooms.css` loads last on every room page, both editions (`scripts/prerender-rooms.mts` ships it as `/assets/v45-rooms-<hash>.css`, named for its content, and the interactive edition moves it after the V40 room styles). It maps the room colors to the V45 palette, puts a fixed sky still behind each room (`public/v45/rooms/<room>-sky-1920.webp`, 1280 under 1100 pixels wide) under a dark scrim, turns `main > section.room` into one glass panel with 22 pixel cut corners, and gives the header the front door's chips, full width, in the panel's column. Forced colors hide the sky.
+- The skies are frames of the front door's own sky renderer, with its overlays hidden: the helm for Starship lab, the heart of gold for the Principles Engine, the ring for the Studios and the far gate for Flight heritage.
+- Bit: `src/v45/bit-draw.js` holds the drawing the front door uses, and `src/v45/room-bit.js` puts him in the bottom right corner of every interactive room with three lines per room. He says hello once, a press cycles his lines, and he only animates while motion is on and the tab is visible. The reading editions run no script, so they show `public/v45/rooms/bit-still.webp` instead.
+- Phones: the wordmark and the way back each get their own line, and the 80 pixel band the old site bar left above the header is gone.
+- The Studios posters were checked against their films: each is already a frame of its film at more than the card's display size, so they were left as they are.
+- Rollback for this round is `42bc4ea93161fc244f2ebc216e85472cb8718618`.

@@ -4,6 +4,7 @@ import "../helios/room-content.css";
 import "./room-passage.css";
 import { parseMissionHash } from "../odyssey/flight-plan";
 import { setupRoomScenes } from "./room-scenes.ts";
+import { setupRoomBit } from "../v45/room-bit.js";
 
 const loaders = {
   starship: () => import("../helios/room-starship.js"),
@@ -65,6 +66,8 @@ addEventListener("pageshow", (e) => {
 });
 syncMotion();
 setupRoomScenes(motion);
+// Bit keeps the front door company, and the rooms too.
+setupRoomBit(id, motion);
 // The passage to and from the front door stays still while motion is paused.
 for (const moment of ["pageswap", "pagereveal"])
   addEventListener(moment, (event) => {
