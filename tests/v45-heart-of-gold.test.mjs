@@ -150,6 +150,8 @@ test("the source fetches only its own sound files and loads its libraries from t
   const targets = [...all.matchAll(/fetch\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
   assert.deepEqual(targets.sort(), [
     "/sfx/fold.wav",
+    "/sfx/v45/console-lock.mp3",
+    "/sfx/v45/console-route.mp3",
     "/sfx/v45/improbable.mp3",
     "/sfx/v45/meow.mp3",
     "/sfx/v45/normal.mp3",

@@ -155,6 +155,8 @@ async function loadBuffers() {
     ["improb", () => fetch("/sfx/v45/improbable.mp3")],
     ["normal", () => fetch("/sfx/v45/normal.mp3")],
     ["meow", () => fetch("/sfx/v45/meow.mp3")],
+    ["console-lock", () => fetch("/sfx/v45/console-lock.mp3")],
+    ["console-route", () => fetch("/sfx/v45/console-route.mp3")],
   ];
   for (const [name, load] of files) {
     try {
@@ -201,6 +203,7 @@ function playBuf(name, gain = 0.5) {
 }
 const sfx = {
   lock() {
+    if (playBuf("console-lock", 0.7)) return;
     tone(660, 0.07, "sine", 0.04);
     tone(990, 0.1, "sine", 0.035, 0, 0.07);
   },
@@ -208,6 +211,7 @@ const sfx = {
     tone(520, 0.05, "triangle", 0.035);
   },
   route() {
+    if (playBuf("console-route", 0.7)) return;
     tone(740, 0.06, "sine", 0.04);
     tone(1110, 0.08, "sine", 0.03, 0, 0.05);
   },
