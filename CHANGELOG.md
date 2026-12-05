@@ -1,5 +1,15 @@
 # Changelog
 
+## V45.2.0 · Heart of Gold · 12-04-2026
+
+The record, refreshed on December 4, 2026. Doug asked for the fleet figures to be current instead of twelve days old, and Omnius ran a fresh read only observation at 6:12 PM Central from a task order written for it. It found 19 running containers out of 21 (two stopped), 2 running virtual machines out of 3, 2 hosts answering with the cluster quorate, and 298 snapshots listed with 23 of 23 latest snapshots verified. The figures were checked against his evidence log and their arithmetic before publishing. Quorum was measured, so its withheld reason is gone and the tests now expect it measured. His method notes named the hypervisor's own tools, which the record itself says are private, so the published methods describe each check without naming them. The evidence log stays private, and the record of November 22 is archived beside the earlier ones.
+
+A new film opens the screening room: House Cashio: So Long, and Thanks for All the RAM, two minutes about how the lab got built. Doug asked for an intro about building the lab, funny and humble, with what he learned and what the lab can do, in the IT Crowd and Douglas Adams register, and for a little of his journey. It starts in 1996 with his first Sun workstation, passes the green screens, Windows and the cloud (somebody else's computer), and thirty years of help desks and their first law, then the lab: two hosts, twenty one containers and a small crew of AI agents who argue politely. His method is discover, build, break (mostly break), and E.V.E. adds verify, improve, document and demonstrate. The lessons are a backup is a rumor until you restore it, quality picks the model and cost only breaks a tie, and the machines can think but you still decide. The figures are the fresh record, read by E.V.E., including the restore rehearsal still pending. Bit says yes twice and no once; the title is followed by a rating of DP, don't panic. The voices and new effects are ElevenLabs, the picture is this page's own sky filmed a frame at a time, and the score is synthesized for it. Heart of Gold and the first trailer stay beside it, and the page prints the new film's words line for line with its captions.
+
+The dev toolchain's flagged packages are patched: `minimatch` moves to 11.0.10 through the existing override, `cross-spawn` to 7.1.2 and `ws` to 8.23.1, and `npm audit` reports none. They are build and test tools only; nothing in the published site changes because of them.
+
+Rollback is the previous production commit `9d0a54330bd6658091459e61798d217676fabfc6`.
+
 ## V45.1.0 · Heart of Gold · 12-03-2026
 
 The trailer, recut. Doug watched House Cashio: Heart of Gold, liked all of it except the improbability drive, and asked for Bit to speak like a small 1982 computer that only says yes or no, with the heart of gold in place of the drive and new music and effects close to the rest. He approved the recut on Thu Dec 3, 2026.

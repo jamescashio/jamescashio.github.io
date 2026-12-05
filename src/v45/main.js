@@ -488,7 +488,7 @@ const bit = {
 };
 const BIT_LINES = {
   arrival: "Welcome aboard. The gate is open and the coffee is mostly harmless.",
-  cinema: "Heart of Gold runs seventy two seconds. The cat’s review is still pending.",
+  cinema: "The new film runs two minutes. I am in it twice. The cat says she was consulted this time.",
   worlds: "Four worlds. I recommend the starship. I am biased; I live there.",
   workshop: "Everything here can be taken apart. Please put it back the way you found it.",
   helm: "Flip the private toggle and watch me refuse to phone the cloud.",
@@ -938,6 +938,27 @@ const video = $("[data-trailer]"),
   screenEl = $("[data-screen]"),
   endcard = $("[data-endcard]");
 const FILMS = {
+  ram: {
+    src: "/v45/so-long.mp4",
+    vtt: "/v45/so-long.vtt",
+    poster: "/v45/so-long-poster.webp",
+    title: "House Cashio: So Long, and Thanks for All the RAM",
+    label: "House Cashio: So Long, and Thanks for All the RAM, the film",
+    lede: "How the lab got built: a Sun workstation in 1996, thirty years of help desks, a great many error messages and a robot who only says yes or no.",
+    play: "Play So Long",
+    meta: "Two minutes · Sound on · Every line is on screen",
+    tag: "New film",
+    muted: false,
+    captions: false,
+    other: "hog",
+    otherLabel: "Play Heart of Gold",
+    said: "Rolling. It is about him, mostly. I am in it twice. I said yes twice and no once.",
+    reviews: [
+      "Five stars. I said yes twice and no once. That is range.",
+      "A true story. E.V.E. checked. I was there for the cables part.",
+      "Two thumbs up. I still do not have thumbs. I asked for them in the sequel.",
+    ],
+  },
   hog: {
     // The recut keeps its addresses; the query makes sure no cached copy of the first cut is shown.
     src: "/v45/heart-of-gold.mp4?v=recut-20261203",
@@ -948,7 +969,7 @@ const FILMS = {
     lede: "A gate, a heart, one button nobody should press and a narrator who gets corrected the whole way through.",
     play: "Play Heart of Gold",
     meta: "72 seconds · Sound on · Every line is on screen",
-    tag: "New trailer",
+    tag: "The trailer",
     muted: false,
     captions: false,
     other: "first",
@@ -982,7 +1003,7 @@ const FILMS = {
     reviews: ["A classic. The cat still has notes.", "The original. Made before I learned to say yes."],
   },
 };
-let film = "hog",
+let film = "ram",
   reviewN = 0;
 function showFilm(id) {
   const f = FILMS[id];

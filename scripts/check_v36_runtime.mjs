@@ -203,11 +203,11 @@ async function run() {
       const currentResponse = await fetch(`${base}/status.json`);
       assert.equal(currentResponse.status, 200);
       const currentEvidence = await currentResponse.json();
-      assert.equal(currentEvidence.verified, "2026-11-22");
+      assert.equal(currentEvidence.verified, "2026-12-04");
       assert.deepEqual(currentEvidence.containers, {
-        running: 20,
+        running: 19,
         documented: 21,
-        stopped: 1,
+        stopped: 2,
         zeus: null,
         apollo: null,
       });

@@ -24,7 +24,7 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 
 - The sandbox renders WebGL in software, so the sky's frame cost and look must be confirmed on a real GPU.
 - The film's mix was set by measurement, not by ear. Its voices, and how they say Cashio, need a listen.
-- The record is the observation of November 22, 2026. A fresh export from the fleet is the next step for the figures; this release does not re-date them.
+- The record was the observation of November 22, 2026 when 45.0 shipped. 45.2 replaced it with the observation of December 4, 2026.
 
 ## 45.1 · the trailer recut (Thu Dec 3, 2026)
 
@@ -32,3 +32,12 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - The film, poster, thumbnail and captions keep their addresses; the page asks for the film and captions with `?v=recut-20261203` so no cached first cut is shown.
 - The words printed on the page and the caption file stay line for line the same, as `tests/v45-heart-of-gold.test.mjs` checks.
 - Rollback for this round is `35f2a419623fd2e3df1615a5f518d530c3c6ecbf`.
+
+## 45.2 · the record of Dec 4 and a new film (Fri Dec 4, 2026)
+
+- `status.json`, `public/status.json` and `public/evidence/status.json` carry Omnius's read only observation of December 4, 2026, checked against his evidence log. The record of November 22 is archived at `public/evidence/status-2026-11-22.json`, as each earlier record was.
+- His method notes named the hypervisor's own tools; the published methods describe each check without naming them. `sourceProposalSha256` is the SHA-256 of his export exactly as he wrote it.
+- The screening room opens on House Cashio: So Long, and Thanks for All the RAM (`public/v45/so-long.mp4`, 1920 by 804, 123 seconds, H.264 and AAC), about how the lab got built: 1996, the green screens, thirty years of help desks, the method, the lessons and the record. Heart of Gold and the first trailer stay beside it. The film's figures are the record of December 4, 2026, and its note says so.
+- Its words are printed on the page and match its caption file line for line, as `tests/v45-heart-of-gold.test.mjs` checks for both films.
+- The dev toolchain's flagged packages are patched (`minimatch` 11.0.10 by override, `cross-spawn` 7.1.2, `ws` 8.23.1); `npm audit` reports none.
+- Rollback for this round is `9d0a54330bd6658091459e61798d217676fabfc6`.
