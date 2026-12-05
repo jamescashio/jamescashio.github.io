@@ -127,7 +127,24 @@ function setMotion(on, save = true) {
 }
 
 /* ---------- sound: effects only, by invitation, never a hum ---------- */
-const audio = { ctx: null, on: false, buf: {}, loaded: false, welcomed: false };
+const audio = { ctx: null, out: null, on: false, buf: {}, loaded: false, welcomed: false };
+// One bus for every cue: a gentle limiter, so a voice line and its tones together never clip.
+function bus() {
+  if (audio.out || !audio.ctx) return audio.out || audio.ctx?.destination;
+  try {
+    const c = audio.ctx.createDynamicsCompressor();
+    c.threshold.value = -12;
+    c.knee.value = 8;
+    c.ratio.value = 6;
+    c.attack.value = 0.003;
+    c.release.value = 0.22;
+    c.connect(audio.ctx.destination);
+    audio.out = c;
+  } catch {
+    audio.out = audio.ctx.destination;
+  }
+  return audio.out;
+}
 async function loadBuffers() {
   if (audio.loaded) return;
   audio.loaded = true;
@@ -162,7 +179,7 @@ function tone(freq, dur = 0.09, type = "sine", gain = 0.05, slide = 0, delay = 0
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(audio.ctx.destination);
+    o.connect(g).connect(bus());
     o.start(t);
     o.stop(t + dur + 0.03);
   } catch {
@@ -177,7 +194,7 @@ function playBuf(name, gain = 0.5) {
       g = audio.ctx.createGain();
     s.buffer = b;
     g.gain.value = gain;
-    s.connect(g).connect(audio.ctx.destination);
+    s.connect(g).connect(bus());
     s.start();
   } catch {
     return false;
@@ -206,7 +223,7 @@ const sfx = {
     tone(784, 0.5, "triangle", 0.025, 0.5, 0.01);
   },
   jump() {
-    if (!playBuf("fold", 0.6)) tone(120, 1.6, "sawtooth", 0.03, 6);
+    if (!playBuf("fold", 0.78)) tone(120, 1.6, "sawtooth", 0.03, 6);
   },
   land() {
     if (!playBuf("warp", 0.4)) tone(880, 0.5, "sine", 0.04, 0.4);
@@ -492,7 +509,8 @@ const bit = {
 };
 const BIT_LINES = {
   arrival: "Welcome aboard. The gate is open and the coffee is mostly harmless.",
-  cinema: "The new film runs two minutes. I am in it twice. The cat says she was consulted this time.",
+  cinema:
+    "The new film runs two minutes. I am in it twice. Next door, the Arms Atlas has ninety nine drawings and not one of me.",
   worlds: "Four worlds. I recommend the starship. I am biased; I live there.",
   workshop: "Everything here can be taken apart. Please put it back the way you found it.",
   helm: "Flip the private toggle and watch me refuse to phone the cloud.",
@@ -954,57 +972,12 @@ const FILMS = {
     tag: "New film",
     muted: false,
     captions: false,
-    other: "hog",
-    otherLabel: "Play Heart of Gold",
     said: "Rolling. It is about him, mostly. I am in it twice. I said yes twice and no once.",
     reviews: [
       "Five stars. I said yes twice and no once. That is range.",
       "A true story. E.V.E. checked. I was there for the cables part.",
       "Two thumbs up. I still do not have thumbs. I asked for them in the sequel.",
     ],
-  },
-  hog: {
-    // The recut keeps its addresses; the query makes sure no cached copy of the first cut is shown.
-    src: "/v45/heart-of-gold.mp4?v=recut-20261203",
-    vtt: "/v45/heart-of-gold.vtt?v=recut-20261203",
-    poster: "/v45/heart-of-gold-poster.webp",
-    title: "House Cashio: Heart of Gold",
-    label: "House Cashio: Heart of Gold, the trailer",
-    lede: "A gate, a heart, one button nobody should press and a narrator who gets corrected the whole way through.",
-    play: "Play Heart of Gold",
-    meta: "72 seconds · Sound on · Every line is on screen",
-    tag: "The trailer",
-    muted: false,
-    captions: false,
-    other: "first",
-    otherLabel: "Play the first trailer",
-    said: "Rolling. I had two words in this one. I said both of them twice.",
-    reviews: [
-      "Four stars. Yes. My agent says two words is a breakout role.",
-      "A triumph. The triangle was robbed. I mean the icosahedron.",
-      "Two thumbs up. I do not have thumbs. I checked.",
-    ],
-  },
-  first: {
-    // The recut first trailer, at the same addresses as the live page, so a cached copy of the original is never shown.
-    src:
-      innerWidth >= 1100
-        ? "/assets/hero/cashio-trailer-1080p.mp4?v=recut-20261109"
-        : "/assets/hero/cashio-trailer-720p.mp4?v=recut-20261109",
-    vtt: "/assets/hero/cashio-trailer-text.vtt?v=recut-20261109",
-    poster: "/v40/posters/cashio-trailer-poster-960-0dc12884eb9c.webp",
-    title: "House Cashio: The Trailer",
-    label: "House Cashio: The Trailer",
-    lede: "A subscription villain, an unlikely crew and a cat who was not consulted.",
-    play: "Play the first trailer",
-    meta: "61 seconds · Starts muted · Captions on",
-    tag: "The first one",
-    muted: true,
-    captions: true,
-    other: "hog",
-    otherLabel: "Play Heart of Gold",
-    said: "You put the trailer on. The cat has notes. The cat always has notes.",
-    reviews: ["A classic. The cat still has notes.", "The original. Made before I learned to say yes."],
   },
 };
 let film = "ram",
@@ -1035,8 +1008,6 @@ function showFilm(id) {
   $$("[data-film-words]").forEach((n) => {
     n.hidden = n.dataset.filmWords !== id;
   });
-  $("[data-end-other]").textContent = f.otherLabel;
-  $("[data-end-press]").hidden = id !== "hog";
   endcard.hidden = true;
   screenEl.classList.remove("playing");
   $(".screen .bar").hidden = false;
@@ -1080,7 +1051,7 @@ video.addEventListener("ended", () => {
       ...bit.look,
       glow: 0.7,
       pop: 0.4,
-      gold: film === "hog" ? 1 : 0,
+      gold: 1,
     });
   if (had) $("[data-end-again]").focus({ preventScroll: true });
 });
@@ -1094,14 +1065,6 @@ $$("[data-film-pick]").forEach((b) =>
 $("[data-end-again]").addEventListener("click", () => {
   video.currentTime = 0;
   playFilm();
-});
-$("[data-end-other]").addEventListener("click", () => {
-  showFilm(FILMS[film].other);
-  playFilm();
-});
-$("[data-end-press]").addEventListener("click", () => {
-  endcard.hidden = true;
-  improbable();
 });
 
 /* ---------- worlds, the jump and the arrival room ---------- */
