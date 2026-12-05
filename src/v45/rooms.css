@@ -190,6 +190,17 @@ html[data-room] main .btn:not(.gold):hover {
   color: var(--v45-gold-text);
 }
 
+/* A cut corner clips anything drawn outside the box, so keyboard focus on these controls is drawn inside:
+   the front door's white ring and blue glow, set in. On the pearl primary the ring is dark instead. */
+html[data-room] :is(main .btn, .room-bar .room-mode-link, .room-bar .room-motion):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px rgba(53, 120, 255, 0.65);
+}
+html[data-room] :is(main .btn.gold, .room-bar .room-mode-primary):focus-visible {
+  outline-color: var(--v45-bg);
+}
+
 /* Pictures and cards get the same cut corner as the panels around them. */
 html[data-room] .studio-portal,
 html[data-room] .zenith-shelf .zenith-card :is(img, video, .zenith-frame),

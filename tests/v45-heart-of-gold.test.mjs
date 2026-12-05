@@ -304,6 +304,12 @@ test("the four rooms wear the front door's look, and Bit keeps each interactive 
     "a room without the script shows Bit's still",
   );
   assert.match(css, /@media \(forced-colors: active\)/, "forced colors drop the sky");
+  // Every control the theme cuts a corner from keeps a focus ring drawn inside its own box.
+  const focus = css.match(/:is\(([^)]*)\):focus-visible \{[^}]*outline-offset: -\d+px/);
+  assert.ok(focus, "clipped controls draw their focus ring inside");
+  for (const control of ["main .btn", ".room-bar .room-mode-link", ".room-bar .room-motion"]) {
+    assert.ok(focus[1].includes(control), `${control} keeps visible focus under its cut corner`);
+  }
   const bit = await read("src/v45/room-bit.js");
   const main = await read("src/v40/room-main.ts");
   assert.match(main, /import \{ setupRoomBit \} from "\.\.\/v45\/room-bit\.js";/);
