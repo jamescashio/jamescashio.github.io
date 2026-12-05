@@ -214,24 +214,25 @@
           <header class="st-head">
             <p class="st-num" aria-hidden="true">02</p>
             <p class="kicker">Now showing</p>
-            <h2 id="cinema-title" data-film-title>House Cashio: Heart of Gold</h2>
+            <h2 id="cinema-title" data-film-title>House Cashio: So Long, and Thanks for All the RAM</h2>
             <p class="st-lede" data-film-lede>
-              A gate, a heart, one button nobody should press and a narrator who gets corrected the whole way through.
+              How the lab got built: a Sun workstation in 1996, thirty years of help desks, a great many error messages
+              and a robot who only says yes or no.
             </p>
           </header>
           <div class="cinema-grid">
             <div>
               <figure class="screen hull" data-screen>
-                <p class="marquee" aria-hidden="true"><span data-film-tag>New trailer</span></p>
+                <p class="marquee" aria-hidden="true"><span data-film-tag>New film</span></p>
                 <video
                   data-trailer
                   preload="none"
                   playsinline
-                  poster="/v45/heart-of-gold-poster.webp"
-                  aria-label="House Cashio: Heart of Gold, the trailer"
+                  poster="/v45/so-long-poster.webp"
+                  aria-label="House Cashio: So Long, and Thanks for All the RAM, the film"
                 >
-                  <source src="/v45/heart-of-gold.mp4?v=recut-20261203" type="video/mp4" />
-                  <track kind="captions" src="/v45/heart-of-gold.vtt?v=recut-20261203" srclang="en" label="English" />
+                  <source src="/v45/so-long.mp4" type="video/mp4" />
+                  <track kind="captions" src="/v45/so-long.vtt" srclang="en" label="English" />
                 </video>
                 <div class="endcard" data-endcard hidden>
                   <canvas width="120" height="120" aria-hidden="true" data-end-bit></canvas>
@@ -239,19 +240,23 @@
                   <p class="verdict" data-end-line></p>
                   <p class="end-actions">
                     <button type="button" class="chip-btn" data-end-again>Encore</button
-                    ><button type="button" class="chip-btn" data-end-other>Play the first trailer</button
-                    ><button type="button" class="chip-btn gold" data-end-press>Do not press this</button>
+                    ><button type="button" class="chip-btn" data-end-other>Play Heart of Gold</button
+                    ><button type="button" class="chip-btn gold" data-end-press hidden>Do not press this</button>
                   </p>
                 </div>
                 <button type="button" class="bar" data-trailer-play>
                   <i aria-hidden="true">▶</i
                   ><span
-                    ><strong data-film-play>Play Heart of Gold</strong
-                    ><small data-film-meta>72 seconds · Sound on · Every line is on screen</small></span
+                    ><strong data-film-play>Play So Long</strong
+                    ><small data-film-meta>Two minutes · Sound on · Every line is on screen</small></span
                   >
                 </button>
               </figure>
-              <p class="note" data-film-note="hog">
+              <p class="note" data-film-note="ram">
+                Voices and sound effects by ElevenLabs. The sky is this page’s own, filmed one frame at a time. The
+                figures are the record of Fri Dec 4, 2026; today’s are at <a href="#evidence">Evidence</a>.
+              </p>
+              <p class="note" data-film-note="hog" hidden>
                 Voices and sound effects by ElevenLabs. The sky is this page’s own, filmed one frame at a time. Captions
                 with sound descriptions are in the player menu.
               </p>
@@ -260,8 +265,50 @@
                 <a href="#evidence">Evidence</a>.
               </p>
               <details class="words">
-                <summary>Read the trailer’s words</summary>
-                <ol class="cast" data-film-words="hog">
+                <summary>Read the film’s words</summary>
+                <ol class="cast" data-film-words="ram">
+                  <li><b>E.V.E.</b> This is a true story. I checked.</li>
+                  <li><b>Narrator</b> In 1996, a young man met his first Sun workstation.</li>
+                  <li><b>Narrator</b> The most advanced 3D he had ever seen was Doom.</li>
+                  <li><b>E.V.E.</b> Which is not, technically, 3D.</li>
+                  <li><b>Narrator</b> Then came the green screens. Then Windows. Then everyone moved to the cloud.</li>
+                  <li><b>E.V.E.</b> Somebody else’s computer.</li>
+                  <li>
+                    <b>Narrator</b> Thirty years of help desks taught him the first law of IT. Have you tried turning it
+                    off and on again?
+                  </li>
+                  <li><b>Bit</b> Yes.</li>
+                  <li>
+                    <b>Narrator</b> So he built a lab of his own. At home. Two hosts. Twenty one containers. And a small
+                    crew of AI agents, who argue politely.
+                  </li>
+                  <li><b>E.V.E.</b> And me. I verify.</li>
+                  <li><b>Narrator</b> His method was simple. Discover. Build. Break. Mostly break.</li>
+                  <li><b>E.V.E.</b> Then verify, improve, document, and demonstrate. I added those.</li>
+                  <li><b>Narrator</b> He is not an expert. He is a man who has read a great many error messages.</li>
+                  <li>
+                    <b>Narrator</b> Along the way, he learned a few things. A backup is a rumor, until you restore it.
+                  </li>
+                  <li><b>E.V.E.</b> 298 snapshots. 23 of 23 verified. Restore rehearsal pending.</li>
+                  <li><b>Narrator</b> Have you tried turning the cluster off and on again?</li>
+                  <li><b>E.V.E.</b> That is not a backup strategy.</li>
+                  <li><b>Narrator</b> Quality picks the model. Cost only breaks a tie. And the machines can think.</li>
+                  <li><b>E.V.E.</b> You still decide.</li>
+                  <li><b>E.V.E.</b> Is the human still in command?</li>
+                  <li><b>Bit</b> Yes.</li>
+                  <li><b>E.V.E.</b> Does he know where every cable goes?</li>
+                  <li><b>Bit</b> No.</li>
+                  <li><b>Narrator</b> House Cashio. So long, and thanks for all the RAM.</li>
+                  <li>
+                    <b>Narrator</b> Contains one cat, two hosts, and a robot with a limited vocabulary. Human in
+                    command. Don’t panic.
+                  </li>
+                  <li><b>E.V.E.</b> Now showing at cashio.us. Mind the cables.</li>
+                  <li><b>Narrator</b> No servers were harmed in the making of this film.</li>
+                  <li><b>E.V.E.</b> One was restarted. Twice.</li>
+                  <li><b>Gracie, the cat</b> I was consulted this time.</li>
+                </ol>
+                <ol class="cast" data-film-words="hog" hidden>
                   <li><b>Narrator</b> In a universe of infinite cloud...</li>
                   <li><b>E.V.E.</b> It is not infinite. I checked.</li>
                   <li><b>Narrator</b> ...one man built a gate. At home.</li>
@@ -296,13 +343,23 @@
               <h3>From the screening room</h3>
               <ul>
                 <li>
-                  <button type="button" data-film-pick="hog" aria-current="true">
+                  <button type="button" data-film-pick="ram" aria-current="true">
                     <span class="th"
-                      ><img src="/v45/thumb-heart-of-gold.webp" alt="" width="480" height="270" loading="lazy" /><b
+                      ><img src="/v45/thumb-so-long.webp" alt="" width="480" height="270" loading="lazy" /><b
                         aria-hidden="true"
                         >New</b
                       ></span
-                    ><span><strong>Heart of Gold</strong><small>New trailer · 72 seconds · Sound on</small></span>
+                    ><span
+                      ><strong>So Long, and Thanks for All the RAM</strong
+                      ><small>New film · How the lab got built · Two minutes</small></span
+                    >
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-film-pick="hog">
+                    <span class="th"
+                      ><img src="/v45/thumb-heart-of-gold.webp" alt="" width="480" height="270" loading="lazy" /></span
+                    ><span><strong>Heart of Gold</strong><small>The trailer · 72 seconds · Sound on</small></span>
                   </button>
                 </li>
                 <li>
@@ -974,6 +1031,13 @@
                 <h3>Six releases in November. The seventh has a heart of gold.</h3>
                 <ol>
                   <li class="now">
+                    <time>Fri Dec 4, 2026</time
+                    ><span
+                      ><b>V45.2 Heart of Gold</b> · A fresh record of the fleet, and a new film about how the lab got
+                      built.</span
+                    >
+                  </li>
+                  <li class="">
                     <time>Wed Dec 2, 2026</time
                     ><span
                       ><b>V45 Heart of Gold</b> · The page becomes one flight, the ring carries the record, the gate

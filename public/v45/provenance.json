@@ -1,5 +1,16 @@
 {
   "version": 1,
+  "newFilm": {
+    "title": "House Cashio: So Long, and Thanks for All the RAM",
+    "made": "Fri Dec 4, 2026",
+    "files": ["/v45/so-long.mp4", "/v45/so-long.vtt", "/v45/so-long-poster.webp"],
+    "picture": "Filmed one frame at a time in this page's own WebGL sky (src/v45/sky.js), with original title cards, a period monitor, a green screen and a shut down window drawn over it",
+    "voices": "ElevenLabs text to speech: Cashio Narrator Raspy and Lily (E.V.E.) speaking an original script; Bit's yes and no are his Heart of Gold takes",
+    "effects": "ElevenLabs sound effects from original prompts (a monitor powering on, a modem, typing, servers powering down and up, cables), with Heart of Gold effects reused",
+    "score": "Original, synthesized for this film with the house score's instruments",
+    "figures": "The fleet figures in the film are the record of December 4, 2026; the page's Evidence station always shows the current record",
+    "captions": "Every line is on screen; the caption file adds speakers and sound descriptions"
+  },
   "film": {
     "title": "House Cashio: Heart of Gold",
     "files": ["/v45/heart-of-gold.mp4", "/v45/heart-of-gold.vtt", "/v45/heart-of-gold-poster.webp"],
@@ -11,6 +22,7 @@
     "recut": "Recut on Thu Dec 3, 2026 at Doug's request: the improbability drive sequence is replaced by the heart of gold engaging, and Bit says only yes or no. Poster, thumbnail and captions were made again from the recut."
   },
   "thumbnails": {
+    "/v45/thumb-so-long.webp": "A frame of House Cashio: So Long, and Thanks for All the RAM",
     "/v45/thumb-heart-of-gold.webp": "A frame of House Cashio: Heart of Gold",
     "/v45/thumb-first-trailer.webp": "The poster of House Cashio: The Trailer, from /v40/posters/",
     "/v45/thumb-sovereign.webp": "The poster of The Sovereign, from /assets/sovereign-v9-poster.webp",

@@ -89,18 +89,27 @@ test("a shared helm route reopens on its inputs, and a mistyped one opens the he
   await expect(page.locator("[data-helm-lane]")).toHaveText("Workhorse");
 });
 
-test("the screening room plays Heart of Gold with sound, keeps the first trailer and ends on Bit's review", async (t) => {
+test("the screening room plays the new film with sound, then Heart of Gold and the first trailer, and ends on Bit's review", async (t) => {
   const page = await visit(t, { at: "#cinema" });
   const video = page.locator("video[data-trailer]");
   await page.locator("[data-trailer-play]").click();
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 20000 }).toBeGreaterThan(0.3);
   assert.equal(await video.evaluate((v) => v.muted), false, "the new film plays with its sound");
-  // The recut keeps the address and adds a version, the same way the first trailer did.
-  assert.match(await video.evaluate((v) => v.currentSrc), /\/v45\/heart-of-gold\.mp4\?v=recut-20261203$/);
-  assert.equal(await video.evaluate((v) => Math.round(v.duration)), 72);
+  assert.match(await video.evaluate((v) => v.currentSrc), /\/v45\/so-long\.mp4$/);
+  assert.equal(await video.evaluate((v) => Math.round(v.duration)), 123);
   await video.evaluate((v) => (v.currentTime = v.duration - 0.3));
   await expect(page.locator("[data-endcard]")).toBeVisible({ timeout: 15000 });
   await expect(page.locator("[data-end-line]")).not.toBeEmpty();
+  await expect(page.locator("[data-end-press]")).toBeHidden();
+  await page.locator("[data-end-other]").click();
+  await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 20000 }).toBeGreaterThan(0.3);
+  // The Heart of Gold recut keeps the address and adds a version, the same way the first trailer did.
+  assert.match(await video.evaluate((v) => v.currentSrc), /\/v45\/heart-of-gold\.mp4\?v=recut-20261203$/);
+  assert.equal(await video.evaluate((v) => Math.round(v.duration)), 72);
+  await expect(page.locator("#cinema-title")).toHaveText("House Cashio: Heart of Gold");
+  await video.evaluate((v) => (v.currentTime = v.duration - 0.3));
+  await expect(page.locator("[data-endcard]")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("[data-end-press]")).toBeVisible();
   await page.locator("[data-end-other]").click();
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 20000 }).toBeGreaterThan(0.3);
   assert.match(
@@ -110,8 +119,8 @@ test("the screening room plays Heart of Gold with sound, keeps the first trailer
   assert.equal(await video.evaluate((v) => v.muted), true, "the first trailer starts muted, captions on");
   assert.equal(await video.evaluate((v) => v.textTracks[0].mode), "showing");
   await expect(page.locator("#cinema-title")).toHaveText("House Cashio: The Trailer");
-  await page.locator('[data-film-pick="hog"]').click();
-  await expect(page.locator("#cinema-title")).toHaveText("House Cashio: Heart of Gold");
+  await page.locator('[data-film-pick="ram"]').click();
+  await expect(page.locator("#cinema-title")).toHaveText("House Cashio: So Long, and Thanks for All the RAM");
 });
 
 test("the improbability drive runs its course and leaves the record exactly as it was", async (t) => {

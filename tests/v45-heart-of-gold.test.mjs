@@ -54,8 +54,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.1.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.1.0-20261203");
+  assert.equal(pkg.version, "45.2.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.2.0-20261204");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -179,34 +179,41 @@ test("the source fetches only its own sound files and loads its libraries from t
 test("the screening room opens on the new film and keeps the first one, with every word in the markup", async () => {
   const document = await page();
   const video = document.querySelector("video[data-trailer]");
-  assert.equal(video.getAttribute("poster"), "/v45/heart-of-gold-poster.webp");
+  assert.equal(video.getAttribute("poster"), "/v45/so-long-poster.webp");
   assert.equal(video.getAttribute("preload"), "none", "the film downloads only when it is played");
-  assert.equal(video.querySelector("source").getAttribute("src"), "/v45/heart-of-gold.mp4?v=recut-20261203");
-  assert.equal(video.querySelector("track").getAttribute("src"), "/v45/heart-of-gold.vtt?v=recut-20261203");
-  const film = await stat(path.join(root, "dist/v45/heart-of-gold.mp4"));
-  assert.ok(film.size > 5_000_000 && film.size < 25_000_000, `film size ${film.size}`);
-  // The words on the page and the captions are the same lines, in the same order.
-  const captions = transcript(await read("public/v45/heart-of-gold.vtt"))
-    .filter((line) => !/^\[[^\]]+\]$/.test(line))
-    .map((line) =>
-      line
-        .replace(/^<v [^>]+>/, "")
-        .replace(/\s*\[Meow\.\]\s*/, " ")
-        .trim(),
+  assert.equal(video.querySelector("source").getAttribute("src"), "/v45/so-long.mp4");
+  assert.equal(video.querySelector("track").getAttribute("src"), "/v45/so-long.vtt");
+  for (const file of ["so-long.mp4", "heart-of-gold.mp4"]) {
+    const film = await stat(path.join(root, "dist/v45", file));
+    assert.ok(film.size > 5_000_000 && film.size < 30_000_000, `${file} size ${film.size}`);
+  }
+  // For each film, the words on the page and the captions are the same lines, in the same order.
+  for (const [id, vtt] of [
+    ["ram", "public/v45/so-long.vtt"],
+    ["hog", "public/v45/heart-of-gold.vtt"],
+  ]) {
+    const captions = transcript(await read(vtt))
+      .filter((line) => !/^\[[^\]]+\]$/.test(line))
+      .map((line) =>
+        line
+          .replace(/^<v [^>]+>/, "")
+          .replace(/\s*\[Meow\.\]\s*/, " ")
+          .trim(),
+      );
+    const words = [...document.querySelectorAll(`ol[data-film-words="${id}"] li`)].map((li) =>
+      li.textContent.replace(/\s+/g, " ").trim(),
     );
-  const words = [...document.querySelectorAll('ol[data-film-words="hog"] li')].map((li) =>
-    li.textContent.replace(/\s+/g, " ").trim(),
-  );
-  assert.equal(words.length, captions.length);
-  for (const [i, line] of captions.entries()) {
-    const said = line.replace(/^[^:]+:\s*/, "");
-    assert.ok(words[i].endsWith(said), `${words[i]} / ${line}`);
+    assert.equal(words.length, captions.length, id);
+    for (const [i, line] of captions.entries()) {
+      const said = line.replace(/^[^:]+:\s*/, "");
+      assert.ok(words[i].endsWith(said), `${words[i]} / ${line}`);
+    }
   }
   // The first trailer's words come from its own caption file.
   const first = [...document.querySelectorAll('ol[data-film-words="first"] li')].map((li) => li.textContent);
   assert.deepEqual(first, transcript(await read("public/assets/hero/cashio-trailer-text.vtt")));
   const picks = [...document.querySelectorAll(".reel [data-film-pick]")].map((b) => b.dataset.filmPick);
-  assert.deepEqual(picks, ["hog", "first"]);
+  assert.deepEqual(picks, ["ram", "hog", "first"]);
   for (const img of document.querySelectorAll(".reel img, .hangar img"))
     assert.ok(await exists(path.join("dist", img.getAttribute("src"))), img.getAttribute("src"));
   // Exact addresses, matched whole.
