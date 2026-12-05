@@ -15,11 +15,11 @@ const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
 test("Heart of Gold identity advances the current release and preserves the exact V44, V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "45.3.0");
+  assert.equal(currentRelease.experienceVersion, "45.4.0");
   assert.equal(currentRelease.releaseName, "HEART OF GOLD");
   assert.equal(currentRelease.visualEdition, "Heart of Gold");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "heart-of-gold-45.3.0-20261205");
+  assert.equal(currentRelease.releaseId, "heart-of-gold-45.4.0-20261205");
   assert.equal(currentRelease.updatedDate, "2026-12-05");
   // The record is the same dated observation; a release does not re-date it.
   assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-04");

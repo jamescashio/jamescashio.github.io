@@ -54,8 +54,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.3.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.3.0-20261205");
+  assert.equal(pkg.version, "45.4.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.4.0-20261205");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -268,4 +268,66 @@ test("visible copy carries no hyphenated words or long dashes", async () => {
   const hyphenated = (text.match(/\b[\w]+-[\w-]+\b/g) || []).filter((w) => w !== "james-cashio");
   assert.deepEqual(hyphenated, []);
   assert.doesNotMatch(text, /\bcentre\b/);
+});
+
+test("the four rooms wear the front door's look, and Bit keeps each interactive room company", async () => {
+  const rooms = ["starship", "principles", "studios", "heritage"];
+  const css = await read("src/v45/rooms.css");
+  const hash = createHash("sha256").update(css).digest("hex").slice(0, 12);
+  for (const id of rooms) {
+    assert.ok(await exists(`public/v45/rooms/${id}-sky-1920.webp`), `${id} has a wide sky`);
+    assert.ok(await exists(`public/v45/rooms/${id}-sky-1280.webp`), `${id} has a narrow sky`);
+    assert.match(
+      css,
+      new RegExp(`html\\[data-room="${id}"\\][^{]*\\{[^}]*${id}-sky-1920\\.webp`),
+      `${id} names its own sky`,
+    );
+    for (const edition of ["", "interactive/"]) {
+      const doc = new JSDOM(await read(`dist/rooms/${id}/${edition}index.html`)).window.document;
+      const links = [...doc.querySelectorAll("head link[rel=stylesheet]")];
+      const theme = doc.querySelector("link[data-v45-rooms]");
+      assert.ok(theme, `${id} ${edition || "reading"} loads the room theme`);
+      assert.equal(
+        theme.getAttribute("href"),
+        `/assets/v45-rooms-${hash}.css`,
+        "the theme ships under its content hash",
+      );
+      assert.equal(links.at(-1), theme, `${id} ${edition || "reading"} loads the theme last`);
+      assert.equal(doc.querySelector(".room-bit"), null, "Bit is drawn by the script, not shipped in the markup");
+    }
+  }
+  assert.equal(await read(`dist/assets/v45-rooms-${hash}.css`), css, "the build ships the theme as written");
+  assert.ok(await exists("public/v45/rooms/bit-still.webp"), "the reading editions have a still of Bit");
+  assert.match(
+    css,
+    /html\[data-room\]:not\(\.bit-live\) body::after[^}]*bit-still\.webp/,
+    "a room without the script shows Bit's still",
+  );
+  assert.match(css, /@media \(forced-colors: active\)/, "forced colors drop the sky");
+  // Every control the theme cuts a corner from keeps a focus ring drawn inside its own box.
+  const focus = css.match(/:is\(([^)]*)\):focus-visible \{[^}]*outline-offset: -\d+px/);
+  assert.ok(focus, "clipped controls draw their focus ring inside");
+  for (const control of ["main .btn", ".room-bar .room-mode-link", ".room-bar .room-motion"]) {
+    assert.ok(focus[1].includes(control), `${control} keeps visible focus under its cut corner`);
+  }
+  const bit = await read("src/v45/room-bit.js");
+  const main = await read("src/v40/room-main.ts");
+  assert.match(main, /import \{ setupRoomBit \} from "\.\.\/v45\/room-bit\.js";/);
+  assert.match(main, /setupRoomBit\(id, motion\);/);
+  assert.match(bit, /import \{ drawBit \} from "\.\/bit-draw\.js";/, "the rooms draw the front door's Bit");
+  assert.match(
+    await read("src/v45/main.js"),
+    /import \{ drawBit \} from "\.\/bit-draw\.js";/,
+    "the front door draws the same Bit",
+  );
+  assert.match(bit, /aria-live="polite"/, "what Bit says reaches a screen reader politely");
+  assert.match(bit, /helios-motion/, "Bit rests when the visitor pauses motion");
+  assert.match(bit, /visibilitychange/, "Bit rests while the tab is hidden");
+  for (const line of bit.match(/"[^"\n]*[a-z] [a-z][^"\n]*"/g) ?? []) {
+    assert.doesNotMatch(
+      line.replace(/X-1/g, ""),
+      /[A-Za-z]-[A-Za-z]|[–—]/,
+      `no hyphenated words or long dashes: ${line}`,
+    );
+  }
 });

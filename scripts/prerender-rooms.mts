@@ -13,6 +13,11 @@ const versions = JSON.parse(await readFile("dist/v38/asset-versions.json", "utf8
 const roomStyles = (await readdir("dist/assets")).filter((name) => /^room-content-[\w-]+\.css$/.test(name));
 if (roomStyles.length !== 1) throw new Error("Expected one deferred room stylesheet");
 const roomIds = ["starship", "principles", "studios", "heritage"];
+// The front door's look for the rooms (src/v45/rooms.css), loaded last. It ships beside the other hashed
+// room assets under a name that carries its own hash, so a changed look is never served from an old cache.
+const v45RoomsCss = await readFile("src/v45/rooms.css");
+const v45RoomsHref = `/assets/v45-rooms-${createHash("sha256").update(v45RoomsCss).digest("hex").slice(0, 12)}.css`;
+await writeFile(`dist${v45RoomsHref}`, v45RoomsCss);
 const roomEntries = (await readdir("dist/assets")).filter((name) => /^v40Rooms-[\w-]+\.js$/.test(name));
 if (roomEntries.length !== 1) throw new Error("Expected one V40 room entry");
 for (const id of roomIds) {
@@ -42,6 +47,11 @@ for (const id of roomIds) {
   roomStyle.rel = "stylesheet";
   roomStyle.href = "/assets/" + roomStyles[0];
   doc.head.append(roomStyle);
+  const v45Style = doc.createElement("link");
+  v45Style.rel = "stylesheet";
+  v45Style.href = v45RoomsHref;
+  v45Style.dataset.v45Rooms = "";
+  doc.head.append(v45Style);
   const title = root.querySelector(`#${id}`)!.getAttribute("data-room-title")!;
   doc.title = `${title} · cAshIo`;
   doc
@@ -165,6 +175,8 @@ for (const id of roomIds) {
     link.href = "/assets/" + name;
     interactive.head.append(link);
   }
+  // The front door's look stays the last stylesheet in the interactive room as well.
+  interactive.head.append(interactive.querySelector("link[data-v45-rooms]")!);
   // After every stylesheet: the browser finishes them before it starts the body, so it always knows the room
   // takes part in the passage from a world card. See public/passage.js.
   const passage = interactive.createElement("script");
