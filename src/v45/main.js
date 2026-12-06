@@ -303,7 +303,7 @@ const bit = {
 const BIT_LINES = {
   arrival: "Welcome aboard. The gate is open and the coffee is mostly harmless.",
   cinema:
-    "The new film runs two minutes. I am in it twice. Next door, the Arms Atlas has ninety nine drawings and not one of me.",
+    "The new film runs two minutes. I am in it twice. Next door, the Arms Atlas has a hundred and six drawings and not one of me.",
   worlds: "Four worlds. I recommend the starship. I am biased; I live there.",
   workshop: "Everything here can be taken apart. Please put it back the way you found it.",
   helm: "Flip the private toggle and watch me refuse to phone the cloud.",
