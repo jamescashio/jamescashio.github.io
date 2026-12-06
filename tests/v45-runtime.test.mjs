@@ -180,3 +180,19 @@ test("no size scrolls sideways, and the page meets WCAG 2.2 AA at rest on a desk
     }
   }
 });
+
+test("the front door and the rooms use the same Cashio brand colors", async (t) => {
+  const page = await visit(t, { width: 390, height: 844, mobile: true, motion: "reduce" });
+  const readPalette = (room) => {
+    const styles = getComputedStyle(document.documentElement);
+    const prefix = room ? "--v45-" : "--";
+    return ["platinum", "pearl", "blue", "red"].map((name) => styles.getPropertyValue(prefix + name).trim());
+  };
+  const palette = ["#e2e6ee", "#f5f5f7", "#3578ff", "#ff3d55"];
+  assert.deepEqual(await page.evaluate(readPalette, false), palette);
+
+  for (const room of ["starship", "principles", "studios", "heritage"]) {
+    await page.goto(new URL(`/rooms/${room}/`, url).href, { waitUntil: "load" });
+    assert.deepEqual(await page.evaluate(readPalette, true), palette, room);
+  }
+});
