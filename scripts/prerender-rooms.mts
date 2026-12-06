@@ -15,7 +15,10 @@ if (roomStyles.length !== 1) throw new Error("Expected one deferred room stylesh
 const roomIds = ["starship", "principles", "studios", "heritage"];
 // The front door's look for the rooms (src/v45/rooms.css), loaded last. It ships beside the other hashed
 // room assets under a name that carries its own hash, so a changed look is never served from an old cache.
-const v45RoomsCss = await readFile("src/v45/rooms.css");
+const v45RoomsCss = Buffer.concat([
+  await readFile("src/branding/cashio-tokens.css"),
+  await readFile("src/v45/rooms.css"),
+]);
 const v45RoomsHref = `/assets/v45-rooms-${createHash("sha256").update(v45RoomsCss).digest("hex").slice(0, 12)}.css`;
 await writeFile(`dist${v45RoomsHref}`, v45RoomsCss);
 const roomEntries = (await readdir("dist/assets")).filter((name) => /^v40Rooms-[\w-]+\.js$/.test(name));
