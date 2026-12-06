@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -30,6 +31,6 @@ test("fits the viewport, exposes keyboard focus, and meets accessibility rules",
 test("matches the reviewed visual baseline", async ({ page }) => {
   await expect(page).toHaveScreenshot("page.png", {
     animations: "disabled",
-    mask: [page.locator("canvas")],
+    stylePath: fileURLToPath(new URL("./site-audit-screenshot.css", import.meta.url)),
   });
 });

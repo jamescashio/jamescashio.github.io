@@ -11,7 +11,7 @@ npm run build
 npm run audit:site -- --update-snapshots
 ```
 
-Review the two images under `artifacts/site-audit/`, then use `npm run audit:site` to compare later previews. Review any differences before updating the baseline. Animated canvases are masked so the comparison focuses on the interface. Use `npm run test:v45` to exercise the Heart of Gold scenes and controls.
+Review the two images under `artifacts/site-audit/`, then use `npm run audit:site` to compare later previews. Review any differences before updating the baseline. The screenshot stylesheet hides animated canvases and preserves their layout so the interface remains visible. Use `npm run test:v45` to exercise the Heart of Gold scenes and controls.
 
 ## Another preview or published site
 
