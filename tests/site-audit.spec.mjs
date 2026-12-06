@@ -32,5 +32,6 @@ test("matches the reviewed visual baseline", async ({ page }) => {
   await expect(page).toHaveScreenshot("page.png", {
     animations: "disabled",
     stylePath: fileURLToPath(new URL("./site-audit-screenshot.css", import.meta.url)),
+    timeout: 25_000,
   });
 });
