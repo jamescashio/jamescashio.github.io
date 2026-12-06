@@ -1188,6 +1188,8 @@ html[data-motion="on"] .hangar:hover img {
 .hangar .th {
   position: relative;
   display: block;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 16/9;
   overflow: hidden;
   align-self: stretch;
