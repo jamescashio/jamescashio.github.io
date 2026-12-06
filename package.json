@@ -27,7 +27,8 @@
     "test:v40": "node scripts/check-v40-runtime.mjs",
     "test:v44": "node scripts/check-v44-runtime.mjs",
     "test:v45": "node scripts/check-v45-runtime.mjs",
-    "audit:v44": "node scripts/audit-v44.mjs"
+    "audit:v44": "node scripts/audit-v44.mjs",
+    "audit:site": "playwright test --config scripts/site-audit.config.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

@@ -129,6 +129,24 @@ jobs:
           CHROME_PATH: ${{ steps.setup_chrome.outputs.chrome-path }}
           CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
 
+      - name: Audit desktop and phone previews
+        id: preview_audit
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm run audit:site -- --update-snapshots
+        env:
+          CHROME_PATH: ${{ steps.setup_chrome.outputs.chrome-path }}
+          CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
+
+      - name: Upload preview screenshots
+        if: steps.preview_audit.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: public-site-preview-screenshots
+          path: artifacts/site-audit/**/snapshots/**/*.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Run release artifact tests
         id: release_tests
         continue-on-error: true
@@ -170,5 +188,5 @@ jobs:
           retention-days: 14
 
       - name: Enforce validation results
-        if: steps.install.outcome != 'success' || steps.lint.outcome != 'success' || steps.format.outcome != 'success' || steps.node_tests.outcome != 'success' || steps.odyssey_tests.outcome != 'success' || steps.build.outcome != 'success' || steps.artifact_tests.outcome != 'success' || steps.layout_runtime.outcome != 'success' || steps.v36_runtime.outcome != 'success' || steps.helios_runtime.outcome != 'success' || steps.v40_runtime.outcome != 'success' || steps.v44_runtime.outcome != 'success' || steps.v45_runtime.outcome != 'success' || steps.release_tests.outcome != 'success' || steps.safety_scan.outcome != 'success' || steps.release_consistency.outcome != 'success' || steps.python_syntax.outcome != 'success' || steps.whitespace.outcome != 'success'
+        if: steps.install.outcome != 'success' || steps.lint.outcome != 'success' || steps.format.outcome != 'success' || steps.node_tests.outcome != 'success' || steps.odyssey_tests.outcome != 'success' || steps.build.outcome != 'success' || steps.artifact_tests.outcome != 'success' || steps.layout_runtime.outcome != 'success' || steps.v36_runtime.outcome != 'success' || steps.helios_runtime.outcome != 'success' || steps.v40_runtime.outcome != 'success' || steps.v44_runtime.outcome != 'success' || steps.v45_runtime.outcome != 'success' || steps.preview_audit.outcome != 'success' || steps.release_tests.outcome != 'success' || steps.safety_scan.outcome != 'success' || steps.release_consistency.outcome != 'success' || steps.python_syntax.outcome != 'success' || steps.whitespace.outcome != 'success'
         run: exit 1
