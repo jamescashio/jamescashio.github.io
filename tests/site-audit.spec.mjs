@@ -19,7 +19,11 @@ test("fits the viewport, exposes keyboard focus, and meets accessibility rules",
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
-  const issues = violations.map(({ id, impact, nodes }) => ({ id, impact, affectedElements: nodes.length }));
+  const issues = violations.map(({ id, impact, nodes }) => ({
+    id,
+    impact,
+    targets: nodes.map(({ target }) => target),
+  }));
   expect(issues, "automated WCAG accessibility findings").toEqual([]);
 });
 
