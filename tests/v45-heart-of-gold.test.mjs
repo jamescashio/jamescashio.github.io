@@ -273,7 +273,8 @@ test("visible copy carries no hyphenated words or long dashes", async () => {
 test("the four rooms wear the front door's look, and Bit keeps each interactive room company", async () => {
   const rooms = ["starship", "principles", "studios", "heritage"];
   const css = await read("src/v45/rooms.css");
-  const hash = createHash("sha256").update(css).digest("hex").slice(0, 12);
+  const compiledTheme = (await read("src/branding/cashio-tokens.css")) + css;
+  const hash = createHash("sha256").update(compiledTheme).digest("hex").slice(0, 12);
   for (const id of rooms) {
     assert.ok(await exists(`public/v45/rooms/${id}-sky-1920.webp`), `${id} has a wide sky`);
     assert.ok(await exists(`public/v45/rooms/${id}-sky-1280.webp`), `${id} has a narrow sky`);
@@ -296,7 +297,7 @@ test("the four rooms wear the front door's look, and Bit keeps each interactive 
       assert.equal(doc.querySelector(".room-bit"), null, "Bit is drawn by the script, not shipped in the markup");
     }
   }
-  assert.equal(await read(`dist/assets/v45-rooms-${hash}.css`), css, "the build ships the theme as written");
+  assert.equal(await read(`dist/assets/v45-rooms-${hash}.css`), compiledTheme, "the build ships the shared theme");
   assert.ok(await exists("public/v45/rooms/bit-still.webp"), "the reading editions have a still of Bit");
   assert.match(
     css,
