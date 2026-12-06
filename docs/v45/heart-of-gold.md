@@ -58,3 +58,11 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - Phones: the wordmark and the way back each get their own line, and the 80 pixel band the old site bar left above the header is gone.
 - The Studios posters were checked against their films: each is already a frame of its film at more than the card's display size, so they were left as they are.
 - Rollback for this round is `42bc4ea93161fc244f2ebc216e85472cb8718618`.
+
+## 45.5 · the atlas card catches up (Sat Dec 5, 2026)
+
+- The hangar card for the Cashio Arms Atlas now reads 106 general arrangement sheets from 20 countries and three joint programs (it read 99 from 14) and mentions Argus, the guide on the newest sheets that lights up every control and walks a visitor through the page.
+- The reel thumbnail badge reads 106 sheets, and Bit's line in `src/v45/main.js` counts a hundred and six drawings.
+- The counts come from the atlas's own hub as published on Sat Dec 5, 2026. The pictures are unchanged.
+- Layout: `.hangar .th` takes `width: 100%` and `min-width: 0`. Stretched to a row taller than its 16:9 box, it used to keep the ratio by growing wider than its grid column and covered the start of each line of the card's words; it now keeps the column width and the picture crops to fit, measured at 1024, 1440 and 3822 pixels wide with a gap of 19 to 28 pixels between picture and words.
+- Rollback for this round is `76b889611d1bf07ca8f452fa253bba9fe65c4edf`.

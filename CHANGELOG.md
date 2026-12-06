@@ -1,5 +1,11 @@
 # Changelog
 
+## V45.5.0 · Heart of Gold · 12-05-2026
+
+The Cashio Arms Atlas card in the hangar catches up with the atlas itself. It now counts 106 general arrangement sheets from 20 countries and three joint programs (it said 99 from 14), and says that the newest sheets bring Argus, a guide that lights up every control on the page and walks a visitor through it. The reel's thumbnail badge reads 106 sheets, and Bit's line about the atlas next door counts a hundred and six drawings. The ship's log gains the entry. A layout fix rides along: on screens wide enough to set a hangar card's picture beside its words, a card whose words ran taller than the picture let the picture grow wider than its column and cover the first letters of each line (live on the atlas card since 45.3). `.hangar .th` now keeps the column's width and crops the picture to fit. Nothing else on the page changes, and the pictures stay the crops of Doug's own screenshot.
+
+Rollback is the previous production commit `76b889611d1bf07ca8f452fa253bba9fe65c4edf`.
+
 ## V45.4.0 · Heart of Gold · 12-05-2026
 
 The four rooms (Starship lab, Principles Engine, the Studios and Flight heritage) now look like the front door. One shared stylesheet, `src/v45/rooms.css`, loads last on every room page, interactive and reading editions alike: each room sits on a still of the front door's own sky taken at its world's stop, the room becomes one glass panel with the front door's cut corners, and the header carries the front door's colors, chips and column, full width and lined up with the panel. Bit now keeps every interactive room company in the bottom right corner with three lines per room, drawn by the same code as the front door's Bit (`src/v45/bit-draw.js`), resting while motion is paused or the tab is hidden; the reading editions show a still of him. On phones the header no longer runs the wordmark into the way back, and an empty band above the header is gone. Every word, control, link and film in the rooms is unchanged. The Lensing Observatory and the Celestial Forge still open in the V43 edition.
