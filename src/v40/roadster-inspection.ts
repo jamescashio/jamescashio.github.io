@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { loadRoadsterModel } from "./roadster-model";
 
 export type RoadsterView = "body" | "wheels" | "thrusters";
 export type RoadsterFinish = "studio" | "blueprint";
@@ -448,14 +449,7 @@ export async function createRoadsterInspection(
   signal.addEventListener("abort", dispose, { once: true });
   canvas.addEventListener("webglcontextlost", lost);
   try {
-    const response = await fetch("/models/roadster-inspection.glb.gz", { signal });
-    if (!response.ok) throw new Error("The design could not load.");
-    let data = await response.arrayBuffer();
-    const bytes = new Uint8Array(data);
-    // Native gzip preserves every CAD vertex and avoids a WASM decoder or CSP relaxation.
-    // Some hosts transparently decompress; accept the GLB in that case too.
-    if (bytes[0] === 0x1f && bytes[1] === 0x8b)
-      data = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    const data = await loadRoadsterModel(signal, import.meta.env.PROD);
     signal.throwIfAborted();
     const gltf = await new GLTFLoader().parseAsync(data, "");
     if (disposed) {

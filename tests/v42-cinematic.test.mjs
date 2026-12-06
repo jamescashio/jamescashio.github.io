@@ -385,6 +385,7 @@ test("Roadster loads on request, offers three accessible views and stops drawing
 
 test("Roadster download failure keeps a usable poster, retry and full Studio link", async (t) => {
   const page = await visit(t, { width: 320, hash: "#roadster-studio" });
+  await page.route("**/models/roadster-inspection.glb.br", (route) => route.abort());
   await page.route("**/models/roadster-inspection.glb.gz", (route) => route.abort());
   await page.locator(".roadster-cta").click();
   await expect(page.locator(".roadster-inspection")).toHaveAttribute("data-phase", "error");
