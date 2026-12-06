@@ -151,7 +151,7 @@ button {
   font-weight: 700;
 }
 .skip:focus {
-  top: 1rem;
+  top: calc(var(--hud-h) + 0.5rem);
 }
 .mono,
 .kicker,

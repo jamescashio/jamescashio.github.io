@@ -82,6 +82,23 @@ jobs:
         continue-on-error: true
         run: npm run test:artifact
 
+      - name: Audit desktop and phone previews
+        id: preview_audit
+        if: steps.build.outcome == 'success'
+        run: npm run audit:site -- --update-snapshots
+        env:
+          CHROME_PATH: ${{ steps.setup_chrome.outputs.chrome-path }}
+          CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
+
+      - name: Upload preview screenshots
+        if: steps.preview_audit.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: public-site-preview-screenshots
+          path: artifacts/site-audit/**/snapshots/**/*.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Verify legacy layout in pinned Chrome
         id: layout_runtime
         continue-on-error: true
@@ -129,24 +146,6 @@ jobs:
           CHROME_PATH: ${{ steps.setup_chrome.outputs.chrome-path }}
           CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
 
-      - name: Audit desktop and phone previews
-        id: preview_audit
-        if: steps.build.outcome == 'success'
-        continue-on-error: true
-        run: npm run audit:site -- --update-snapshots
-        env:
-          CHROME_PATH: ${{ steps.setup_chrome.outputs.chrome-path }}
-          CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
-
-      - name: Upload preview screenshots
-        if: steps.preview_audit.outcome == 'success'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: public-site-preview-screenshots
-          path: artifacts/site-audit/**/snapshots/**/*.png
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Run release artifact tests
         id: release_tests
         continue-on-error: true
@@ -179,7 +178,7 @@ jobs:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
 
       - name: Upload safety report
-        if: always()
+        if: always() && steps.safety_scan.outcome != 'skipped'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: public-safety-report

@@ -13,6 +13,8 @@ npm run audit:site -- --update-snapshots
 
 Review the two images under `artifacts/site-audit/`, then use `npm run audit:site` to compare later previews. Review any differences before updating the baseline. The screenshot stylesheet hides animated canvases and preserves their layout so the interface remains visible. Use `npm run test:v45` to exercise the Heart of Gold scenes and controls.
 
+The public-site workflow runs this audit before the legacy browser checks and attaches the preview screenshots.
+
 ## Another preview or published site
 
 Set `CASHIO_AUDIT_URL` to the exact HTTP or HTTPS page URL before running the same command. The first visit to each target needs its own reviewed baseline.
