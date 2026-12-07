@@ -228,7 +228,7 @@ export function RoadsterShowcase() {
             >
               <span>
                 <strong>Inspect the Roadster</strong>
-                <small>Interactive 3D · Load 7 MB</small>
+                <small>Interactive 3D · About 3.4 MB</small>
               </span>
               <span aria-hidden="true">↗</span>
             </button>
