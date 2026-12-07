@@ -36,6 +36,7 @@
     <link rel="preload" href="/fonts/oxanium-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/exo2-500.woff2" as="font" type="font/woff2" crossorigin />
     <title>Doug Cashio · cAshIo · Local AI workshop · V45 Heart of Gold</title>
+    <script src="/v45/text-size.js?v=1"></script>
     <script type="module" src="/src/v45/main.js"></script>
   </head>
   <body data-station="arrival">
@@ -127,6 +128,14 @@
               <path d="M4 9v6h4l5 4V5L8 9H4z" />
               <path data-waves d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" opacity=".3" /></svg
             ><span class="txt" data-sound-label>Sound off</span>
+          </button>
+          <button
+            type="button"
+            class="chip-btn text-size"
+            data-text-size-toggle
+            aria-label="Text size: Standard. Press for Large."
+          >
+            <span aria-hidden="true">A<small>a</small></span>
           </button>
           <button type="button" class="chip-btn" data-motion-toggle aria-label="Pause motion">
             <span class="txt">Pause<span class="only-wide"> motion</span></span
@@ -1008,6 +1017,13 @@
                 <h3>Six releases in November. The seventh has a heart of gold.</h3>
                 <ol>
                   <li class="now">
+                    <time>Sun Dec 6, 2026</time
+                    ><span
+                      ><b>V45.6 Heart of Gold</b> · One look everywhere: the Studios worlds, the workspace and the off
+                      chart page, plus an Aa for text size.</span
+                    >
+                  </li>
+                  <li class="">
                     <time>Sat Dec 5, 2026</time
                     ><span
                       ><b>V45.5 Heart of Gold</b> · The Arms Atlas card catches up: 106 sheets from 20 countries, and
@@ -1237,6 +1253,13 @@
           <button type="button" class="chip-btn" data-motion-toggle aria-label="Pause motion">Pause motion</button
           ><button type="button" class="chip-btn" data-open-palette>Command</button
           ><button type="button" class="chip-btn" data-clean>Clean view</button
+          ><button
+            type="button"
+            class="chip-btn"
+            data-text-size-toggle
+            aria-label="Text size: Standard. Press for Large."
+          >
+            Text size</button
           ><button type="button" class="chip-btn solid" data-close-dialog>Close</button>
         </p>
       </div>

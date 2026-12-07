@@ -49,7 +49,8 @@
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --gutter: clamp(18px, 4vw, 56px);
   --cut: var(--cashio-corner-cut);
-  --hud-h: 4.25rem;
+  /* The header keeps its size at every text size, so its height is measured in unscaled rem. */
+  --hud-h: calc(4.25rem / var(--cashio-text-scale, 1));
   --frame-max: 82rem;
   --bridge-w: 0rem;
   --world: #4da3ff;
@@ -62,7 +63,8 @@
 }
 html {
   background: var(--bg);
-  font-size: clamp(16px, calc(11px + 0.42vw), 23px);
+  /* The visitor's text size scales every rem on the page. */
+  font-size: calc(clamp(16px, calc(11px + 0.42vw), 23px) * var(--cashio-text-scale, 1));
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--hud-h) + 0.5rem);
   scroll-behavior: auto;
@@ -2819,6 +2821,35 @@ svg .pk.red {
 /* On the narrowest phones the mark yields to the wordmark, so every header control stays on screen. */
 @media (max-width: 359px) {
   .hud .brand img:first-child {
+    display: none;
+  }
+}
+
+/* Text size: one Aa button steps through Standard, Large and Larger (public/v45/text-size.js). */
+.chip-btn.text-size {
+  font: 600 1rem var(--display);
+  letter-spacing: 0.02em;
+  min-width: 44px;
+  padding: 0 0.7rem;
+}
+.chip-btn.text-size small {
+  font-size: 0.72em;
+}
+:root[data-text-size] .chip-btn.text-size {
+  background: rgba(53, 120, 255, 0.3);
+  border-color: var(--blue-text);
+}
+:root[data-text-size="larger"] .chip-btn.text-size small {
+  font-size: 0.86em;
+}
+/* The header bars stay the same size when the visitor enlarges the text, so every control still fits. */
+:root[data-text-size] :is(.hud, .room-bar) {
+  zoom: calc(1 / var(--cashio-text-scale, 1));
+  height: calc(var(--hud-h) * var(--cashio-text-scale, 1));
+}
+/* On phones the header has room for four controls, so text size lives in the Stations sheet instead. */
+@media (max-width: 759px) {
+  .hud .chip-btn.text-size {
     display: none;
   }
 }

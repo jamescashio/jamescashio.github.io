@@ -212,7 +212,13 @@ export function renderFooter(_v: GeneratedView) {
         className: "v41-b9be7637a3",
       },
       h("span", { key: 1965 }, h(React.Fragment, { key: 1966 }, versionLabel + " · The answer is here. Keep asking.")),
-      h("span", { key: 1967 }, h(React.Fragment, { key: 1968 }, "Mostly harmless · Human in command")),
+      // An earlier edition: the sign off now points at the current site, in the same space it always took.
+      h(
+        "span",
+        { key: 1967 },
+        h(React.Fragment, { key: 1968 }, "Mostly harmless · "),
+        h("a", { key: 1969, href: "/", className: "current-site-link" }, "Current site →"),
+      ),
     ),
     " ",
   );

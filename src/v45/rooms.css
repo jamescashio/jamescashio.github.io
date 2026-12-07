@@ -334,3 +334,81 @@ html[data-room]:not(.bit-live) body::after {
     padding-block: 8px;
   }
 }
+
+/* ---------- the Studios worlds and the starship flight, opened over a room ----------
+   The scenes keep their artwork, words and controls. Over a room they take the front door's controls: cut
+   corners instead of round ones, a pearl primary, blue for what is chosen, and its panel edges. The V43
+   edition, where the same scenes also open, keeps its own look. */
+html[data-room] :is(#helios-studio, #helios-flight) {
+  --c: 9px;
+}
+html[data-room] :is(#helios-studio, #helios-flight) :is(.lensing-film, .first-flight) {
+  border-color: var(--v45-line-strong);
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+html[data-room] :is(#helios-studio, #helios-flight) button {
+  border-radius: 0;
+  font-family: var(--sans);
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+}
+/* What is chosen reads in the front door's blue. */
+html[data-room] :is(#helios-studio, #helios-flight) button[aria-pressed="true"],
+html[data-room] #helios-studio .lensing-film-choice[aria-current],
+html[data-room] #helios-studio .lensing-film-choice[aria-selected="true"] {
+  background: rgba(53, 120, 255, 0.3);
+  border-color: var(--v45-blue-text);
+  color: #fff;
+}
+/* The one action each scene leads with is pearl, as on the front door. */
+html[data-room] #helios-studio :is(.lens-share-world, .lens-journey-toggle, .bs-pulse, .lensing-film-play) {
+  background: linear-gradient(180deg, #f5f5f7, #c9d1e2);
+  border-color: transparent;
+  color: var(--v45-bg);
+}
+html[data-room] #helios-studio :is(.lens-share-world, .lens-journey-toggle, .bs-pulse, .lensing-film-play):hover {
+  background: #fff;
+}
+/* Secondary controls lose their brass edges. */
+html[data-room] :is(#helios-studio, #helios-flight) :is(.lens-resonance, .ff-cinema-pause) {
+  background: rgba(13, 16, 23, 0.7);
+  border-color: var(--v45-line-strong);
+  color: var(--v45-pearl);
+}
+html[data-room] #helios-studio :is(.lensing-film-next, .lensing-film-time, .lensing-film time) {
+  color: var(--v45-platinum);
+}
+html[data-room] #helios-studio .lensing-film-header h2 {
+  color: var(--v45-pearl);
+}
+/* A cut corner clips an outer ring, so focus is drawn inside, as on the rooms' own controls. */
+html[data-room] :is(#helios-studio, #helios-flight) button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px rgba(53, 120, 255, 0.65);
+}
+html[data-room]
+  #helios-studio
+  :is(.lens-share-world, .lens-journey-toggle, .bs-pulse, .lensing-film-play):focus-visible {
+  outline-color: var(--v45-bg);
+}
+
+/* ---------- text size: the room's words grow with the visitor's choice; the header keeps its size ---------- */
+html[data-room][data-text-size] main {
+  zoom: var(--cashio-text-scale, 1);
+}
+html[data-room] .room-bar .room-text-size {
+  min-width: 44px;
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+html[data-room] .room-bar .room-text-size small {
+  font-size: 0.75em;
+}
+html[data-room][data-text-size] .room-bar .room-text-size {
+  background: rgba(53, 120, 255, 0.3);
+  border-color: var(--v45-blue-text);
+  color: #fff;
+}

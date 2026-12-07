@@ -1,0 +1,435 @@
+/*
+ * cAshIo V45 for the site's standalone pages: the workspace page (/cashio.html) and the page that says an
+ * address is off the chart (/404.html). The front door's look over each page's own words: its faces, a still
+ * of its sky behind the page, glass panels and controls with cut corners, its blue for links and focus, and
+ * Bit in the corner. Loaded last, after any older page stylesheet. Text size comes from public/v45/text-size.js.
+ */
+@font-face {
+  font-family: "Cashio Display";
+  src: url("/fonts/oxanium-latin-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cashio Text";
+  src: url("/fonts/exo2-500.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cashio Text";
+  src: url("/fonts/exo2-700.woff2") format("woff2");
+  font-weight: 600 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cashio Mono";
+  src: url("/fonts/jetbrains-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:root {
+  --v45-bg: #05070c;
+  --v45-hull: rgba(10, 13, 20, 0.62);
+  --v45-line: rgba(226, 230, 238, 0.14);
+  --v45-line-strong: rgba(226, 230, 238, 0.32);
+  --v45-platinum: #e2e6ee;
+  --v45-pearl: #f5f5f7;
+  --v45-muted: #aab2c3;
+  --v45-blue: #3578ff;
+  --v45-blue-text: #9abeff;
+  --v45-red: #ff3d55;
+  --display: "Cashio Display", "Cashio Text", system-ui, sans-serif;
+  --sans: "Cashio Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Cashio Mono", ui-monospace, Menlo, monospace;
+  --cut: 16px;
+  --page-sky: url("/v45/rooms/principles-sky-1920.webp");
+  color-scheme: dark;
+  background: var(--v45-bg);
+  color: var(--v45-platinum);
+  font-family: var(--sans);
+}
+:root[data-text-size="large"] {
+  --cashio-text-scale: 1.125;
+}
+:root[data-text-size="larger"] {
+  --cashio-text-scale: 1.25;
+}
+:root.page-off-chart {
+  --page-sky: url("/v45/rooms/heritage-sky-1920.webp");
+}
+@media (max-width: 1100px) {
+  :root {
+    --page-sky: url("/v45/rooms/principles-sky-1280.webp");
+  }
+  :root.page-off-chart {
+    --page-sky: url("/v45/rooms/heritage-sky-1280.webp");
+  }
+}
+body {
+  position: relative;
+  min-height: 100svh;
+  background: transparent;
+  color: var(--v45-platinum);
+  font-family: var(--sans);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 12, 0.36) 0%, rgba(5, 7, 12, 0.62) 45%, rgba(5, 7, 12, 0.86) 100%),
+    var(--page-sky) center / cover no-repeat,
+    var(--v45-bg);
+  pointer-events: none;
+}
+/* Bit keeps the page company. These pages run no animation, so he is the still from the reading rooms. */
+body::after {
+  content: "";
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  bottom: clamp(12px, 2vw, 28px);
+  z-index: 3;
+  width: 88px;
+  height: 88px;
+  background: url("/v45/rooms/bit-still.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  body::after {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* The skip link sits above the sticky header, so a keyboard visitor's first stop is never hidden behind it. */
+.skip {
+  z-index: 6;
+  background: var(--v45-pearl);
+  color: var(--v45-bg);
+  font: 600 0.95rem var(--sans);
+}
+.skip:focus-visible {
+  outline: 2px solid var(--v45-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- type ---------- */
+:is(h1, h2, .wordmark) {
+  font-family: var(--display);
+  color: var(--v45-pearl);
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-weight: 700;
+  line-height: 1.04;
+}
+h2 {
+  font-weight: 700;
+  line-height: 1.1;
+}
+:is(h1, h2) span {
+  color: var(--v45-blue-text);
+}
+.eyebrow,
+.kick {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--v45-blue-text);
+}
+.lead,
+p {
+  color: #c9d1e2;
+}
+a {
+  color: var(--v45-blue-text);
+}
+.wm-a {
+  color: var(--v45-red);
+}
+
+/* ---------- header and footer ---------- */
+.wrap {
+  max-width: 88rem;
+}
+.wrap > header,
+.page-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding-block: 10px;
+  /* The bar's glass runs the full width of the window while its contents keep the page's column. */
+  border-image: linear-gradient(rgba(5, 7, 12, 0.78) 0 0) fill 0 / 0 / 0 100vw;
+  border-bottom: 1px solid var(--v45-line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.wrap > header nav,
+.page-bar nav {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.wrap > header nav a,
+.page-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--v45-line-strong);
+  background: rgba(13, 16, 23, 0.7);
+  color: var(--v45-pearl);
+  font: 500 0.88rem var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+.wrap > header nav a:hover,
+.page-chip:hover {
+  background: rgba(53, 120, 255, 0.22);
+  color: #fff;
+}
+.page-chip.text-size {
+  font: 600 1rem var(--display);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.page-chip.text-size small {
+  font-size: 0.72em;
+}
+:root[data-text-size] .page-chip.text-size {
+  background: rgba(53, 120, 255, 0.3);
+  border-color: var(--v45-blue-text);
+  color: #fff;
+}
+.wrap > footer {
+  margin-top: 48px;
+  padding: 22px clamp(18px, 3vw, 32px);
+  border: 1px solid var(--v45-line);
+  background: var(--v45-hull);
+  color: var(--v45-muted);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+
+/* ---------- panels ---------- */
+.wrap > main > section,
+.page-panel {
+  position: relative;
+  margin-block: clamp(18px, 3vw, 32px);
+  padding: clamp(24px, 4vw, 56px);
+  border: 1px solid var(--v45-line);
+  background: var(--v45-hull);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+.wrap > main > section.hero {
+  min-height: 0;
+}
+.wrap > main > section :is(video, figure img),
+.page-panel :is(video, img) {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+figcaption,
+.caption {
+  color: var(--v45-muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+details {
+  border-color: var(--v45-line);
+}
+
+/* ---------- controls ---------- */
+.button,
+.page-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #f5f5f7, #c9d1e2);
+  color: var(--v45-bg);
+  font: 600 0.95rem var(--sans);
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.button:hover,
+.page-button:hover {
+  background: #fff;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 1px solid var(--v45-line-strong);
+  background: rgba(13, 16, 23, 0.7);
+  color: var(--v45-pearl);
+  font: 500 0.92rem var(--sans);
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.text-link:hover {
+  background: rgba(53, 120, 255, 0.22);
+}
+/* A cut corner clips a ring drawn outside, so focus on these controls is drawn inside them. */
+:is(.button, .page-button, .text-link, .page-chip, .wrap > header nav a):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px rgba(53, 120, 255, 0.65);
+}
+:is(.button, .page-button):focus-visible {
+  outline-color: var(--v45-bg);
+}
+:is(a, summary, video):focus-visible {
+  outline-color: var(--v45-blue-text);
+}
+
+/* ---------- text size: the words grow, the header keeps its size ---------- */
+:root[data-text-size] :is(.wrap > main, .wrap > footer, main.page-main) {
+  zoom: var(--cashio-text-scale, 1);
+}
+
+@media (forced-colors: active) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wrap > main > section,
+  .page-panel {
+    background: rgba(10, 13, 20, 0.94);
+  }
+}
+
+/* ---------- the page that says an address is off the chart ---------- */
+body.off-chart {
+  margin: 0;
+  --gutter: clamp(16px, 4vw, 56px);
+}
+.page-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100% - 2 * var(--gutter), 88rem);
+  margin-inline: auto;
+}
+.page-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.page-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: calc(100svh - 66px);
+  padding: clamp(24px, 6vh, 72px) var(--gutter);
+}
+.page-main .page-panel {
+  width: min(100%, 44rem);
+  margin: 0;
+}
+.page-panel h1 {
+  margin: 14px 0 0;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+}
+.page-lead {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+.page-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.page-bit-say {
+  margin: -8px auto clamp(96px, 14vh, 140px);
+  padding: 10px 14px;
+  border: 1px solid var(--v45-line);
+  background: rgba(5, 7, 12, 0.6);
+  font: 500 0.92rem/1.45 var(--sans);
+  width: fit-content;
+  max-width: 100%;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+.page-foot {
+  margin: 22px 0 0;
+  color: var(--v45-muted);
+  font-size: 0.86rem;
+}
+@media (min-width: 900px) {
+  /* On wide screens Bit says his line from his own corner. */
+  .page-bit-say {
+    position: fixed;
+    right: calc(clamp(12px, 2vw, 28px) + 96px);
+    bottom: calc(clamp(12px, 2vw, 28px) + 40px);
+    z-index: 3;
+    margin: 0;
+    max-width: 22rem;
+  }
+}
+
+/* ---------- phones: the workspace header keeps the mark and the text size on one line ---------- */
+@media (max-width: 760px) {
+  .wrap > header {
+    position: static;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wrap > header .text-size {
+    order: 2;
+    margin-left: auto;
+  }
+  .wrap > header nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}

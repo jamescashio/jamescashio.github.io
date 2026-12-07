@@ -474,3 +474,14 @@ section.bg-chapter-rise {
     opacity 0.3s,
     transform 0.3s;
 }
+
+/* The way to the current site from an earlier edition reads as a link, not only as a colour. */
+.current-site-link {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

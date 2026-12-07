@@ -16,15 +16,15 @@ const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
 test("Heart of Gold identity advances the current release and preserves the exact V44, V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "45.5.0");
+  assert.equal(currentRelease.experienceVersion, "45.6.0");
   assert.equal(currentRelease.releaseName, "HEART OF GOLD");
   assert.equal(currentRelease.visualEdition, "Heart of Gold");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "heart-of-gold-45.5.0-20261205");
-  assert.equal(currentRelease.updatedDate, "2026-12-05");
+  assert.equal(currentRelease.releaseId, "heart-of-gold-45.6.0-20261206");
+  assert.equal(currentRelease.updatedDate, "2026-12-06");
   // The record is the same dated observation; a release does not re-date it.
   assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-04");
-  assert.equal(currentRelease.presentation.preparedDate, "2026-12-05");
+  assert.equal(currentRelease.presentation.preparedDate, "2026-12-06");
   // Doug approved publication; approval sets the release date and published flag together.
   assert.equal(currentRelease.published, currentRelease.status === "released");
   assert.equal(currentRelease.releaseDate === null, !currentRelease.published);
@@ -978,8 +978,10 @@ test("The V39 archive ships Helios directly, with bounded compatibility routing 
     const interactive = new JSDOM(await read(`dist/rooms/${id}/interactive/index.html`)).window.document;
     assert.equal(interactive.querySelectorAll('script[type="module"][src]').length, 1);
     // The passage script is the last thing in the head, after every stylesheet, so the browser has the styles
-    // that opt the room into the passage before it starts the body.
-    assert.equal(interactive.querySelectorAll("script").length, 2);
+    // that opt the room into the passage before it starts the body. The visitor's text size is the third script,
+    // in the head so the room opens at the chosen size.
+    assert.equal(interactive.querySelectorAll("script").length, 3);
+    assert.equal(interactive.head.querySelectorAll('script[src="/v45/text-size.js?v=1"]').length, 1);
     assert.equal(interactive.head.lastElementChild.getAttribute("src"), "/passage.js");
     assert.equal(interactive.querySelectorAll("body link[rel=stylesheet]").length, 0);
     assert.equal(interactive.querySelectorAll('a[href^="/v39/"]').length, 0);

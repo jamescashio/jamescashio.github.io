@@ -3619,3 +3619,21 @@ html:has(.continuum-root) {
     visibility: hidden;
   }
 }
+
+/* The way to the current site from an earlier edition reads as a link, not only as a colour. */
+.current-site-link {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* On touch screens the edition keeps its 44 pixel link targets; the sign off's link keeps that target without
+   making the line taller, so the phone journey stays the length it was. */
+@media (pointer: coarse) {
+  #v40-root .current-site-link {
+    margin-block: -14px;
+  }
+}

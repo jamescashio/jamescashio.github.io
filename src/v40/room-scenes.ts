@@ -7,6 +7,21 @@ type Scene = { dispose: () => void };
  * can open. A room opens them over itself, so a film chosen here plays here and closing it returns to
  * the same spot in the same room. Without script the same links lead to the preserved edition's player.
  */
+/** Over a room, the scenes' own face names resolve to the front door's faces (public/v45/room-faces.css). */
+function applyRoomFaces() {
+  const faces = document.querySelector<HTMLLinkElement>("link[data-room-faces]");
+  if (faces) {
+    // Stay last, after any face rules a scene added since, so the front door's faces keep winning.
+    document.head.append(faces);
+    return;
+  }
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "/v45/room-faces.css?v=1";
+  link.dataset.roomFaces = "";
+  document.head.append(link);
+}
+
 export function setupRoomScenes(motion: () => boolean) {
   let scene: Scene | null = null;
   // True from the moment a scene is asked for, so a scene still loading can be cancelled like an open one.
@@ -77,11 +92,13 @@ export function setupRoomScenes(motion: () => boolean) {
           showcase: true,
           onClose: close,
         });
+        applyRoomFaces();
         document.title = "First flight · cAshIo";
       } else {
         const { openStudio } = await import("../helios/studio-island");
         if (token !== generation) return;
         scene = openStudio({ motion: motion(), hash, onClose: () => close(), onNavigate: navigate });
+        applyRoomFaces();
         document.title = `${hash === "#signature" ? "Celestial Forge" : hash.startsWith("#lensing") ? "Lensing Observatory" : "Cinema"} · cAshIo`;
       }
       status.remove();

@@ -11,3 +11,11 @@
   --cashio-red-text: #ff8a9d;
   --cashio-corner-cut: 16px;
 }
+
+/* The visitor's text size (public/v45/text-size.js): Standard, Large or Larger. */
+:root[data-text-size="large"] {
+  --cashio-text-scale: 1.125;
+}
+:root[data-text-size="larger"] {
+  --cashio-text-scale: 1.25;
+}
