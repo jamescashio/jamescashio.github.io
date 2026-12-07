@@ -8,6 +8,7 @@ import { JSDOM } from "jsdom";
 import { FLEET } from "../src/helios/fleet.js";
 import { ZENITH_COLLECTIONS } from "../src/helios/zenith-films.ts";
 import { ZENITH_FILM_IDS, isZenithFilm } from "../src/helios/zenith-routes.js";
+import "./roadster-delivery.test.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const asset = (path) => new URL(`../${path}`, import.meta.url);

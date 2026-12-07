@@ -1,13 +1,26 @@
+import { Decompress } from "fzstd";
+
 const gzipUrl = "/models/roadster-inspection.glb.gz";
-const brotliUrl = "/models/roadster-inspection.glb.br";
+const zstdUrl = "/models/roadster-inspection.glb.zst";
 const glbMagic = 0x46546c67;
 
-function nativeBrotli() {
-  try {
-    return new DecompressionStream("brotli" as CompressionFormat);
-  } catch {
-    return undefined;
-  }
+type ModelDownload = NonNullable<Response["body"]>;
+
+function decodeZstd(download: ModelDownload) {
+  let decoder: Decompress;
+  return download.pipeThrough(
+    new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array>({
+      start(controller) {
+        decoder = new Decompress((chunk) => controller.enqueue(chunk));
+      },
+      transform(chunk) {
+        decoder.push(chunk);
+      },
+      flush() {
+        decoder.push(new Uint8Array(), true);
+      },
+    }),
+  );
 }
 
 async function isGlbStream(stream: ReadableStream<Uint8Array>) {
@@ -29,7 +42,11 @@ async function isGlbStream(stream: ReadableStream<Uint8Array>) {
   }
 }
 
-async function fetchModel(url: string, signal: AbortSignal, decoder: () => DecompressionStream) {
+async function fetchModel(
+  url: string,
+  signal: AbortSignal,
+  decode: (download: ModelDownload) => ReadableStream<Uint8Array>,
+) {
   const response = await fetch(url, { signal });
   if (!response.ok || !response.body) throw new Error("The design could not load.");
 
@@ -37,7 +54,7 @@ async function fetchModel(url: string, signal: AbortSignal, decoder: () => Decom
   let bytes: ArrayBuffer;
   try {
     // Some static hosts deliver the decoded GLB directly.
-    const model = (await isGlbStream(probe)) ? download : download.pipeThrough(decoder());
+    const model = (await isGlbStream(probe)) ? download : decode(download);
     bytes = await new Response(model).arrayBuffer();
   } catch (error) {
     if (!download.locked) await download.cancel().catch(() => undefined);
@@ -56,15 +73,14 @@ async function fetchModel(url: string, signal: AbortSignal, decoder: () => Decom
   return bytes;
 }
 
-export async function loadRoadsterModel(signal: AbortSignal, preferBrotli: boolean) {
+export async function loadRoadsterModel(signal: AbortSignal, preferZstd: boolean) {
   signal.throwIfAborted();
-  const brotli = preferBrotli ? nativeBrotli() : undefined;
-  if (brotli) {
+  if (preferZstd) {
     try {
-      return await fetchModel(brotliUrl, signal, () => brotli);
+      return await fetchModel(zstdUrl, signal, decodeZstd);
     } catch {
       signal.throwIfAborted();
     }
   }
-  return fetchModel(gzipUrl, signal, () => new DecompressionStream("gzip"));
+  return fetchModel(gzipUrl, signal, (download) => download.pipeThrough(new DecompressionStream("gzip")));
 }

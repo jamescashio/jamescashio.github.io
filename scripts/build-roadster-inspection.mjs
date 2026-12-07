@@ -1,13 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { brotliCompressSync, constants, gunzipSync } from "node:zlib";
+import { constants, gunzipSync, zstdCompressSync } from "node:zlib";
 
 const gzip = await readFile("dist/models/roadster-inspection.glb.gz");
 const glb = gunzipSync(gzip);
-const brotli = brotliCompressSync(glb, {
-  params: {
-    [constants.BROTLI_PARAM_QUALITY]: 9,
-    [constants.BROTLI_PARAM_SIZE_HINT]: glb.length,
-  },
+const zstd = zstdCompressSync(glb, {
+  params: { [constants.ZSTD_c_compressionLevel]: 19 },
 });
-await writeFile("dist/models/roadster-inspection.glb.br", brotli);
-console.log(`Roadster inspection: ${gzip.length} bytes gzip, ${brotli.length} bytes Brotli.`);
+await writeFile("dist/models/roadster-inspection.glb.zst", zstd);
+console.log(`Roadster inspection: ${gzip.length} bytes gzip, ${zstd.length} bytes Zstandard.`);
