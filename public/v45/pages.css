@@ -108,6 +108,18 @@ body::after {
   }
 }
 
+/* The skip link sits above the sticky header, so a keyboard visitor's first stop is never hidden behind it. */
+.skip {
+  z-index: 6;
+  background: var(--v45-pearl);
+  color: var(--v45-bg);
+  font: 600 0.95rem var(--sans);
+}
+.skip:focus-visible {
+  outline: 2px solid var(--v45-blue);
+  outline-offset: 2px;
+}
+
 /* ---------- type ---------- */
 :is(h1, h2, .wordmark) {
   font-family: var(--display);

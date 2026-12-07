@@ -421,6 +421,8 @@ test("the workspace page, the off chart page and the scenes over a room wear the
   }
   const pages = await read("public/v45/pages.css");
   assert.match(pages, /bit-still\.webp/, "Bit keeps the standalone pages company");
+  const zOf = (selector) => Number(pages.match(new RegExp(`${selector} \\{[^}]*z-index: (\\d+)`))?.[1]);
+  assert.ok(zOf("\\.skip") > zOf("\\.page-bar"), "the focused skip link stays above the sticky header");
   assert.match(pages, /@media \(forced-colors: active\)/);
   const rooms = await read("src/v45/rooms.css");
   assert.match(rooms, /html\[data-room\] :is\(#helios-studio, #helios-flight\) button\[aria-pressed="true"\]/);
