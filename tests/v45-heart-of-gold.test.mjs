@@ -54,8 +54,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.5.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.5.0-20261205");
+  assert.equal(pkg.version, "45.6.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.6.0-20261206");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -128,8 +128,10 @@ test("the page keeps the strict policy: its own files only, no inline script, st
   assert.equal(document.querySelectorAll("script:not([src])").length, 0);
   assert.equal(document.querySelectorAll("style, [style]").length, 0);
   const scripts = [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"));
-  assert.equal(scripts.length, 1);
-  assert.match(scripts[0], /^\/assets\/heartOfGold-[\w-]+\.js$/);
+  // The visitor's text size runs first, so the page opens at the chosen size; then the page itself.
+  assert.deepEqual(scripts.slice(0, 1), ["/v45/text-size.js?v=1"]);
+  assert.equal(scripts.length, 2);
+  assert.match(scripts[1], /^\/assets\/heartOfGold-[\w-]+\.js$/);
   const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href"));
   assert.equal(sheets.length, 1);
   assert.match(sheets[0], /^\/assets\/heartOfGold-[\w-]+\.css$/);
@@ -331,4 +333,100 @@ test("the four rooms wear the front door's look, and Bit keeps each interactive 
       `no hyphenated words or long dashes: ${line}`,
     );
   }
+});
+
+test("one text size setting serves the front door, the rooms, the workspace page and the off chart page", async () => {
+  const script = await read("public/v45/text-size.js");
+  const pages = {
+    "dist/index.html": "chip-btn",
+    "dist/rooms/studios/interactive/index.html": "room-text-size",
+    "dist/rooms/heritage/interactive/index.html": "room-text-size",
+    "dist/cashio.html": "page-chip",
+    "dist/404.html": "page-chip",
+  };
+  for (const [file, kind] of Object.entries(pages)) {
+    const doc = new JSDOM(await read(file)).window.document;
+    const buttons = doc.querySelectorAll("button[data-text-size-toggle]");
+    // The front door's phone header has no room for it, so its Stations sheet carries a second one.
+    assert.equal(buttons.length, file === "dist/index.html" ? 2 : 1, `${file} has its text size buttons`);
+    for (const button of buttons)
+      assert.match(button.getAttribute("aria-label"), /^Text size: Standard\. Press for Large\.$/);
+    assert.ok(buttons[0].classList.contains(kind), `${file} styles it as its own header control`);
+    assert.match(buttons[0].getAttribute("aria-label"), /^Text size: Standard\. Press for Large\.$/);
+    assert.equal(doc.head.querySelectorAll('script[src="/v45/text-size.js?v=1"]').length, 1, `${file} reads it early`);
+  }
+  // The reading editions run no script, so they offer no button that would do nothing.
+  assert.equal(
+    new JSDOM(await read("dist/rooms/studios/index.html")).window.document.querySelectorAll(
+      "button[data-text-size-toggle]",
+    ).length,
+    0,
+  );
+  assert.match(
+    await read("src/branding/cashio-tokens.css"),
+    /\[data-text-size="larger"\][^}]*--cashio-text-scale: 1\.25/,
+  );
+  assert.match(
+    await read("src/v45/heart-of-gold.css"),
+    /font-size: calc\(clamp\([^;]*\* var\(--cashio-text-scale, 1\)\)/,
+  );
+  assert.match(
+    await read("src/v45/heart-of-gold.css"),
+    /:root\[data-text-size\] :is\(\.hud, \.room-bar\) \{[^}]*zoom:/,
+    "the header keeps its size",
+  );
+  assert.match(
+    await read("src/v45/rooms.css"),
+    /html\[data-room\]\[data-text-size\] main \{[^}]*zoom: var\(--cashio-text-scale/,
+  );
+
+  // The script steps Standard, Large, Larger and back, keeps the choice and says it.
+  const dom = new JSDOM(
+    '<!doctype html><html><head></head><body><button data-text-size-toggle aria-label="x"></button></body></html>',
+    { runScripts: "outside-only", url: "https://cashio.us/" },
+  );
+  dom.window.eval(script);
+  const root = dom.window.document.documentElement;
+  const button = dom.window.document.querySelector("button");
+  assert.equal(root.getAttribute("data-text-size"), null);
+  button.click();
+  assert.equal(root.getAttribute("data-text-size"), "large");
+  assert.equal(dom.window.localStorage.getItem("cashio-text-size"), "large");
+  assert.equal(button.getAttribute("aria-label"), "Text size: Large. Press for Larger.");
+  assert.equal(dom.window.document.querySelector('[role="status"]').textContent, "Large text");
+  button.click();
+  assert.equal(root.getAttribute("data-text-size"), "larger");
+  button.click();
+  assert.equal(root.getAttribute("data-text-size"), null);
+  assert.equal(dom.window.localStorage.getItem("cashio-text-size"), "standard");
+});
+
+test("the workspace page, the off chart page and the scenes over a room wear the V45 look", async () => {
+  for (const file of ["dist/cashio.html", "dist/404.html"]) {
+    const doc = new JSDOM(await read(file)).window.document;
+    const sheets = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href"));
+    assert.equal(sheets.at(-1), "/v45/pages.css?v=1", `${file} loads the V45 page theme last`);
+    assert.equal(
+      doc.querySelectorAll('a[href="/#work"], a[href="/#rooms"]').length,
+      0,
+      `${file} links to stations that exist`,
+    );
+    assert.doesNotMatch(doc.title, /[–—]/, `${file} has no long dashes in its title`);
+    assert.match(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content, /script-src 'self'/);
+    assert.equal(
+      doc.querySelectorAll("script:not([src]), style, [style]").length,
+      0,
+      `${file} keeps its strict policy`,
+    );
+  }
+  const pages = await read("public/v45/pages.css");
+  assert.match(pages, /bit-still\.webp/, "Bit keeps the standalone pages company");
+  assert.match(pages, /@media \(forced-colors: active\)/);
+  const rooms = await read("src/v45/rooms.css");
+  assert.match(rooms, /html\[data-room\] :is\(#helios-studio, #helios-flight\) button\[aria-pressed="true"\]/);
+  assert.match(rooms, /:is\(\.lens-share-world, \.lens-journey-toggle, \.bs-pulse, \.lensing-film-play\)/);
+  const faces = await read("public/v45/room-faces.css");
+  assert.match(faces, /font-family: Oxanium;[^}]*oxanium-latin-variable\.woff2/);
+  assert.match(faces, /font-family: Exo;[^}]*exo2-500\.woff2/);
+  assert.match(await read("src/v40/room-scenes.ts"), /link\.href = "\/v45\/room-faces\.css\?v=1"/);
 });

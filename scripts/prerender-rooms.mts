@@ -167,6 +167,17 @@ for (const id of roomIds) {
   opener.setAttribute("href", `/rooms/${id}/`);
   opener.classList.remove("room-mode-primary");
   opener.textContent = "Reading edition";
+  // The visitor's text size, shared with the front door (public/v45/text-size.js). The motion button follows.
+  const textSize = interactive.createElement("button");
+  textSize.type = "button";
+  textSize.className = "room-motion room-text-size";
+  textSize.setAttribute("data-text-size-toggle", "");
+  textSize.setAttribute("aria-label", "Text size: Standard. Press for Large.");
+  textSize.innerHTML = '<span aria-hidden="true">A<small>a</small></span>';
+  opener.after(textSize);
+  const textSizeScript = interactive.createElement("script");
+  textSizeScript.src = "/v45/text-size.js?v=1";
+  interactive.head.append(textSizeScript);
   const entry = interactive.createElement("script");
   entry.type = "module";
   entry.src = "/assets/" + roomEntries[0];

@@ -1,0 +1,17 @@
+/*
+ * The film, world and flight scenes name their faces "Oxanium" and "Exo". Over a room, a page of the current
+ * site, those names resolve to the front door's faces. A room adds this sheet after a scene has loaded its
+ * own face rules, so these, defined last with the same descriptors, are the ones the browser uses.
+ */
+@font-face {
+  font-family: Oxanium;
+  src: url("/fonts/oxanium-latin-variable.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Exo;
+  src: url("/fonts/exo2-500.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
