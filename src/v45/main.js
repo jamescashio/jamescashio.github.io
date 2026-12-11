@@ -1169,7 +1169,7 @@ let tops = [0],
 /*
  * Every layout read the frame needs happens here, when the page's size can have changed, and never inside a frame.
  * A read inside a frame, after that frame has written a style, makes the browser restyle and lay out the page on the
- * spot. On a wide screen that cost more than the whole frame, on every frame.
+ * spot. On a wide screen that cost more than the whole frame, on every frame. boot() lists what calls this.
  */
 function measure() {
   tops = sections.map((s) => s.offsetTop);
@@ -1555,17 +1555,22 @@ async function boot() {
   paintAge();
   measure();
   lenis = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: motionOn() });
-  new ResizeObserver(() => {
-    measure();
-  }).observe($("main"));
+  /*
+   * The page is measured again whenever something that can move a measurement changes, and the browser says when that
+   * is: a station, the page around the stations (the footer sits outside main) or Bit changing size, the window or its
+   * visible part changing size, the pointer changing kind, and the page coming back into view. No timer, on any device.
+   */
+  const sized = new ResizeObserver(() => measure());
+  for (const el of [document.body, $("main"), bit.btn, ...sections]) if (el) sized.observe(el);
   addEventListener("resize", () => {
     measure();
     if (sky) sky.layout();
   });
-  // Bit can move without the page changing size, so his place is checked now and then, between frames.
-  setInterval(() => {
-    if (!document.hidden && finePointer.matches) measure();
-  }, 2000);
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => measure());
+  finePointer.addEventListener("change", () => measure());
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) measure();
+  });
   // A click on open sky knocks on the gate. Anything that is a real control keeps its click.
   const openSky = (e) =>
     sky && state.jump === 0 && !e.target.closest("a,button,input,label,summary,video,dialog,.hull,.hud,#bridge");
@@ -1740,7 +1745,9 @@ async function boot() {
     requestAnimationFrame(loop);
   }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && sky) sky.dirty();
+    if (document.hidden) return;
+    measure();
+    if (sky) sky.dirty();
   });
   // Beginning the transit kicks the starfield into a short jump; the sky already holds still when motion is off.
   $$("[data-transit-go]").forEach((go) =>

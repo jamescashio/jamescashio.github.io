@@ -521,6 +521,14 @@ test("45.7: a frame reads no layout, and writes each moving value on the one ele
   const measure = between("function measure() {", "function progressAt(");
   assert.match(measure, /root\.scrollHeight - innerHeight/);
   assert.match(measure, /bit\.btn\.getBoundingClientRect\(\)/);
+  // The page is measured when something that can move a measurement changes, on every kind of device, never on a timer.
+  assert.match(
+    main,
+    /for \(const el of \[document\.body, \$\("main"\), bit\.btn, \.\.\.sections\]\) if \(el\) sized\.observe\(el\)/,
+  );
+  assert.match(main, /visualViewport\.addEventListener\("resize", \(\) => measure\(\)\)/);
+  assert.match(main, /if \(e\.persisted\) measure\(\)/);
+  assert.doesNotMatch(main, /setInterval\(\(\) => \{\s*if \([^)]*\) measure\(\)/);
   // The three rules still take their values from the elements that now carry them.
   const css = await read("src/v45/heart-of-gold.css");
   assert.match(css, /\.progress \{[^}]*scaleX\(var\(--p, 0\)\)/);

@@ -245,3 +245,39 @@ test("a scroll reads no layout inside its frames and leaves the root's style alo
   assert.ok(seen.bar > 0.9, `the progress bar followed the scroll to ${seen.bar}`);
   assert.ok(seen.ship > 5, `the rail's ship followed the scroll to ${seen.ship}`);
 });
+
+test("the page is measured again when it grows outside main, on a desk and on a phone", async (t) => {
+  for (const view of [{}, { width: 390, height: 844, mobile: true }]) {
+    const page = await visit(t, view);
+    await expect(page.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
+    const seen = await page.evaluate(async () => {
+      const frames = (n) =>
+        new Promise((done) => {
+          const step = () => (--n > 0 ? requestAnimationFrame(step) : done(null));
+          requestAnimationFrame(step);
+        });
+      // The footer sits outside main. Until 45.7 the page's height was read every frame, so growth here was always seen.
+      const block = document.createElement("div");
+      block.style.height = "4000px";
+      document.querySelector("footer").append(block);
+      await frames(4);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scrollTo({ top: Math.round(max / 2), behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 400));
+      return {
+        bar: Number(document.querySelector(".progress").style.getPropertyValue("--p")),
+        at: scrollY / max,
+        fine: matchMedia("(pointer: fine)").matches,
+      };
+    });
+    assert.equal(
+      seen.fine,
+      !view.mobile,
+      "the phone view has a coarse pointer, so no fine pointer path can cover for it",
+    );
+    assert.ok(
+      Math.abs(seen.bar - seen.at) < 0.01,
+      `half way down the taller page the bar reads ${seen.bar}, the page is at ${seen.at} (${view.mobile ? "phone" : "desk"})`,
+    );
+  }
+});
