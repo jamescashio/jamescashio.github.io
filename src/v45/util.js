@@ -12,6 +12,9 @@ export const state = {
   p: 0,
   // the page's scroll position as the frame read it, so the sky never has to ask
   y: 0,
+  // one request on its round trip through the workshop: how far along it is, and which host Hermes chose
+  send: 0,
+  sendHost: "zeus",
   // where each station begins on the page, as last measured
   /** @type {number[]} */
   tops: [0],
@@ -54,4 +57,20 @@ export function darkSlots(count, lit, order) {
     if (i < count) dark.add(i);
   }
   return dark;
+}
+
+/**
+ * The legs of one request's round trip, shared by the drawing and the sky so the two never disagree:
+ * 0 you to Hermes, 1 Hermes decides, 2 Hermes to the host, 3 the host works, 4 the result comes home.
+ * @param {number} k how far along the whole trip, from 0 to 1
+ * @returns {[number, number]} the leg, and how far along that leg
+ */
+export function sendLeg(k) {
+  const ends = [0.24, 0.3, 0.54, 0.66, 1];
+  let from = 0;
+  for (let leg = 0; leg < ends.length; leg++) {
+    if (k <= ends[leg] || leg === ends.length - 1) return [leg, clamp((k - from) / (ends[leg] - from), 0, 1)];
+    from = ends[leg];
+  }
+  return [4, 1];
 }

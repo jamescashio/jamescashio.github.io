@@ -2,7 +2,7 @@
    The sky. One fixed WebGL stage under the page. The camera is a pure function of
    scroll progress (plus the jump), and the ring's lights are the dated record.
    ============================================================ */
-import { $, $$, root, clamp, mix, smooth, state, darkSlots, BAY_ORDER, HATCH_ORDER } from "./util.js";
+import { $, $$, root, clamp, mix, smooth, state, darkSlots, sendLeg, BAY_ORDER, HATCH_ORDER } from "./util.js";
 
 export function webglAvailable() {
   try {
@@ -1040,6 +1040,41 @@ void main(){
   const laneT = LANES.workhorse.clone(),
     _a = new V3(),
     _b = new V3();
+  /* One request sent from the page: a gold packet on the same round trip the drawing shows, and the host it lands on. */
+  const sendDot = sprite(glowTex, 0xffd58a, 2.6, S, 0),
+    sendCore = sprite(dotTex, 0xfff4dc, 0.9, S, 0),
+    hostLit = { zeus: sprite(glowTex, 0xffd58a, 9, Z, 0), apollo: sprite(glowTex, 0xffd58a, 9, A, 0) },
+    hermesLit = sprite(glowTex, 0xffd58a, 9, H, 0);
+  junction.add(sendDot, sendCore, hostLit.zeus, hostLit.apollo, hermesLit);
+  function paintSend(ease) {
+    const k = state.send,
+      host = state.sendHost === "apollo" ? "apollo" : "zeus",
+      at = host === "zeus" ? Z : A,
+      [leg, u] = k > 0 ? sendLeg(k) : [-1, 0],
+      e = smooth(u);
+    if (leg === 0) _a.lerpVectors(S, H, e);
+    else if (leg === 2) {
+      _a.lerpVectors(H, at, e);
+      _a.y += Math.sin(e * Math.PI) * 0.7;
+    } else if (leg === 4) {
+      _a.lerpVectors(at, S, e);
+      _a.y += Math.sin(e * Math.PI) * (host === "zeus" ? 3.4 : -3.4);
+    }
+    const flying = leg === 0 || leg === 2 || leg === 4;
+    // It fades in beside the camera, like the rest of the stream, so it never fills the view on its way home.
+    const near = flying ? smooth(clamp((_a.distanceTo(camera.position) - 8) / 14, 0, 1)) : 0;
+    if (flying) {
+      sendDot.position.copy(_a);
+      sendCore.position.copy(_a);
+    }
+    sendDot.material.opacity = 0.95 * near;
+    sendCore.material.opacity = near;
+    for (const [id, lit] of Object.entries(hostLit)) {
+      const want = id === host && (leg === 3 || (leg === 2 && u > 0.85)) ? 0.9 : 0;
+      lit.material.opacity += (want - lit.material.opacity) * ease;
+    }
+    hermesLit.material.opacity += ((leg === 1 ? 0.9 : 0) - hermesLit.material.opacity) * ease;
+  }
   let flowClock = 0;
   function paintFlow(dt, live) {
     flowClock += dt * 0.32;
@@ -1070,6 +1105,7 @@ void main(){
     }
     flowGeo.attributes.position.needsUpdate = true;
     flowGeo.attributes.color.needsUpdate = true;
+    paintSend(ease);
     holdRing.material.opacity += ((hold ? 0.95 : 0) - holdRing.material.opacity) * ease;
     for (const [id, n] of Object.entries(laneNodes)) {
       const on = lanesMode && state.lane === id;

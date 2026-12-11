@@ -89,7 +89,7 @@ test("a shared helm route reopens on its inputs, and a mistyped one opens the he
   await expect(page.locator("[data-helm-lane]")).toHaveText("Workhorse");
 });
 
-test("the screening room plays the new film with sound and ends on Bit's review and the way to the Arms Atlas", async (t) => {
+test("the screening room plays the new film with sound, dims the house, and ends on Bit's review and two doors", async (t) => {
   const page = await visit(t, { at: "#cinema" });
   const video = page.locator("video[data-trailer]");
   await page.locator("[data-trailer-play]").click();
@@ -97,18 +97,28 @@ test("the screening room plays the new film with sound and ends on Bit's review 
   assert.equal(await video.evaluate((v) => v.muted), false, "the new film plays with its sound");
   assert.match(await video.evaluate((v) => v.currentSrc), /\/v45\/so-long\.mp4$/);
   assert.equal(await video.evaluate((v) => Math.round(v.duration)), 123);
+  // House lights: the room steps back while the film runs.
+  await expect(page.locator("html")).toHaveClass(/\bhouse\b/);
+  assert.ok(
+    +(await page.locator("#cinema .reel").evaluate((el) => getComputedStyle(el).opacity)) < 0.6 ||
+      (await page.locator("#cinema .reel").evaluate((el) => el.matches(":hover"))),
+    "the list beside the screen dims",
+  );
   await video.evaluate((v) => (v.currentTime = v.duration - 0.3));
   await expect(page.locator("[data-endcard]")).toBeVisible({ timeout: 15000 });
   await expect(page.locator("[data-end-line]")).not.toBeEmpty();
-  await expect(page.locator("[data-end-atlas]")).toBeVisible();
-  await expect(page.locator("[data-end-atlas]")).toHaveAttribute(
-    "href",
-    "https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg",
-  );
+  await expect(page.locator("html")).not.toHaveClass(/\bhouse\b/);
+  await expect(page.locator("[data-end-board]")).toBeVisible();
+  await expect(page.locator("[data-end-record]")).toHaveAttribute("href", "#evidence");
   await page.locator("[data-end-again]").click();
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 20000 }).toBeLessThan(5);
   await expect(page.locator("[data-endcard]")).toBeHidden();
   await expect(page.locator("#cinema-title")).toHaveText("House Cashio: So Long, and Thanks for All the RAM");
+  // The first door boards the starship: the flight through the far gate begins.
+  await video.evaluate((v) => (v.currentTime = v.duration - 0.3));
+  await expect(page.locator("[data-endcard]")).toBeVisible({ timeout: 15000 });
+  await page.locator("[data-end-board]").click();
+  await page.waitForFunction(() => /** @type {any} */ (window).__cashio.state.jump > 0.02, null, { timeout: 10000 });
 });
 
 test("the improbability drive runs its course and leaves the record exactly as it was", async (t) => {
@@ -518,4 +528,84 @@ test("the ring answers the keyboard: the heart can be pressed, and every light c
   await page.locator('.tile[data-find="hatches"]').click();
   await expect(name).toHaveText(new RegExp(`^Hatch 01 of ${status.virtualMachines.documented} · virtual machine `));
   await expect(page.locator("[data-light-story]")).toBeHidden();
+});
+test("sound is offered once, at the first touch of the gate, and the answer is kept", async (t) => {
+  // A point on the hoop that is not a light and not the heart: a click there is a knock.
+  const hoop = (page) =>
+    page.evaluate(() => {
+      const sky = /** @type {any} */ (window).__cashio.sky();
+      for (let y = 120; y < innerHeight - 120; y += 14)
+        for (let x = innerWidth - 40; x > innerWidth * 0.5; x -= 14) {
+          const el = document.elementFromPoint(x, y);
+          if (el && el.closest("a,button,input,label,summary,video,dialog,.hull,.hud,#bridge")) continue;
+          if (sky.pick(x, y) === null || sky.pickHeart(x, y) || sky.pickLight(x, y)) continue;
+          sky.clearLight();
+          return [x, y];
+        }
+      return null;
+    });
+  const page = await visit(t);
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  await expect(page.locator('button[data-a="heart"]')).toBeVisible({ timeout: 15000 });
+  const ask = page.locator("[data-sound-ask]");
+  await expect(ask).toBeHidden();
+  const at = await hoop(page);
+  assert.ok(at, "the hoop is on the screen");
+  await page.mouse.click(at[0], at[1]);
+  await expect(ask).toBeVisible();
+  await expect(page.locator("[data-sound-q]")).toContainText("Want to hear it?");
+  await page.locator("[data-sound-no]").click();
+  await expect(ask).toBeHidden();
+  assert.equal(await page.locator("[data-sound]").first().getAttribute("aria-pressed"), "false");
+  // Asked once: another knock, and another visit, do not ask again.
+  await page.mouse.click(at[0], at[1]);
+  await page.waitForTimeout(400);
+  await expect(ask).toBeHidden();
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator('button[data-a="heart"]')).toBeVisible({ timeout: 30000 });
+  await page.mouse.click(at[0], at[1]);
+  await page.waitForTimeout(400);
+  await expect(ask).toBeHidden();
+  // A yes turns the sound on, and the header switch says so.
+  const fresh = await visit(t);
+  await expect(fresh.locator('button[data-a="heart"]')).toBeVisible({ timeout: 30000 });
+  const there = await hoop(fresh);
+  await fresh.mouse.click(there[0], there[1]);
+  await fresh.locator("[data-sound-yes]").click();
+  await expect(fresh.locator("[data-sound]").first()).toHaveAttribute("aria-pressed", "true", { timeout: 15000 });
+  await expect(fresh.locator("[data-sound-ask]")).toBeHidden();
+});
+test("a request can be sent on its round trip through the workshop, shown with motion and told without", async (t) => {
+  const page = await visit(t, { at: "#workshop" });
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const says = page.locator("[data-send-says]"),
+    status = page.locator("[data-send-status]"),
+    send = page.locator("[data-send]");
+  await expect(says).toHaveText("An illustration of the design. Nothing leaves your browser.");
+  await send.click();
+  await expect(page.locator("[data-send-pk]")).toHaveClass(/\bon\b/);
+  await expect(says).toHaveText("Hermes placed it on Zeus.", { timeout: 6000 });
+  assert.ok(
+    await page.evaluate(() => /** @type {any} */ (window).__cashio.state.send > 0),
+    "the sky carries the same request",
+  );
+  await expect(page.locator('.diagram [data-host="zeus"]')).toHaveClass(/\bbusy\b/, { timeout: 6000 });
+  await expect(status).toHaveText("Request sent to Hermes, placed on Zeus, and back with you for review.", {
+    timeout: 9000,
+  });
+  await expect(page.locator("[data-send-pk]")).not.toHaveClass(/\bon\b/);
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__cashio.state.send), 0);
+  // The next one lands on the other host.
+  await send.click();
+  await expect(status).toHaveText("Request sent to Hermes, placed on Apollo, and back with you for review.", {
+    timeout: 12000,
+  });
+  // With motion off the trip is told at once, and nothing moves.
+  const still = await visit(t, { at: "#workshop", motion: "reduce" });
+  await still.locator("[data-send]").click();
+  await expect(still.locator("[data-send-status]")).toHaveText(
+    "Request sent to Hermes, placed on Zeus, and back with you for review.",
+  );
+  await expect(still.locator("[data-send-says]")).toContainText("told, not shown");
+  await expect(still.locator("[data-send-pk]")).not.toHaveClass(/\bon\b/);
 });

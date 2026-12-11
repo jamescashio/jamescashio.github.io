@@ -94,10 +94,17 @@ test("every figure on the page is the published record, and the page says what i
     `${status.cluster.hostsOnline}`,
     `${status.backup.latestVerified}of ${status.backup.latestChecked}`,
   ]);
-  assert.equal(document.querySelectorAll("details.withheld li").length, withheldList(status).length);
+  // The withheld wall: one sealed line for each item, each a native control that opens on its reason.
+  const seals = [...document.querySelectorAll(".wall .seals > li > details")];
+  assert.equal(seals.length, withheldList(status).length);
+  for (const [i, { label, reason }] of withheldList(status).entries()) {
+    assert.equal(seals[i].querySelector("summary strong").textContent, label);
+    assert.equal(seals[i].querySelector("p").textContent, reason);
+    assert.ok(!seals[i].hasAttribute("open"), "a seal starts closed");
+  }
   assert.match(
-    document.querySelector("details.withheld summary").textContent,
-    new RegExp(`\\(${withheldList(status).length} items\\)`),
+    document.querySelector(".wall .fine").textContent,
+    new RegExp(`\\b${withheldList(status).length} lines stay sealed`),
   );
   for (const day of document.querySelectorAll("[data-rec-day]"))
     assert.equal(day.textContent, longDate(status.verified));
@@ -243,8 +250,13 @@ test("the screening room opens on the new film and keeps the first one, with eve
     [...document.querySelectorAll("a.hangar")].some((a) => a.getAttribute("href") === atlas),
     "the Atlas in the hangar",
   );
-  assert.equal(document.querySelector("[data-end-atlas]").getAttribute("href"), atlas);
-  assert.equal(document.querySelector("[data-end-press], [data-end-other]"), null);
+  // The film ends on an encore and two doors: into the first world, and down to the record.
+  assert.deepEqual(
+    [...document.querySelectorAll(".end-actions > *")].map((el) => Object.keys(el.dataset)[0]),
+    ["endAgain", "endBoard", "endRecord"],
+  );
+  assert.equal(document.querySelector("[data-end-record]").getAttribute("href"), "#evidence");
+  assert.equal(document.querySelector("[data-end-atlas], [data-end-press], [data-end-other]"), null);
 });
 
 test("every image is sized and described, and every local link resolves in the build", async () => {

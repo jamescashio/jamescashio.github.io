@@ -243,6 +243,7 @@
             <div>
               <figure class="screen hull" data-screen>
                 <p class="marquee" aria-hidden="true"><span data-film-tag>New film</span></p>
+                <i class="iris" aria-hidden="true"></i>
                 <video
                   data-trailer
                   preload="none"
@@ -259,13 +260,8 @@
                   <p class="verdict" data-end-line></p>
                   <p class="end-actions">
                     <button type="button" class="chip-btn" data-end-again>Encore</button
-                    ><a
-                      class="chip-btn gold"
-                      href="https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg"
-                      rel="noopener"
-                      data-end-atlas
-                      >Open the Arms Atlas ↗</a
-                    >
+                    ><button type="button" class="chip-btn gold" data-end-board>Board the starship →</button
+                    ><a class="chip-btn" href="#evidence" data-end-record>See today’s record ↓</a>
                   </p>
                 </div>
                 <button type="button" class="bar" data-trailer-play>
@@ -541,14 +537,15 @@
                 <path id="p-z" class="wire" d="M354 170C420 170 428 92 496 92" />
                 <path id="p-a" class="wire" d="M354 190C420 190 428 268 496 268" />
                 <path id="p-back" class="wire back" d="M548 300C470 352 190 352 92 214" />
+                <path id="p-back-z" class="wire back" d="M548 60C470 8 190 8 92 146" />
                 <circle class="node you" cx="80" cy="180" r="32" />
                 <text x="80" y="186" text-anchor="middle">You</text>
-                <path class="node" d="M246 150h96l12 12v48h-96l-12-12z" />
+                <path class="node" data-host="hermes" d="M246 150h96l12 12v48h-96l-12-12z" />
                 <text x="300" y="178" text-anchor="middle">Hermes</text>
                 <text class="sub" x="300" y="197" text-anchor="middle">scheduler</text>
-                <path class="node" d="M496 64h92l12 12v44h-104z" />
+                <path class="node" data-host="zeus" d="M496 64h92l12 12v44h-104z" />
                 <text x="548" y="98" text-anchor="middle">Zeus</text>
-                <path class="node" d="M496 240h92l12 12v44h-104z" />
+                <path class="node" data-host="apollo" d="M496 240h92l12 12v44h-104z" />
                 <text x="548" y="274" text-anchor="middle">Apollo</text>
                 <circle class="pk" r="4">
                   <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p-in" /></animateMotion>
@@ -563,7 +560,13 @@
                   <animateMotion dur="4.4s" repeatCount="indefinite"><mpath href="#p-back" /></animateMotion>
                 </circle>
                 <text class="sub" x="320" y="346" text-anchor="middle">Results come back to a person for review</text>
+                <circle class="pk gold" r="6.5" data-send-pk />
               </svg>
+              <p class="send">
+                <button type="button" class="chip-btn gold" data-send>Send a request</button>
+                <span class="fine" data-send-says>An illustration of the design. Nothing leaves your browser.</span>
+                <span class="sr" role="status" data-send-status></span>
+              </p>
             </figure>
             <div class="brief hull">
               <p class="kicker">An example brief</p>
@@ -783,12 +786,15 @@
                   Counts and integrity checks only. They do not show application health, full recovery or current AI
                   routing. Private details stay private, and the browser experiments are simulations.
                 </p>
-                <details class="withheld">
-                  <summary>What is withheld, and why ({{status.withheldCount}} items)</summary>
-                  <ul>
-                    {{status.withheld}}
+                <section class="wall" aria-labelledby="wall-title">
+                  <h3 id="wall-title">What is withheld, and why</h3>
+                  <p class="fine">
+                    {{status.withheldCount}} lines stay sealed. Open any one to read the reason it is sealed.
+                  </p>
+                  <ul class="seals">
+                    {{status.withheldWall}}
                   </ul>
-                </details>
+                </section>
                 <p class="rec-links">
                   <a class="link" href="/status.json">Read the latest export ↗</a
                   ><a class="link" href="/evidence/console-snapshot-2026-10-03.json"
@@ -1257,6 +1263,13 @@
       <canvas width="176" height="176" data-bit-face aria-hidden="true"></canvas>
     </button>
     <p class="bit-say" data-bit-say aria-hidden="true"></p>
+    <div class="bit-say ask" data-sound-ask role="group" aria-label="Bit asks about sound" hidden>
+      <p aria-live="polite" data-sound-q></p>
+      <p class="acts">
+        <button type="button" class="chip-btn solid" data-sound-yes>Sound on</button
+        ><button type="button" class="chip-btn" data-sound-no>Not now</button>
+      </p>
+    </div>
     <p class="light-tag" data-light-tag aria-hidden="true"></p>
     <div class="bit-panel hull" data-bit-panel role="dialog" aria-labelledby="bit-title" hidden>
       <div class="bp-head">
