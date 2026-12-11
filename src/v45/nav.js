@@ -45,7 +45,12 @@ export function goTo(id) {
     } catch {
       /* the hash is a nicety */
     }
+  // The page moves by script, so the browser does not move the keyboard's place as it does for a plain link. A
+  // station, like main, is a place and not a control: it takes the focus, so the next Tab starts inside it. It waits a
+  // frame, so a sheet or a panel that closes on the way has handed the focus back first.
+  if (el.matches("main, .station")) requestAnimationFrame(() => el.focus({ preventScroll: true }));
 }
+for (const place of $$("main .station")) place.setAttribute("tabindex", "-1");
 document.addEventListener("click", (e) => {
   const a = /** @type {Element} */ (e.target).closest('a[href^="#"]');
   if (!a || a.hasAttribute("data-room-close")) return;
@@ -55,8 +60,6 @@ document.addEventListener("click", (e) => {
   const dlg = a.closest("dialog");
   if (dlg && dlg.open) dlg.close();
   goTo(el);
-  // Skip to content moves the keyboard as well as the page, or the next Tab would start from the header again.
-  if (a.classList.contains("skip")) el.focus({ preventScroll: true });
   if (el.id === "hello") setTimeout(() => $("#hello a").focus({ preventScroll: true }), motionOn() ? 1500 : 0);
 });
 const navLinks = $$(".hud nav a"),

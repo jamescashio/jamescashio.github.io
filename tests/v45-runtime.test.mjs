@@ -170,27 +170,34 @@ test("reduced motion holds the sky still and keeps every control working", async
   await expect.poll(() => new URL(page.url()).hash).toBe("#helm");
 });
 
-test("with motion off the sky's labels stand down once the page has moved on to another station", async (t) => {
-  // A sky held still keeps the frame it has, the gate at the arrival. Its labels used to stay too, printed over the
-  // words of whatever station had scrolled up in front of them.
+test("with motion off the sky stands at the still of the station on the screen", async (t) => {
+  // There is no flight with motion off, but the page still scrolls. The sky used to hold the arrival's frame for the
+  // whole page, with its gate behind every later station and its labels printed over their words.
   const page = await visit(t, { motion: "reduce" });
   await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
-  const showing = () =>
-    page.evaluate(
-      () =>
-        [...document.querySelectorAll("#anchors .anchor.on, .anchor.press.on, [data-marks].on")].filter(
-          (el) => getComputedStyle(el).visibility !== "hidden",
-        ).length,
-    );
-  await expect.poll(showing).toBeGreaterThan(0);
-  for (const id of ["workshop", "doug"]) {
+  const stand = () =>
+    page.evaluate(() => ({
+      p: /** @type {any} */ (window).__cashio.state.p,
+      labels: [...document.querySelectorAll("#anchors .anchor.on, .anchor.press.on")].map(
+        (el) => /** @type {HTMLElement} */ (el).dataset.a,
+      ),
+    }));
+  await expect.poll(async () => (await stand()).labels).toContain("heart");
+  for (const [id, at] of [
+    ["workshop", 3],
+    ["doug", 6],
+  ]) {
     await page.evaluate((id) => scrollTo({ top: document.getElementById(id).offsetTop, behavior: "instant" }), id);
-    await expect.poll(showing, `at ${id}`).toBe(0);
+    await expect.poll(async () => (await stand()).p, `the sky cuts to the still at ${id}`).toBe(at);
+    // The arrival's labels belong to the arrival's still: the heart's label and the bays' are gone here.
+    const { labels } = await stand();
+    assert.ok(!labels.includes("heart") && !labels.includes("bays-hero"), `labels at ${id}: ${labels}`);
   }
-  // The heart's button is one of them: out of sight, it is out of the tab order too.
-  await expect(page.locator('button.anchor.press[data-a="heart"]')).toBeHidden();
+  // The heart's button left with its label, so it is out of the tab order as well.
+  await expect(page.locator('button.anchor.press[data-a="heart"]')).not.toHaveClass(/\bon\b/);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await expect.poll(showing).toBeGreaterThan(0);
+  await expect.poll(async () => (await stand()).p).toBe(0);
+  await expect.poll(async () => (await stand()).labels).toContain("heart");
 });
 
 test("no size scrolls sideways, and the page meets WCAG 2.2 AA at rest on a desk and a phone", async (t) => {
@@ -679,8 +686,22 @@ test("Skip to content moves the keyboard into the page, and a switch answers a t
     await page.evaluate(() => !!document.activeElement?.closest("main")),
     "the next Tab is inside the page's content, not back in the header",
   );
+  // A station link is a link within the page too: the keyboard goes where the page goes.
+  await page.locator('.hud nav a[href="#helm"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#helm")).toBeFocused();
+  await page.keyboard.press("Tab");
+  assert.ok(
+    await page.evaluate(() => !!document.activeElement?.closest("#helm")),
+    "after a station link the next Tab is inside that station",
+  );
   // The switches at the Helm are small pills inside a tall row. The row is the target.
   const phone = await visit(t, { width: 390, height: 844, mobile: true });
+  // On a phone the stations are a sheet. Choosing one closes the sheet and takes the keyboard to the station.
+  await phone.locator("[data-open-stations]").click();
+  await phone.locator('#stations a[href="#evidence"]').click();
+  await expect(phone.locator("#stations")).toBeHidden();
+  await expect(phone.locator("#evidence")).toBeFocused();
   const row = phone.locator("label.sw").first();
   await row.scrollIntoViewIfNeeded();
   const box = await row.boundingBox();
@@ -742,23 +763,47 @@ test("a request can be sent on its round trip through the workshop, shown with m
     status = page.locator("[data-send-status]"),
     send = page.locator("[data-send]");
   await expect(says).toHaveText("An illustration of the design. Nothing leaves your browser.");
-  await send.click();
-  await expect(page.locator("[data-send-pk]")).toHaveClass(/\bon\b/);
-  await expect(says).toHaveText("Hermes placed it on Zeus.", { timeout: 6000 });
-  assert.ok(
-    await page.evaluate(() => /** @type {any} */ (window).__cashio.state.send > 0),
-    "the sky carries the same request",
-  );
-  await expect(page.locator('.diagram [data-host="zeus"]')).toHaveClass(/\bbusy\b/, { timeout: 6000 });
-  await expect(status).toHaveText("Request sent to Hermes, placed on Zeus, and back with you for review.", {
-    timeout: 9000,
+  // The trip's stages last about a second each, and the host's turn half a second. They are written down as they
+  // happen, not polled for: a poll can fall either side of a stage, and on the release runner one did.
+  await page.evaluate(() => {
+    const w = /** @type {any} */ (window);
+    const trip = (w.__trip = { said: [], busy: false, shown: false, inSky: false });
+    const says = document.querySelector("[data-send-says]"),
+      host = document.querySelector('.diagram [data-host="zeus"]'),
+      packet = document.querySelector("[data-send-pk]");
+    new MutationObserver(() => {
+      trip.said.push(says.textContent);
+      if (w.__cashio.state.send > 0) trip.inSky = true;
+    }).observe(says, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => {
+      if (host.classList.contains("busy")) trip.busy = true;
+    }).observe(host, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(() => {
+      if (packet.classList.contains("on")) trip.shown = true;
+    }).observe(packet, { attributes: true, attributeFilter: ["class"] });
   });
+  await send.click();
+  await expect(status).toHaveText("Request sent to Hermes, placed on Zeus, and back with you for review.", {
+    timeout: 30000,
+  });
+  const trip = await page.evaluate(() => /** @type {any} */ (window).__trip);
+  assert.deepEqual(trip.said, [
+    "Request sent. It is on its way to Hermes.",
+    "Hermes is choosing a host.",
+    "Hermes placed it on Zeus.",
+    "Zeus is doing the work.",
+    "Done. The result is on its way back to you.",
+    "Back with you for review. A person decides what happens next.",
+  ]);
+  assert.ok(trip.shown, "the packet showed on the wires");
+  assert.ok(trip.busy, "the host lit up while it did the work");
+  assert.ok(trip.inSky, "the sky carried the same request");
   await expect(page.locator("[data-send-pk]")).not.toHaveClass(/\bon\b/);
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).__cashio.state.send), 0);
   // The next one lands on the other host.
   await send.click();
   await expect(status).toHaveText("Request sent to Hermes, placed on Apollo, and back with you for review.", {
-    timeout: 12000,
+    timeout: 30000,
   });
   // With motion off the trip is told at once, and nothing moves.
   const still = await visit(t, { at: "#workshop", motion: "reduce" });

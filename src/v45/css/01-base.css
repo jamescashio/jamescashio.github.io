@@ -153,9 +153,11 @@ button {
 .skip:focus {
   top: calc(var(--hud-h) + 0.5rem);
 }
-/* The skip link lands the keyboard on main. Main is a place, not a control, so it wears no ring. */
+/* A link within the page lands the keyboard on main or on a station. Those are places, not controls: no ring. */
 main:focus,
-main:focus-visible {
+main:focus-visible,
+.station:focus,
+.station:focus-visible {
   outline: none;
 }
 .mono,

@@ -245,10 +245,3 @@
   font-style: normal;
   color: var(--blue-text);
 }
-
-/* A sky held still keeps the frame it has. Its labels belong to that frame, not to the station now on the screen. */
-.sky-away #anchors,
-.sky-away .anchor.press,
-.sky-away [data-light-tag] {
-  visibility: hidden;
-}

@@ -51,8 +51,7 @@ const progressBar = $(".progress"),
   scrim = $("#scrim");
 let lastVeil = "",
   lastP = "",
-  lastRail = "",
-  lastAway = false;
+  lastRail = "";
 function frame(dtRaw) {
   const dt = Math.min(dtRaw, 0.05),
     live = motionOn() && !document.hidden;
@@ -61,13 +60,16 @@ function frame(dtRaw) {
   state.pTarget = progressAt(y);
   applyStation();
   const prev = state.p;
-  // With motion paused or reduced the sky holds the frame it has; the page still scrolls and every control works.
+  // With motion paused or reduced there is no flight, and the page still scrolls and every control works. The sky
+  // stands at the still of the station on the screen and cuts to the next one when the page reaches it. It used to
+  // hold the arrival's frame for the whole page, with that frame's gate and labels behind every other station.
   if (live) state.p += (state.pTarget - state.p) * (1 - Math.exp(-7 * dt));
-  state.vel = dt > 0 ? (state.p - prev) / dt : 0;
-  // A sky held still keeps the labels of the frame it holds. Once the page has moved on to another station they
-  // would be printed over that station's words, so they stand down until the page comes back.
-  const away = !motionOn() && Math.abs(state.pTarget - state.p) > 0.5;
-  if (away !== lastAway) root.classList.toggle("sky-away", (lastAway = away));
+  else if (state.p !== state.station) {
+    state.p = state.station;
+    if (sky) sky.dirty();
+  }
+  // A cut has no speed: the sky's streaks follow this, and a still has none.
+  state.vel = live && dt > 0 ? (state.p - prev) / dt : 0;
   const kd = 1 - Math.exp(-6.5 * dt);
   state.damped.x += (state.pointer.x - state.damped.x) * kd;
   state.damped.y += (state.pointer.y - state.damped.y) * kd;
