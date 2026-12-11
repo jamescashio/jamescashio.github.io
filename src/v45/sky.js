@@ -42,6 +42,37 @@ export async function createSky(opts) {
   const lens = buildLens(kit, ring, fleet, planets, workshop);
   const picker = buildPick(kit, ring, fleet, lens);
   const { onGateCross, onTraffic, onLost } = opts;
+  /*
+   * In flight a world can reach the bridge faster than it can fade. So on a wide screen the frame looks a short way
+   * down the flight path, AHEAD seconds in STEPS, and a world that will be over the bridge or out of view by then
+   * starts to go now.
+   * LEAVE is how fast it goes, in parts per second; it comes back at six.
+   */
+  const AHEAD = 0.2,
+    STEPS = 4,
+    LEAVE = 20;
+  /** The worlds that will be over the bridge or out of view within AHEAD. @type {Set<string>} */
+  const soon = new Set();
+  /** Where the flight stood last frame, to tell how fast it is going. @type {number | null} */
+  let lastP = null;
+  /** Point the camera where the flight stands at `p`. `sway` is how much the pointer may lean it, from 0 to 1. */
+  function aim(p, sway, t, im) {
+    camAt(p);
+    _f.subVectors(cam.look, cam.pos).normalize();
+    _r.crossVectors(_f, UP).normalize();
+    _u.crossVectors(_r, _f);
+    const reach = clamp(cam.pos.distanceTo(cam.look) * 0.02, 0.25, 1.6) * sway;
+    camera.position
+      .copy(cam.pos)
+      .addScaledVector(_r, state.damped.x * reach)
+      .addScaledVector(_u, state.damped.y * reach * 0.7);
+    camera.lookAt(cam.look);
+    camera.fov = cam.fov + Math.sin(t * 2.3) * 5 * im;
+    const w = innerWidth,
+      h = innerHeight;
+    camera.setViewOffset(w, h, -cam.off[0] * w, -cam.off[1] * h, w, h);
+    camera.updateMatrixWorld();
+  }
   const { stage, canvas, rnd, renderer, scene, camera, view } = kit;
   const { domeMat, dome, starsFar, starsBright, starsBand, neb, NEB_BASE, TINT, DOME_TINT } = backdrop;
   const {
@@ -81,6 +112,7 @@ export async function createSky(opts) {
     paintSpin,
     survey,
     behindWords,
+    goneOrOverBridge,
     onScreen,
     anchorEls,
     marks,
@@ -139,21 +171,21 @@ export async function createSky(opts) {
     }
     resting = false;
     pace(live);
-    camAt(state.p);
-    _f.subVectors(cam.look, cam.pos).normalize();
-    _r.crossVectors(_f, UP).normalize();
-    _u.crossVectors(_r, _f);
-    const reach = clamp(cam.pos.distanceTo(cam.look) * 0.02, 0.25, 1.6) * (live ? 1 : 0);
-    camera.position
-      .copy(cam.pos)
-      .addScaledVector(_r, state.damped.x * reach)
-      .addScaledVector(_u, state.damped.y * reach * 0.7);
-    camera.lookAt(cam.look);
-    camera.fov = cam.fov + Math.sin(t * 2.3) * 5 * im;
     const w = innerWidth,
-      h = innerHeight;
-    camera.setViewOffset(w, h, -cam.off[0] * w, -cam.off[1] * h, w, h);
-    camera.updateMatrixWorld();
+      h = innerHeight,
+      sway = live ? 1 : 0;
+    // The look ahead: the camera is a pure function of the flight, so it is pointed where the flight will be and the
+    // worlds are measured there. With motion off nothing moves, so there is nothing ahead.
+    const pv = live && dt > 0 && lastP !== null ? (state.p - lastP) / dt : 0;
+    lastP = live ? state.p : null;
+    soon.clear();
+    if (state.mode === "wide" && state.jump === 0 && Math.abs(pv) > 0.02)
+      for (let k = 1; k <= STEPS; k++) {
+        aim(clamp(state.p + (pv * AHEAD * k) / STEPS, 0, 6), sway, t, im);
+        for (const [id, wd] of Object.entries(worlds))
+          if (goneOrOverBridge(wd.grp.position, wd.r * (wd.ring ? 2.35 : 1), w, h)) soon.add(id);
+      }
+    aim(state.p, sway, t, im);
 
     /* the deep sky follows the camera; during an improbable moment it makes one full, smooth turn */
     turn = state.improbK > 0 ? smooth(state.improbK) * Math.PI * 2 : 0;
@@ -231,14 +263,11 @@ export async function createSky(opts) {
       wd.grp.scale.setScalar((1 + wd.hot * 0.14) * (1 + im * 0.12 * Math.sin(t * 6 + wd.r * 3)));
       // a world that would sit behind a heading, a panel or the bridge fades out of the way (never during a jump)
       const at = state.jump > 0 ? null : onScreen(wd.grp.position, wd.r, w, h);
-      // How far right it will be in 0.45 s at the speed it crossed the last frame, capped so one long frame cannot
-      // throw it across the screen. With motion off nothing moves, so there is no lead.
-      const lead =
-        live && dt > 0 && at && wd.px !== undefined ? Math.max(0, at[0] - wd.px) * Math.min(0.45 / dt, 60) : 0;
-      wd.px = at ? at[0] : undefined;
-      const hide = !!at && behindWords(at[0], at[1], at[2], wd.ring ? 2.35 : 1, lead);
-      // It leaves faster than it comes back.
-      wd.show += ((hide ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * (hide ? 12 : 6)) : 1);
+      // Out of view it waits unseen, so it comes into view by fading in and never by appearing over the bridge.
+      const hide = state.jump > 0 ? false : !at || soon.has(id) || behindWords(at[0], at[1], at[2], wd.ring ? 2.35 : 1);
+      // It leaves faster than it comes back, and faster still the faster the flight.
+      wd.show +=
+        ((hide ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * (hide ? LEAVE * Math.max(1, Math.abs(pv) / 2) : 6)) : 1);
       const sh = wd.show < 0.004 ? 0 : wd.show;
       wd.grp.visible = wd.halo.visible = sh > 0;
       wd.halo.material.opacity = (0.1 + wd.hot * 0.5) * sh;

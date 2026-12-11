@@ -118,8 +118,7 @@ void main(){
       ring.rotation.y = rad(14);
       grp.add(ring);
     }
-    // `px` is where the world stood on the screen last frame, for the lead it is judged with in flight.
-    worlds[id] = { grp, body, air, halo, ring, color, r, hot: 0, show: 1, mat, px: undefined };
+    worlds[id] = { grp, body, air, halo, ring, color, r, hot: 0, show: 1, mat };
   }
   const far = new THREE.Group();
   far.position.copy(FG);

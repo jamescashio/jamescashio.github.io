@@ -488,40 +488,61 @@ test("on a wide screen the flight plan is the one list of stations", async (t) =
   const desk = await visit(t, { width: 1440, height: 900 });
   await expect(desk.locator("nav.rail")).toBeVisible();
 });
-test("in flight on a wide screen the ringed world is all but gone before its rings reach the bridge", async (t) => {
-  // A world reaches the bridge faster than it can fade, so the sky judges it where it will be in a moment. The flight
-  // from Worlds to the workshop is played here by hand, a frame at a time at 144 frames a second, so a slow machine
-  // and a fast one see the same flight.
-  const page = await visit(t, { width: 2600, height: 1090, motion: "reduce" });
+test("in flight on a wide screen every world is all but gone before it reaches the bridge", async (t) => {
+  // A world reaches the bridge faster than it can fade, so the sky looks a short way down the flight path, and a
+  // world out of view waits unseen so it cannot appear over the bridge on the way back. Each flight is played here
+  // by hand, a frame at a time at sixty frames a second, with the duration and the easing a station link uses, so a
+  // slow machine and a fast one see the same flight.
+  const page = await visit(t, { width: 2048, height: 900, motion: "reduce" });
   await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
-  const flown = await page.evaluate(() => {
-    const { state, sky: getSky } = /** @type {any} */ (window).__cashio;
-    const sky = getSky();
-    const bridge = document.getElementById("bridge").getBoundingClientRect().left;
-    scrollTo({ top: document.getElementById("worlds").offsetTop, behavior: "instant" });
-    state.y = scrollY;
-    state.p = 2;
-    sky.dirty();
-    sky.update(0, false);
-    const frames = 144;
-    let over = 0,
-      most = 0;
-    for (let i = 1; i <= frames; i++) {
-      const k = i / frames;
-      state.p = 2 + k * k * (3 - 2 * k);
-      sky.dirty();
-      sky.update(1 / 144, true);
-      const world = sky.cover().find((w) => w.id === "studios");
-      // 2.35 radii is how far the rings run past the body.
-      if (!world || world.x == null || world.x + 2.35 * world.r <= bridge || world.x - 2.35 * world.r >= innerWidth)
-        continue;
-      over += 1;
-      most = Math.max(most, world.show);
-    }
-    return { over, most };
-  });
-  assert.ok(flown.over > 0, "the flight carries the ringed world across the bridge");
-  assert.ok(flown.most < 0.25, `over the bridge the ringed world was ${flown.most} visible at most`);
+  // Worlds to the workshop, the way back, and a long jump from Worlds to the last station.
+  for (const [from, to] of [
+    [2, 3],
+    [3, 2],
+    [2, 6],
+  ]) {
+    const flown = await page.evaluate(
+      ([from, to]) => {
+        const { state, sky: getSky } = /** @type {any} */ (window).__cashio;
+        const sky = getSky();
+        const bridge = document.getElementById("bridge").getBoundingClientRect().left;
+        scrollTo({ top: document.querySelectorAll("main .station")[from].offsetTop, behavior: "instant" });
+        state.y = scrollY;
+        state.p = from;
+        sky.dirty();
+        sky.update(0, false);
+        const frames = Math.round(1.5 * 60);
+        /** @type {Record<string, number>} */
+        const most = {};
+        let crossed = 0;
+        for (let i = 1; i <= frames; i++) {
+          state.p = from + (to - from) * Math.min(1, 1.001 - Math.pow(2, (-10 * i) / frames));
+          sky.dirty();
+          sky.update(1 / 60, true);
+          for (const world of sky.cover()) {
+            if (world.id === "fargate" || world.x == null) continue;
+            // 2.35 radii is how far the ringed world's rings run past its body.
+            const reach = (world.id === "studios" ? 2.35 : 1) * world.r;
+            const over =
+              world.x + reach > bridge &&
+              world.x - reach < innerWidth &&
+              world.y + world.r > 0 &&
+              world.y - world.r < innerHeight;
+            if (!over) continue;
+            crossed += 1;
+            most[world.id] = Math.max(most[world.id] || 0, world.show);
+          }
+        }
+        // Reading the picture back waits for every frame to be drawn, so none is left for the next test to wait on.
+        /** @type {HTMLCanvasElement} */ (document.getElementById("gl")).toDataURL();
+        return { crossed, most };
+      },
+      [from, to],
+    );
+    assert.ok(flown.crossed > 0, `the flight from ${from} to ${to} carries worlds across the bridge`);
+    for (const [id, show] of Object.entries(flown.most))
+      assert.ok(show < 0.1, `from ${from} to ${to} the ${id} world was ${show} visible over the bridge at most`);
+  }
 });
 
 test("the ring answers the keyboard: the heart can be pressed, and every light can be read in turn", async (t) => {

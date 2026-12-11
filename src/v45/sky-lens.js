@@ -235,19 +235,28 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
     keep = out;
     view.dirty = true;
   }
-  /*
-   * `reach` is how far a world's rings run past its body, as a multiple of its radius: the bridge is kept clear of
-   * those too. `lead` is how far to the right the world will be in a moment, in pixels: in flight a world reaches
-   * the bridge faster than it can fade, so it is judged there as well as where it is.
-   */
-  function behindWords(x, y, rpx, reach = 1, lead = 0) {
+  /* `reach` is how far a world's rings run past its body, as a multiple of its radius: the bridge is kept clear of those too. */
+  function behindWords(x, y, rpx, reach = 1) {
     if (view.stacked) return outsideWindow(y, rpx);
     // beside a column a world keeps a small margin
     const e = rpx + 12;
-    if (state.mode === "wide" && x + lead + rpx * reach + 12 > sceneRight + 24) return true;
+    if (state.mode === "wide" && x + rpx * reach + 12 > sceneRight + 24) return true;
     const yy = y + state.y;
     for (const k of keep) if (x + e > k[0] && x - e < k[2] && yy + e > k[1] && yy - e < k[3]) return true;
     return false;
+  }
+  /*
+   * Whether a sphere of radius r at a point is over the bridge or out of view, as the camera stands now. The frame
+   * points the camera a moment ahead and asks this. A world the camera has passed, or one past any edge, counts: on
+   * a fast flight the steps ahead are far apart, and a world can cross the bridge between two of them.
+   */
+  function goneOrOverBridge(pos, r, w, h) {
+    _v.copy(pos).project(camera);
+    if (_v.z >= 1) return true;
+    const x = (_v.x * 0.5 + 0.5) * w,
+      y = (-_v.y * 0.5 + 0.5) * h,
+      rpx = ((r / camera.position.distanceTo(pos)) * h) / (2 * Math.tan(rad(camera.fov / 2)));
+    return x < -rpx || y < -rpx || y > h + rpx || x + rpx + 12 > sceneRight + 24;
   }
   /* How large a sphere of radius r at a point looks, in pixels, and where its centre falls. Null when out of view. */
   function onScreen(pos, r, w, h) {
@@ -389,6 +398,7 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
     paintSpin,
     survey,
     behindWords,
+    goneOrOverBridge,
     onScreen,
     anchorEls,
     marks,
