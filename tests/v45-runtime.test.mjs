@@ -609,3 +609,26 @@ test("a request can be sent on its round trip through the workshop, shown with m
   await expect(still.locator("[data-send-says]")).toContainText("told, not shown");
   await expect(still.locator("[data-send-pk]")).not.toHaveClass(/\bon\b/);
 });
+test("the sky reports its sharpness, and on a phone it rests between windows", async (t) => {
+  // The step down itself keeps time in pace.js and is tested there, without a browser. Here: the sky is wired to it.
+  const page = await visit(t);
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const sharp = await page.evaluate(() => /** @type {any} */ (window).__cashio.sky().sharpness());
+  assert.ok(sharp > 0 && sharp <= 2, `the sky is drawn at ${sharp}`);
+
+  // On a phone the sky is drawn while a station's window is on the screen and rests when none is.
+  const phone = await visit(t, { width: 390, height: 844, mobile: true });
+  await expect(phone.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const resting = () => phone.evaluate(() => /** @type {any} */ (window).__cashio.sky().resting());
+  assert.equal(await resting(), false, "the first screen is all window");
+  await phone.evaluate(() => {
+    const el = /** @type {HTMLElement} */ (document.getElementById("workshop"));
+    scrollTo({ top: el.offsetTop + innerHeight * 0.9, behavior: "instant" });
+  });
+  await expect.poll(resting, { timeout: 8000 }).toBe(true);
+  assert.equal(await phone.locator(".anchor.on").count(), 0, "no label is left behind");
+  await phone.evaluate(() =>
+    scrollTo({ top: /** @type {HTMLElement} */ (document.getElementById("helm")).offsetTop, behavior: "instant" }),
+  );
+  await expect.poll(resting, { timeout: 8000 }).toBe(false);
+});

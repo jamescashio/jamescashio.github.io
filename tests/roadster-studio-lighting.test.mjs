@@ -78,6 +78,9 @@ async function openStudio(t, width = 1440, reducedMotion = "reduce", inspectFram
       if (roadsterCallbacks.has(callback)) record("request-frame", { id, stack: new Error().stack });
       return id;
     };
+    // The Roadster frames that have been asked for and have not run yet.
+    window.roadsterPendingFrames = () =>
+      [...scheduled.values()].filter((callback) => roadsterCallbacks.has(callback)).length;
     window.cancelAnimationFrame = (id) => {
       if (roadsterCallbacks.has(scheduled.get(id) || held.get(id))) record("cancel-frame", { id });
       scheduled.delete(id);
@@ -148,6 +151,11 @@ async function openStudio(t, width = 1440, reducedMotion = "reduce", inspectFram
 }
 
 async function still(page) {
+  // A redraw the last interaction asked for is not idle drawing, and on a busy machine the browser can take several
+  // hundred milliseconds to run it: on the release runner one ran 400 ms after it was asked for and was counted as
+  // idle drawing. So the frame that is already waiting is allowed to run first, for at most three seconds. A studio
+  // that keeps asking for frames never empties that queue, and still fails the check below, unchanged.
+  await page.waitForFunction(() => window.roadsterPendingFrames() === 0, null, { timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(120);
   const draws = await page.evaluate(() => window.roadsterDraws);
   await page.waitForTimeout(250);

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && tsc -p tsconfig.helios.json && vite build && node --import tsx scripts/prerender.mts && node --import tsx scripts/prerender-odyssey.mts && node --import tsx scripts/prerender-helios.mts && node --import tsx scripts/prerender-rooms.mts && node --import tsx scripts/prerender-v40.mts && node scripts/secure-storm.mjs dist/storm/index.html dist/storm/index.html",
-    "check:v45:types": "tsc -p tsconfig.v45.json",
+    "record:refresh": "node scripts/refresh-record.mjs",
+    "check:v45:types": "tsc -p tsconfig.v45.json && tsc -p tsconfig.v45.strict.json",
     "check:layout": "npm run build && npm run check:layout:runtime",
     "check:layout:runtime": "node scripts/check_layout_runtime.mjs",
     "check:layout:runtime:pinned": "node scripts/check_layout_runtime.mjs --expected-browser-major=147",
@@ -14,7 +15,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,css,html}\" \"tests/**/*.mjs\" \"scripts/**/*.{mjs,mts}\" \"*.{js,json,md,ts}\" \"docs/**/*.md\" \".github/**/*.{md,yml,yaml}\" \"public/**/*.json\" \"v38/**/*.html\" \"v39/**/*.html\" \"v40/**/*.html\" \"v43/**/*.html\" \"v44/**/*.html\" \"index.html\" \"public/helios-entry.js\" \"public/v40-entry.js\" \"public/passage.js\"",
     "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
-    "test:node": "node --import tsx --test --test-concurrency=1 tests/a11y-performance.test.mjs tests/animation-timing.test.mjs tests/audio-policy.test.mjs tests/client-activation.test.mjs tests/craft-lineage.test.mjs tests/deck-navigation.test.mjs tests/flight-experience.test.mjs tests/flight-plan.test.mjs tests/guided-experience.test.mjs tests/hud-layout.test.mjs tests/layout-verifier.test.mjs tests/mobile-builds-order.test.mjs tests/module-boundaries.test.mjs tests/plate-optimization.test.mjs tests/power-on.test.mjs tests/prerender.test.mjs tests/release-validity.test.mjs tests/stage-textures.test.mjs tests/viewscreen-visibility.test.mjs tests/perspective.test.mjs tests/evidence-console.test.mjs tests/golden-path.test.mjs tests/v40-navigation.test.mjs tests/storm-security.test.mjs tests/v44-drummer.test.mjs",
+    "test:node": "node --import tsx --test --test-concurrency=1 tests/a11y-performance.test.mjs tests/animation-timing.test.mjs tests/audio-policy.test.mjs tests/client-activation.test.mjs tests/craft-lineage.test.mjs tests/deck-navigation.test.mjs tests/flight-experience.test.mjs tests/flight-plan.test.mjs tests/guided-experience.test.mjs tests/hud-layout.test.mjs tests/layout-verifier.test.mjs tests/mobile-builds-order.test.mjs tests/module-boundaries.test.mjs tests/plate-optimization.test.mjs tests/power-on.test.mjs tests/prerender.test.mjs tests/release-validity.test.mjs tests/stage-textures.test.mjs tests/viewscreen-visibility.test.mjs tests/perspective.test.mjs tests/evidence-console.test.mjs tests/golden-path.test.mjs tests/v40-navigation.test.mjs tests/storm-security.test.mjs tests/v44-drummer.test.mjs tests/v45-pace.test.mjs tests/v45-refresh-record.test.mjs",
     "test:artifact": "node --import tsx --test tests/release-gates.test.mjs tests/v44-artifact.test.mjs tests/v45-heart-of-gold.test.mjs",
     "test:odyssey": "node --import tsx --test tests/odyssey-models.test.mjs tests/public-console.test.mjs tests/sovereign-model.test.mjs tests/first-flight.test.mjs tests/hull-reveal.test.mjs tests/flight-shots.test.mjs tests/flight-requests.test.mjs tests/ship-energy.test.mjs",
     "test:release": "python -m unittest tests.test_v32_release tests.test_public_repo_guard tests.test_committed_whitespace",

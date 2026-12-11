@@ -3,6 +3,7 @@
    scroll progress (plus the jump), and the ring's lights are the dated record.
    ============================================================ */
 import { $, $$, root, clamp, mix, smooth, state, darkSlots, sendLeg, BAY_ORDER, HATCH_ORDER } from "./util.js";
+import { STEPS, createPace } from "./pace.js";
 
 export function webglAvailable() {
   try {
@@ -1295,11 +1296,28 @@ void main(){
       cam.fov = FOV + 46 * Math.sin(Math.min(1, j) * Math.PI * 0.5) * (j < 1 ? 1 : 0.35);
     }
   }
+  /*
+   * Stepping down: a machine that cannot keep up gets a softer picture, not a slower page. pace.js keeps the time;
+   * when it asks for a softer step the sky is redrawn at that sharpness, and it does not climb back.
+   */
+  const pacer = createPace();
+  let quality = STEPS[0],
+    paceAt = 0;
+  const ratioNow = () => Math.min(devicePixelRatio || 1, state.mode === "phone" ? 1.75 : 2, quality);
+  function pace(live) {
+    const now = performance.now(),
+      next = pacer.frame(paceAt ? now - paceAt : 16, live, renderer.getPixelRatio());
+    paceAt = now;
+    if (next === undefined) return;
+    quality = next;
+    renderer.setPixelRatio(ratioNow());
+    renderer.setSize(innerWidth, innerHeight, false);
+  }
   function layout() {
     const w = innerWidth,
       h = innerHeight;
     state.mode = w < 760 ? "phone" : w < 1100 ? "tablet" : w >= 2000 ? "wide" : "desk";
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, state.mode === "phone" ? 1.75 : 2));
+    renderer.setPixelRatio(ratioNow());
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     viewH = Math.max(1, h);
@@ -1638,6 +1656,7 @@ void main(){
 
   /* ---- one frame ---- */
   let dirty = true,
+    resting = false,
     clockT = 0,
     warpScroll = 0,
     shown = false,
@@ -1660,6 +1679,25 @@ void main(){
     // Without motion the sky holds the frame it has, and that includes where it sits on the screen.
     const rideNow = rideAt();
     if (live) ride = rideNow;
+    // On a stacked page the sky shows only in a station's window. With no window on the screen there is nothing to
+    // draw, so nothing is drawn: the page scrolls on its own until the next window comes into view.
+    const unseen =
+      stacked &&
+      shown &&
+      state.jump === 0 &&
+      state.improbK === 0 &&
+      (winTop > viewH || winTop + winTall < 0) &&
+      !root.classList.contains("clean");
+    if (unseen) {
+      if (!resting) {
+        resting = true;
+        for (const el of Object.values(anchorEls)) el.classList.remove("on");
+        marks.classList.remove("on");
+      }
+      return;
+    }
+    resting = false;
+    pace(live);
     camAt(state.p);
     _f.subVectors(cam.look, cam.pos).normalize();
     _r.crossVectors(_f, UP).normalize();
@@ -1932,6 +1970,9 @@ void main(){
       dirty = true;
     },
     info: () => renderer.info.render.calls,
+    /** How sharp the sky is being drawn, and whether it is resting with no window of sky on the screen. */
+    sharpness: () => renderer.getPixelRatio(),
+    resting: () => resting,
     at: (x, y, z) => {
       _v.set(x, y, z).project(camera);
       return [Math.round((_v.x * 0.5 + 0.5) * innerWidth), Math.round((-_v.y * 0.5 + 0.5) * innerHeight)];
