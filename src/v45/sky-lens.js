@@ -245,6 +245,8 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
     for (const k of keep) if (x + e > k[0] && x - e < k[2] && yy + e > k[1] && yy - e < k[3]) return true;
     return false;
   }
+  /* Whether something that wide on the screen, centred at x, reaches the bridge. Only a wide screen has one. */
+  const pastBridge = (x, rpx) => state.mode === "wide" && x + rpx + 12 > sceneRight + 24;
   /*
    * Whether a sphere of radius r at a point is over the bridge or out of view, as the camera stands now. The frame
    * points the camera a moment ahead and asks this. A world the camera has passed, or one past any edge, counts: on
@@ -399,6 +401,7 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
     survey,
     behindWords,
     goneOrOverBridge,
+    pastBridge,
     onScreen,
     anchorEls,
     marks,

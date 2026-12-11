@@ -51,7 +51,8 @@ const progressBar = $(".progress"),
   scrim = $("#scrim");
 let lastVeil = "",
   lastP = "",
-  lastRail = "";
+  lastRail = "",
+  lastAway = false;
 function frame(dtRaw) {
   const dt = Math.min(dtRaw, 0.05),
     live = motionOn() && !document.hidden;
@@ -63,6 +64,10 @@ function frame(dtRaw) {
   // With motion paused or reduced the sky holds the frame it has; the page still scrolls and every control works.
   if (live) state.p += (state.pTarget - state.p) * (1 - Math.exp(-7 * dt));
   state.vel = dt > 0 ? (state.p - prev) / dt : 0;
+  // A sky held still keeps the labels of the frame it holds. Once the page has moved on to another station they
+  // would be printed over that station's words, so they stand down until the page comes back.
+  const away = !motionOn() && Math.abs(state.pTarget - state.p) > 0.5;
+  if (away !== lastAway) root.classList.toggle("sky-away", (lastAway = away));
   const kd = 1 - Math.exp(-6.5 * dt);
   state.damped.x += (state.pointer.x - state.damped.x) * kd;
   state.damped.y += (state.pointer.y - state.damped.y) * kd;

@@ -170,6 +170,29 @@ test("reduced motion holds the sky still and keeps every control working", async
   await expect.poll(() => new URL(page.url()).hash).toBe("#helm");
 });
 
+test("with motion off the sky's labels stand down once the page has moved on to another station", async (t) => {
+  // A sky held still keeps the frame it has, the gate at the arrival. Its labels used to stay too, printed over the
+  // words of whatever station had scrolled up in front of them.
+  const page = await visit(t, { motion: "reduce" });
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const showing = () =>
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll("#anchors .anchor.on, .anchor.press.on, [data-marks].on")].filter(
+          (el) => getComputedStyle(el).visibility !== "hidden",
+        ).length,
+    );
+  await expect.poll(showing).toBeGreaterThan(0);
+  for (const id of ["workshop", "doug"]) {
+    await page.evaluate((id) => scrollTo({ top: document.getElementById(id).offsetTop, behavior: "instant" }), id);
+    await expect.poll(showing, `at ${id}`).toBe(0);
+  }
+  // The heart's button is one of them: out of sight, it is out of the tab order too.
+  await expect(page.locator('button.anchor.press[data-a="heart"]')).toBeHidden();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(showing).toBeGreaterThan(0);
+});
+
 test("no size scrolls sideways, and the page meets WCAG 2.2 AA at rest on a desk and a phone", async (t) => {
   for (const [width, height, mobile] of [
     [320, 568, true],

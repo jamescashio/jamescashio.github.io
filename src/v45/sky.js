@@ -51,6 +51,8 @@ export async function createSky(opts) {
   const AHEAD = 0.2,
     STEPS = 4,
     LEAVE = 20;
+  /** How far a world's glow and rings reach past its body, in radii, with room for the swell of a chosen world. */
+  const FRINGE = 2.8;
   /** The worlds that will be over the bridge or out of view within AHEAD. @type {Set<string>} */
   const soon = new Set();
   /** Where the flight stood last frame, to tell how fast it is going. @type {number | null} */
@@ -113,6 +115,7 @@ export async function createSky(opts) {
     survey,
     behindWords,
     goneOrOverBridge,
+    pastBridge,
     onScreen,
     anchorEls,
     marks,
@@ -263,8 +266,18 @@ export async function createSky(opts) {
       wd.grp.scale.setScalar((1 + wd.hot * 0.14) * (1 + im * 0.12 * Math.sin(t * 6 + wd.r * 3)));
       // a world that would sit behind a heading, a panel or the bridge fades out of the way (never during a jump)
       const at = state.jump > 0 ? null : onScreen(wd.grp.position, wd.r, w, h);
-      // Out of view it waits unseen, so it comes into view by fading in and never by appearing over the bridge.
-      const hide = state.jump > 0 ? false : !at || soon.has(id) || behindWords(at[0], at[1], at[2], wd.ring ? 2.35 : 1);
+      // Its glow and its rings reach past its body, so a world whose body has left the view can still show at the
+      // edge of the screen. That is left as it was, except over the bridge. With all of it out of view it waits
+      // unseen, so it comes back by fading in and never by appearing over the bridge.
+      const edge = at || state.jump > 0 ? null : onScreen(wd.grp.position, wd.r * FRINGE, w, h);
+      const hide =
+        state.jump > 0
+          ? false
+          : at
+            ? soon.has(id) || behindWords(at[0], at[1], at[2], wd.ring ? 2.35 : 1)
+            : edge
+              ? soon.has(id) || pastBridge(edge[0], edge[2])
+              : true;
       // It leaves faster than it comes back, and faster still the faster the flight.
       wd.show +=
         ((hide ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * (hide ? LEAVE * Math.max(1, Math.abs(pv) / 2) : 6)) : 1);
