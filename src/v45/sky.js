@@ -747,10 +747,12 @@ void main(){
         uBands: { value: def.bands },
         uRock: { value: def.rock },
         uHot: { value: 0 },
+        uShow: { value: 1 },
       },
+      transparent: true,
       vertexShader: PLANET_VERT,
       fragmentShader: `#define OCT 5
-uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;uniform vec3 uL;uniform float uSeed;uniform float uBands;uniform float uRock;uniform float uHot;
+uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;uniform vec3 uL;uniform float uSeed;uniform float uBands;uniform float uRock;uniform float uHot;uniform float uShow;
 varying vec3 vN;varying vec3 vP;varying vec3 vW;${NOISE3}
 void main(){
   vec3 N=normalize(vN),V=normalize(cameraPosition-vW),p=normalize(vP);
@@ -770,7 +772,7 @@ void main(){
   col+=uB*fres*(.06+.95*day);
   col+=uB*.03*(1.-day);
   col+=uB*uHot*.28;
-  gl_FragColor=vec4(col,1.);
+  gl_FragColor=vec4(col,uShow);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`,
@@ -796,26 +798,31 @@ void main(){
     grp.add(air);
     const halo = sprite(glowTex, color, r * 4.4, grp.position, 0.12);
     scene.add(halo);
+    let ring = null;
     if (def.ring) {
-      const ring = new THREE.Mesh(
+      ring = new THREE.Mesh(
         new THREE.RingGeometry(r * 1.4, r * 2.35, 128, 1),
         new THREE.ShaderMaterial({
           transparent: true,
           depthWrite: false,
           side: THREE.DoubleSide,
           toneMapped: false,
-          uniforms: { uB: { value: color.clone() }, uR: { value: new THREE.Vector2(r * 1.4, r * 2.35) } },
+          uniforms: {
+            uB: { value: color.clone() },
+            uR: { value: new THREE.Vector2(r * 1.4, r * 2.35) },
+            uShow: { value: 1 },
+          },
           vertexShader:
             "varying vec2 vXY;void main(){vXY=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
           fragmentShader:
-            "uniform vec3 uB;uniform vec2 uR;varying vec2 vXY;float h1(float x){return fract(sin(x*91.345)*47453.5453);}void main(){float k=(length(vXY)-uR.x)/(uR.y-uR.x);float x=k*46.;float b=mix(h1(floor(x)),h1(floor(x)+1.),smoothstep(0.,1.,fract(x)));float gap=smoothstep(.42,.46,k)*(1.-smoothstep(.5,.54,k));float a=(.25+.75*b)*smoothstep(0.,.06,k)*(1.-smoothstep(.9,1.,k))*(1.-.85*gap);vec3 col=mix(uB,vec3(1.,.95,1.),b*.55);gl_FragColor=vec4(col,a*.78);}",
+            "uniform vec3 uB;uniform vec2 uR;uniform float uShow;varying vec2 vXY;float h1(float x){return fract(sin(x*91.345)*47453.5453);}void main(){float k=(length(vXY)-uR.x)/(uR.y-uR.x);float x=k*46.;float b=mix(h1(floor(x)),h1(floor(x)+1.),smoothstep(0.,1.,fract(x)));float gap=smoothstep(.42,.46,k)*(1.-smoothstep(.5,.54,k));float a=(.25+.75*b)*smoothstep(0.,.06,k)*(1.-smoothstep(.9,1.,k))*(1.-.85*gap);vec3 col=mix(uB,vec3(1.,.95,1.),b*.55);gl_FragColor=vec4(col,a*.78*uShow);}",
         }),
       );
       ring.rotation.x = rad(74);
       ring.rotation.y = rad(14);
       grp.add(ring);
     }
-    worlds[id] = { grp, body, air, halo, color, r, hot: 0, mat };
+    worlds[id] = { grp, body, air, halo, ring, color, r, hot: 0, show: 1, mat };
   }
   const far = new THREE.Group();
   far.position.copy(FG);
@@ -830,6 +837,8 @@ void main(){
   const farFilm = membraneMat(new V3(0.25, 0.38, 0.56));
   const farDisc = new THREE.Mesh(new THREE.CircleGeometry(6.8, 64), farFilm);
   far.add(farDisc);
+  const FAR_R = 8.1;
+  let farShow = 1;
   const FAR_IDLE = new THREE.Color(0x41618f),
     farColor = new THREE.Color(0x41618f),
     BG = new THREE.Color(0x04060b),
@@ -1260,6 +1269,7 @@ void main(){
     WAY[0].pos.copy(HERO_DIR).multiplyScalar(R1 / (tanV * frac * camera.aspect));
     WAY[6].pos.copy(DOUG_DIR).multiplyScalar(R1 / (tanV * frac * (state.mode === "phone" ? 0.7 : 0.5) * camera.aspect));
     for (const el of Object.values(anchorEls)) el._w = 0;
+    survey();
     dirty = true;
   }
 
@@ -1286,6 +1296,69 @@ void main(){
       }
     }
     gate.rotation.z = spinAngle;
+  }
+
+  /* ---- the sky keeps out from behind the words ----
+     The page's headings, text and panels are surveyed in page coordinates wherever layout is already being read, never
+     inside a frame. Each frame a world asks whether its disc would sit behind one of them, or behind the bridge, and if
+     so it fades out of the way. On a stacked page only its centre counts, so a world can still peek over a heading. */
+  const KEEP = "main :is(h1,h2,h3,p,li,dt,dd,summary,figure,.hull,.cta,.alt,.fleet-chip,.chip-btn,img,video)";
+  const BOXED = ".hull,.cta,.alt,.fleet-chip,.chip-btn,figure,img,video";
+  /** @type {number[][]} */
+  let keep = [];
+  const ink = document.createRange();
+  function survey() {
+    const sy = scrollY,
+      out = [];
+    for (const el of $$(KEEP)) {
+      const hull = el.classList.contains("hull");
+      if (!hull && el.closest(".hull")) continue;
+      const box = el.getBoundingClientRect();
+      if (box.width < 2 || box.height < 2) continue;
+      let left = box.left,
+        right = box.right;
+      if (!el.matches(BOXED)) {
+        // A heading's box runs the width of its column; its ink does not. Only ink inside the box counts, so a
+        // label parked off screen for screen readers cannot stretch it.
+        ink.selectNodeContents(el);
+        left = 1e9;
+        right = -1e9;
+        for (const r of ink.getClientRects())
+          if (
+            r.width > 1 &&
+            r.left >= box.left - 2 &&
+            r.right <= box.right + 2 &&
+            r.top >= box.top - 2 &&
+            r.bottom <= box.bottom + 2
+          ) {
+            left = Math.min(left, r.left);
+            right = Math.max(right, r.right);
+          }
+        if (right < left) continue;
+      }
+      out.push([left, box.top + sy, right, box.bottom + sy]);
+    }
+    keep = out;
+    dirty = true;
+  }
+  /* On a stacked page the worlds are at home at their own station and may stand over its heading, as they always have. */
+  const atHome = () => stacked && Math.abs(state.p - 2) < 0.6;
+  function behindWords(x, y, rpx) {
+    // beside a column a world keeps a small margin; on a stacked page only its centre counts
+    const e = stacked ? rpx * 0.15 : rpx + 12;
+    if (state.mode === "wide" && x + e > sceneRight + 24) return true;
+    const yy = y + state.y;
+    for (const k of keep) if (x + e > k[0] && x - e < k[2] && yy + e > k[1] && yy - e < k[3]) return true;
+    return false;
+  }
+  /* How large a sphere of radius r at a point looks, in pixels, and where its centre falls. Null when out of view. */
+  function onScreen(pos, r, w, h) {
+    _v.copy(pos).project(camera);
+    if (_v.z >= 1) return null;
+    const x = (_v.x * 0.5 + 0.5) * w,
+      y = (-_v.y * 0.5 + 0.5) * h,
+      rpx = ((r / camera.position.distanceTo(pos)) * h) / (2 * Math.tan(rad(camera.fov / 2)));
+    return x > -rpx && x < w + rpx && y > -rpx && y < h + rpx ? [x, y, rpx] : null;
   }
 
   /* ---- labels that follow things in the sky ---- */
@@ -1587,16 +1660,28 @@ void main(){
       wd.hot += ((hot === id ? 1 : 0) - wd.hot) * (live ? 0.12 : 1);
       wd.body.rotation.y = t * 0.05 + wd.r + spin * 2.2;
       wd.grp.scale.setScalar((1 + wd.hot * 0.14) * (1 + im * 0.12 * Math.sin(t * 6 + wd.r * 3)));
-      wd.halo.material.opacity = 0.1 + wd.hot * 0.5;
+      // a world that would sit behind a heading, a panel or the bridge fades out of the way (never during a jump)
+      const at = state.jump > 0 ? null : onScreen(wd.grp.position, wd.r, w, h);
+      wd.show +=
+        ((at && !atHome() && behindWords(at[0], at[1], at[2]) ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * 6) : 1);
+      const sh = wd.show < 0.004 ? 0 : wd.show;
+      wd.grp.visible = wd.halo.visible = sh > 0;
+      wd.halo.material.opacity = (0.1 + wd.hot * 0.5) * sh;
       wd.mat.uniforms.uHot.value = wd.hot;
-      wd.air.material.uniforms.uK.value = 1 + wd.hot * 0.9;
+      wd.mat.uniforms.uShow.value = sh;
+      wd.air.material.uniforms.uK.value = (1 + wd.hot * 0.9) * sh;
+      if (wd.ring) wd.ring.material.uniforms.uShow.value = sh;
     }
     farColor.lerp(hot ? worlds[hot].color : FAR_IDLE, live ? 0.1 : 1);
     farMat.color.copy(farColor);
     farHalo.material.color.copy(farColor);
     farFilm.uniforms.uColor.value.set(farColor.r, farColor.g, farColor.b);
     farFilm.uniforms.uTime.value = t + 40;
-    const fk = state.jump > 0 ? 1 : 1 - smooth(clamp((state.p - 2.45) / 0.3, 0, 1));
+    const farAt = state.jump > 0 ? null : onScreen(FG, FAR_R, w, h);
+    farShow +=
+      ((farAt && !atHome() && behindWords(farAt[0], farAt[1], farAt[2]) ? 0 : 1) - farShow) *
+      (live ? Math.min(1, dt * 6) : 1);
+    const fk = state.jump > 0 ? 1 : (1 - smooth(clamp((state.p - 2.45) / 0.3, 0, 1))) * farShow;
     far.visible = fk > 0.01;
     farMat.opacity = fk;
     farFilm.uniforms.uEnergy.value = Math.max(hot ? 0.55 : 0, state.jump);
@@ -1707,6 +1792,22 @@ void main(){
   return {
     update,
     layout,
+    survey,
+    /* For the tests: every world and the far gate, where it is on screen and how much of it shows. */
+    cover: () =>
+      [
+        ...Object.entries(worlds).map(([id, wd]) => [id, wd.grp.position, wd.r, wd.show]),
+        ["fargate", FG, FAR_R, farShow],
+      ].map(([id, pos, r, show]) => {
+        const at = onScreen(pos, r, innerWidth, innerHeight);
+        return {
+          id,
+          show: +show.toFixed(3),
+          x: at ? Math.round(at[0]) : null,
+          y: at ? Math.round(at[1]) : null,
+          r: at ? Math.round(at[2]) : null,
+        };
+      }),
     pick,
     pickHeart,
     pickLight,

@@ -1176,6 +1176,7 @@ function measure() {
   pageMax = Math.max(1, root.scrollHeight - innerHeight);
   const r = bit.btn.getBoundingClientRect();
   bit.at = [r.left + r.width / 2, r.top + r.height / 2];
+  if (sky) sky.survey();
 }
 function progressAt(y) {
   let i = 0;
@@ -1520,6 +1521,7 @@ function frame(dtRaw) {
   const dt = Math.min(dtRaw, 0.05),
     live = motionOn() && !document.hidden;
   const y = lenis ? lenis.scroll : scrollY;
+  state.y = y;
   state.pTarget = progressAt(y);
   applyStation();
   const prev = state.p;

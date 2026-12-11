@@ -281,3 +281,49 @@ test("the page is measured again when it grows outside main, on a desk and on a 
     );
   }
 });
+test("the sky keeps out from behind the words: no world shows behind a heading, a panel or the bridge", async (t) => {
+  // At laptop width the worlds lie dead ahead of the screening room and used to show through its headline. On a wide
+  // screen two of them used to sit half hidden behind the bridge at the last station.
+  for (const [view, station, home] of [
+    [{ width: 1440, height: 900 }, "cinema", 0],
+    [{ width: 1440, height: 900 }, "worlds", 5],
+    [{ width: 2600, height: 1090 }, "doug", 0],
+  ]) {
+    const page = await visit(t, view);
+    await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.evaluate((id) => scrollTo({ top: document.getElementById(id).offsetTop, behavior: "instant" }), station);
+    const look = () =>
+      page.evaluate(() => {
+        const bridge = document.getElementById("bridge").getBoundingClientRect();
+        const panels = [...document.querySelectorAll("main h2, main .st-lede, main .hull")]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width > 1 && r.bottom > 0 && r.top < innerHeight);
+        return /** @type {any} */ (window).__cashio
+          .sky()
+          .cover()
+          .map((c) => ({
+            ...c,
+            hidden:
+              c.x !== null &&
+              ((bridge.width > 0 && c.x > bridge.left) ||
+                panels.some((r) => c.x > r.left && c.x < r.right && c.y > r.top && c.y < r.bottom)),
+          }));
+      });
+    let seen = await look();
+    for (let n = 0; n < 40 && seen.some((c) => c.hidden && c.show > 0.2); n++) {
+      await page.waitForTimeout(300);
+      seen = await look();
+    }
+    for (const c of seen)
+      assert.ok(
+        !c.hidden || c.show < 0.2,
+        `at ${station}, ${view.width} wide, ${c.id} shows ${c.show} behind the page`,
+      );
+    if (home)
+      assert.equal(
+        seen.filter((c) => c.show > 0.9 && c.x !== null).length,
+        home,
+        `at ${station} every world and the far gate stand in the open`,
+      );
+  }
+});
