@@ -153,6 +153,11 @@ button {
 .skip:focus {
   top: calc(var(--hud-h) + 0.5rem);
 }
+/* The skip link lands the keyboard on main. Main is a place, not a control, so it wears no ring. */
+main:focus,
+main:focus-visible {
+  outline: none;
+}
 .mono,
 .kicker,
 .label {

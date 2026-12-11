@@ -21,15 +21,31 @@ test("a sky that keeps up keeps its sharpness", () => {
   assert.deepEqual(run(createPace(), 22, 45 * 30, 2), [], "a steady 45 frames a second is not slow");
 });
 
-test("a slow spell softens the sky one step at a time and stops at the floor", () => {
+test("a slow spell softens the sky by as much as it should need, and stops at the floor", () => {
   const pace = createPace();
   // Five seconds to settle, then slow frames: the first step comes about a second and a half after settling.
   assert.deepEqual(run(pace, 40, 125, 2), [], "nothing is judged while the sky settles");
+  // 40 ms at a ratio of 2 should be about 22 ms at 1.5: one step is enough, so one step is taken.
   assert.deepEqual(run(pace, 40, 50, 2), [1.5], "two slow seconds drop one step, and only one");
-  // It keeps stepping only while it stays slow, and never below the last step.
-  assert.deepEqual(run(pace, 40, 400, 1.5), [1.25, 1, 0.75]);
+  // Still 40 ms at 1.5: 1.25 would not be enough by the same sum, so it takes 1, then 0.75, and never goes below.
+  assert.deepEqual(run(pace, 40, 400, 1.5), [1, 0.75]);
   assert.deepEqual(run(pace, 40, 400, 0.75), [], "the floor holds");
   assert.equal(STEPS.at(-1), 0.75);
+});
+
+test("a sky far behind goes straight to the floor, and a sky a little behind gives up one step", () => {
+  // Five frames a second at a ratio of 2: no step between would be enough, so none is tried.
+  assert.deepEqual(run(createPace({ settleMs: 0 }), 200, 20, 2), [0.75]);
+  // Thirty three frames a second: one step should do, and one is all it takes in two and a half seconds.
+  assert.deepEqual(run(createPace({ settleMs: 0 }), 30, 80, 2), [1.5]);
+  // It never asks for a step that is not below the one in use.
+  for (const from of STEPS) {
+    const asked = run(createPace({ settleMs: 0 }), 120, 40, from);
+    assert.ok(
+      asked.every((step) => step < from),
+      `from ${from} it asked for ${asked}`,
+    );
+  }
 });
 
 test("a screen that is already soft steps straight to the next step below it", () => {

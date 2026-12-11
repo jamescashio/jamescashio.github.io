@@ -6,6 +6,7 @@ import { $, root, state } from "./util.js";
 root.classList.add("js");
 export const G = gsap;
 export const store = {
+  /** @param {string} k */
   get(k) {
     try {
       return localStorage.getItem(k);
@@ -13,6 +14,7 @@ export const store = {
       return null;
     }
   },
+  /** @param {string} k @param {string} v */
   set(k, v) {
     try {
       localStorage.setItem(k, v);
@@ -28,8 +30,10 @@ export const sections = STATIONS.map((id) => document.getElementById(id));
  * The sky and the scroll are made by boot, in main.js, and read everywhere. A module can only assign its own
  * variables, so boot hands each of them over through a function here.
  */
-export let sky = null,
-  lenis = null;
+/** @type {any} */
+export let sky = null;
+/** @type {any} */
+export let lenis = null;
 /** @param {any} made */
 export function setSky(made) {
   sky = made;
@@ -42,6 +46,7 @@ export function setLenis(made) {
 /* ---------- toast ---------- */
 const toastEl = $("[data-toast]");
 let toastTimer = 0;
+/** @param {string} text @param {number} [ms] */
 export function toast(text, ms = 3200) {
   toastEl.textContent = text;
   toastEl.classList.add("on");

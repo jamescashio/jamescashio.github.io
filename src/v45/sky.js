@@ -21,7 +21,13 @@ import { buildPick } from "./sky-pick.js";
 
 export { webglAvailable } from "./sky-kit.js";
 
-/** `REC` is the dated record and `WORLDS` the four worlds; the hooks tell the page when a ship or the camera crosses the gate, and when the sky is lost. */
+/**
+ * What the page hands the sky: the dated record, the four worlds, and three hooks that tell the page when a ship or
+ * the camera crosses the gate and when the sky is lost.
+ * @typedef {{ REC: any, WORLDS: any, onGateCross: (inbound: boolean) => void, onTraffic: () => void, onLost: () => void }} SkyOptions
+ */
+
+/** @param {SkyOptions} opts */
 export async function createSky(opts) {
   const kit = await buildKit();
   if (!kit) return null;
@@ -91,7 +97,6 @@ export async function createSky(opts) {
   let touchIdle = 9;
 
   /* ---- one frame ---- */
-  view.dirty = true;
   let resting = false,
     clockT = 0,
     warpScroll = 0,
@@ -226,7 +231,14 @@ export async function createSky(opts) {
       wd.grp.scale.setScalar((1 + wd.hot * 0.14) * (1 + im * 0.12 * Math.sin(t * 6 + wd.r * 3)));
       // a world that would sit behind a heading, a panel or the bridge fades out of the way (never during a jump)
       const at = state.jump > 0 ? null : onScreen(wd.grp.position, wd.r, w, h);
-      wd.show += ((at && behindWords(at[0], at[1], at[2]) ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * 6) : 1);
+      // How far right it will be in 0.45 s at the speed it crossed the last frame, capped so one long frame cannot
+      // throw it across the screen. With motion off nothing moves, so there is no lead.
+      const lead =
+        live && dt > 0 && at && wd.px !== undefined ? Math.max(0, at[0] - wd.px) * Math.min(0.45 / dt, 60) : 0;
+      wd.px = at ? at[0] : undefined;
+      const hide = !!at && behindWords(at[0], at[1], at[2], wd.ring ? 2.35 : 1, lead);
+      // It leaves faster than it comes back.
+      wd.show += ((hide ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * (hide ? 12 : 6)) : 1);
       const sh = wd.show < 0.004 ? 0 : wd.show;
       wd.grp.visible = wd.halo.visible = sh > 0;
       wd.halo.material.opacity = (0.1 + wd.hot * 0.5) * sh;

@@ -54,6 +54,7 @@ const PAGE = [
   "nav",
   "palette",
   "input",
+  "lights",
 ];
 async function readPage() {
   const main = await read("src/v45/main.js");
@@ -591,7 +592,18 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
   assert.deepEqual(JSON.parse(await read("tsconfig.v45.json")).include, ["src/v45", "src/vite-env.d.ts"]);
   const strict = JSON.parse(await read("tsconfig.v45.strict.json"));
   assert.equal(strict.compilerOptions.strict, true);
-  assert.deepEqual(strict.include, ["src/v45/pace.js", "src/v45/ride.js", "src/v45/sound.js"]);
+  // The list only grows: the three modules that touch nothing on the page, then the shared base files.
+  assert.deepEqual(strict.include, [
+    "src/v45/pace.js",
+    "src/v45/ride.js",
+    "src/v45/sound.js",
+    "src/v45/util.js",
+    "src/v45/shell.js",
+    "src/v45/record.js",
+    "src/v45/sky-kit.js",
+    "src/v45/sky-streaks.js",
+    "src/vite-env.d.ts",
+  ]);
   // Wide only header chips keep the chip's own centring.
   assert.match(css, /\.chip-btn\.only-wide \{\s*display: inline-flex;/);
   // Person structured data, with the public profiles as sameAs.

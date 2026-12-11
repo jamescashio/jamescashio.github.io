@@ -183,8 +183,28 @@
     gap: 1.6rem;
     align-items: start;
   }
+  /*
+   * The contact card stands beside the biography and the Ship's log runs under both. Before, the log sat under the
+   * contact card, the second column ran far below the first, and the first ended in an empty hole.
+   */
+  .doug-grid > div:not(.bio) {
+    display: contents;
+  }
+  .doug-grid .log {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
 }
 @media (min-width: 1100px) {
+  /* Under both columns the log is wide enough for its entries to stand two abreast. */
+  .log ol {
+    display: block;
+    columns: 2;
+    column-gap: 2.4rem;
+  }
+  .log li {
+    break-inside: avoid;
+  }
   .cinema-grid {
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
     align-items: start;

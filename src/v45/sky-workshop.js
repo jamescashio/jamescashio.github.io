@@ -2,6 +2,11 @@
 // along the lanes, and the one gold packet of Send a request.
 import { clamp, smooth, state, sendLeg } from "./util.js";
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-paint.js").buildPaint>} paint
+ * @param {ReturnType<typeof import("./sky-backdrop.js").buildBackdrop>} backdrop
+ */
 export function buildWorkshop(kit, paint, backdrop) {
   const { THREE, V3, rnd, scene, camera } = kit;
   const { tex, dotTex, glowTex } = paint;

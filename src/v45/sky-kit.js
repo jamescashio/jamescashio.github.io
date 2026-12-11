@@ -11,6 +11,8 @@ export function webglAvailable() {
   }
 }
 
+/** @typedef {NonNullable<Awaited<ReturnType<typeof buildKit>>>} Kit */
+
 export async function buildKit() {
   const stage = $("#stage"),
     canvas = $("#gl");
@@ -50,6 +52,21 @@ export async function buildKit() {
   const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 4000);
   scene.add(camera);
   const small = innerWidth < 760;
-  const view = {};
+  /**
+   * The few values that change while the page runs and are read by more than one part of the sky: whether the page
+   * is stacked, the window of sky on it and how far the sky rides down to stay in that window, how far the gate has
+   * been turned, and whether a new frame is owed.
+   */
+  const view = {
+    stacked: false,
+    ride: 0,
+    viewH: 1,
+    winTop: 0,
+    winTall: 0,
+    spinAngle: 0,
+    spinVel: 0,
+    spinHeld: false,
+    dirty: true,
+  };
   return { stage, canvas, THREE, V3, rad, rnd, renderer, scene, camera, small, view };
 }

@@ -55,6 +55,8 @@ document.addEventListener("click", (e) => {
   const dlg = a.closest("dialog");
   if (dlg && dlg.open) dlg.close();
   goTo(el);
+  // Skip to content moves the keyboard as well as the page, or the next Tab would start from the header again.
+  if (a.classList.contains("skip")) el.focus({ preventScroll: true });
   if (el.id === "hello") setTimeout(() => $("#hello a").focus({ preventScroll: true }), motionOn() ? 1500 : 0);
 });
 const navLinks = $$(".hud nav a"),

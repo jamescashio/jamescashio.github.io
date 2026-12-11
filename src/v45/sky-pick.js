@@ -1,6 +1,12 @@
 // What a pointer finds in the sky: the gate, the angle around it, the heart, and the nearest light of the record.
 import { clamp, state } from "./util.js";
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-ring.js").buildRing>} ring
+ * @param {ReturnType<typeof import("./sky-fleet.js").buildFleet>} fleet
+ * @param {ReturnType<typeof import("./sky-lens.js").buildLens>} lens
+ */
 export function buildPick(kit, ring, fleet, lens) {
   const { THREE, V3, camera, view } = kit;
   const { gateFilm, proxy, heart } = ring;

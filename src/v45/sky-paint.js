@@ -1,5 +1,8 @@
 // Every texture in the sky is drawn here at boot, on a canvas. The page requests no image for its sky.
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ */
 export function buildPaint(kit) {
   const { THREE, rnd, small } = kit;
   /* ---- textures, all drawn at boot: no image requests ---- */

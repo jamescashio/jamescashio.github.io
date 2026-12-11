@@ -4,8 +4,11 @@ export const $ = (s, r = document) => r.querySelector(s);
 /** @type {(s: string, r?: ParentNode) => any[]} */
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const root = document.documentElement;
+/** @type {(v: number, a: number, b: number) => number} */
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/** @type {(a: number, b: number, k: number) => number} */
 export const mix = (a, b, k) => a + (b - a) * k;
+/** @type {(t: number) => number} */
 export const smooth = (t) => t * t * (3 - 2 * t);
 
 export const state = {
@@ -26,9 +29,12 @@ export const state = {
   motion: true,
   jump: 0,
   jumping: false,
+  /** @type {string | null} */
   world: null,
+  /** @type {string | null} */
   hoverWorld: null,
   lane: "workhorse",
+  /** @type {string | null} */
   find: null,
   energy: 0,
   knockAngle: 0,
@@ -49,8 +55,15 @@ export const state = {
  */
 export const BAY_ORDER = [13, 6, 17, 3, 9, 19, 1, 11, 15, 5, 20, 8, 2, 16, 10, 0, 18, 4, 12, 7, 14];
 export const HATCH_ORDER = [2, 0, 1];
+/**
+ * @param {number} count how many lights the row has
+ * @param {number} lit how many of them are on
+ * @param {number[]} order the places that go dark first
+ * @returns {Set<number>} the dark places
+ */
 export function darkSlots(count, lit, order) {
   const want = Math.max(0, count - lit);
+  /** @type {Set<number>} */
   const dark = new Set();
   for (const i of [...order, ...Array.from({ length: count }, (_, k) => k)]) {
     if (dark.size >= want) break;

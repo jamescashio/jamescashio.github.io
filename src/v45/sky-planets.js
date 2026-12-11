@@ -1,5 +1,12 @@
 // The four worlds and the far gate a visitor flies through to reach one.
 
+/**
+ * @param {import("./sky.js").SkyOptions} opts
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-paint.js").buildPaint>} paint
+ * @param {ReturnType<typeof import("./sky-backdrop.js").buildBackdrop>} backdrop
+ * @param {ReturnType<typeof import("./sky-ring.js").buildRing>} ring
+ */
 export function buildPlanets(opts, kit, paint, backdrop, ring) {
   const { WORLDS } = opts;
   const { THREE, V3, rad, scene, small } = kit;
@@ -111,7 +118,8 @@ void main(){
       ring.rotation.y = rad(14);
       grp.add(ring);
     }
-    worlds[id] = { grp, body, air, halo, ring, color, r, hot: 0, show: 1, mat };
+    // `px` is where the world stood on the screen last frame, for the lead it is judged with in flight.
+    worlds[id] = { grp, body, air, halo, ring, color, r, hot: 0, show: 1, mat, px: undefined };
   }
   const far = new THREE.Group();
   far.position.copy(FG);

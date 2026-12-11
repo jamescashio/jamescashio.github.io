@@ -2,6 +2,12 @@
 // one beacon for each verified snapshot. The record decides how many are dark, never which guest.
 import { clamp, mix, state, darkSlots, BAY_ORDER, HATCH_ORDER } from "./util.js";
 
+/**
+ * @param {import("./sky.js").SkyOptions} opts
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-paint.js").buildPaint>} paint
+ * @param {ReturnType<typeof import("./sky-ring.js").buildRing>} ring
+ */
 export function buildFleet(opts, kit, paint, ring) {
   const { REC } = opts;
   const { THREE, V3, rad } = kit;

@@ -1,5 +1,10 @@
 // The ship that passes through the gate, and the trail it leaves.
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-paint.js").buildPaint>} paint
+ * @param {ReturnType<typeof import("./sky-backdrop.js").buildBackdrop>} backdrop
+ */
 export function buildTraffic(kit, paint, backdrop) {
   const { THREE, V3, scene } = kit;
   const { dotTex, glowTex } = paint;

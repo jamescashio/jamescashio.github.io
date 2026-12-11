@@ -1,11 +1,15 @@
 // Speed and luck: the streaks of a jump, and the occasional shooting star.
 import { clamp } from "./util.js";
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ */
 export function buildStreaks(kit) {
   const { THREE, V3, rnd, camera } = kit;
   /* ---- warp streaks ride with the camera ---- */
   const NS = 360,
     stPos = new Float32Array(NS * 6),
+    /** @type {number[][]} */
     stSeed = [];
   for (let i = 0; i < NS; i++) {
     const a = rnd() * Math.PI * 2,
@@ -26,6 +30,7 @@ export function buildStreaks(kit) {
   streaks.visible = false;
   camera.add(streaks);
   const WHITE = new THREE.Color(0xffffff);
+  /** @param {number} dt @param {number} warp */
   function paintStreaks(dt, warp) {
     if (warp < 0.01) {
       streaks.visible = false;
@@ -60,6 +65,7 @@ export function buildStreaks(kit) {
     shootD = new V3();
   let shootWait = 2.5,
     shootLife = 0;
+  /** @param {number} dt */
   function paintShoot(dt) {
     shootWait -= dt;
     if (shootWait < 0 && shootLife <= 0) {

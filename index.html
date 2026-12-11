@@ -182,7 +182,7 @@
       </ol>
     </nav>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section id="arrival" class="station arrival" data-station="arrival" aria-labelledby="arrival-title">
         <div class="frame">
           <div class="hero">
@@ -776,6 +776,7 @@
                   <button type="button" class="link light-dark" data-light-dark hidden>
                     One bay is dark. Ask it why.
                   </button>
+                  <p class="sr" aria-live="polite" data-light-say></p>
                 </div>
                 <!-- This story belongs to one dated record. It is typed, not filled in, so a new record cannot inherit it. -->
                 <p class="light-story" data-light-story data-for-record="2026-12-10" hidden>

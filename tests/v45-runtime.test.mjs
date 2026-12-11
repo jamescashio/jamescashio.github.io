@@ -19,7 +19,10 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-async function visit(t, { width = 1440, height = 900, mobile = false, motion = "no-preference", at = "" } = {}) {
+async function visit(
+  t,
+  { width = 1440, height = 900, mobile = false, motion = "no-preference", at = "", init = null } = {},
+) {
   const context = await browser.newContext({
     viewport: { width, height },
     isMobile: mobile,
@@ -27,6 +30,8 @@ async function visit(t, { width = 1440, height = 900, mobile = false, motion = "
     reducedMotion: motion,
   });
   t.after(() => context.close());
+  // Something to run in the page before any of its own scripts, such as taking WebGL away.
+  if (init) await context.addInitScript(init);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -483,6 +488,42 @@ test("on a wide screen the flight plan is the one list of stations", async (t) =
   const desk = await visit(t, { width: 1440, height: 900 });
   await expect(desk.locator("nav.rail")).toBeVisible();
 });
+test("in flight on a wide screen the ringed world is all but gone before its rings reach the bridge", async (t) => {
+  // A world reaches the bridge faster than it can fade, so the sky judges it where it will be in a moment. The flight
+  // from Worlds to the workshop is played here by hand, a frame at a time at 144 frames a second, so a slow machine
+  // and a fast one see the same flight.
+  const page = await visit(t, { width: 2600, height: 1090, motion: "reduce" });
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const flown = await page.evaluate(() => {
+    const { state, sky: getSky } = /** @type {any} */ (window).__cashio;
+    const sky = getSky();
+    const bridge = document.getElementById("bridge").getBoundingClientRect().left;
+    scrollTo({ top: document.getElementById("worlds").offsetTop, behavior: "instant" });
+    state.y = scrollY;
+    state.p = 2;
+    sky.dirty();
+    sky.update(0, false);
+    const frames = 144;
+    let over = 0,
+      most = 0;
+    for (let i = 1; i <= frames; i++) {
+      const k = i / frames;
+      state.p = 2 + k * k * (3 - 2 * k);
+      sky.dirty();
+      sky.update(1 / 144, true);
+      const world = sky.cover().find((w) => w.id === "studios");
+      // 2.35 radii is how far the rings run past the body.
+      if (!world || world.x == null || world.x + 2.35 * world.r <= bridge || world.x - 2.35 * world.r >= innerWidth)
+        continue;
+      over += 1;
+      most = Math.max(most, world.show);
+    }
+    return { over, most };
+  });
+  assert.ok(flown.over > 0, "the flight carries the ringed world across the bridge");
+  assert.ok(flown.most < 0.25, `over the bridge the ringed world was ${flown.most} visible at most`);
+});
+
 test("the ring answers the keyboard: the heart can be pressed, and every light can be read in turn", async (t) => {
   const page = await visit(t);
   await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
@@ -523,12 +564,87 @@ test("the ring answers the keyboard: the heart can be pressed, and every light c
     await dark.click();
     await expect(name).toHaveText(new RegExp(`^Bay \\d\\d of ${status.containers.documented} · container stopped$`));
     await expect(page.locator("[data-light-story]")).toBeVisible();
+    // Shown and said: the card speaks the story's own words, whatever they are.
+    await expect(page.locator("[data-light-say]")).toHaveText(
+      ((await page.locator("[data-light-story]").textContent()) || "").replace(/\s+/g, " ").trim(),
+    );
+    // The card reads the record and the ring draws it: they name the same dark slot.
+    const slot = Number((await name.innerText()).slice(4, 6)) - 1;
+    const onRing = await page.evaluate(() => /** @type {any} */ (window).__cashio.sky().darkLights("bays"));
+    assert.ok(onRing.includes(slot), "the card and the ring agree on which bay is dark");
   } else await expect(dark).toBeHidden();
   // Choosing another count turns the card to that set.
   await page.locator('.tile[data-find="hatches"]').click();
   await expect(name).toHaveText(new RegExp(`^Hatch 01 of ${status.virtualMachines.documented} · virtual machine `));
   await expect(page.locator("[data-light-story]")).toBeHidden();
 });
+test("the lights can be read with no sky at all: the card is the record's, not the picture's", async (t) => {
+  // Without WebGL the still picture stands in for the sky. What each light is must still be there to read.
+  const page = await visit(t, {
+    init: () => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = /** @type {any} */ (
+        function (kind, ...rest) {
+          return /^webgl/.test(kind) ? null : get.call(this, kind, ...rest);
+        }
+      );
+    },
+  });
+  await expect(page.locator("#stage")).toHaveClass(/is-static/, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__cashio.sky()), null);
+  const name = page.locator("[data-light-name]");
+  await expect(page.locator("[data-light-card]")).toBeVisible();
+  await page.locator('[data-light-step="1"]').focus();
+  // Every bay in turn: the card says as many stopped as the record does.
+  let stopped = 0;
+  for (let i = 1; i <= status.containers.documented; i++) {
+    await page.keyboard.press("ArrowRight");
+    await expect(name).toHaveText(
+      new RegExp(
+        `^Bay ${String(i).padStart(2, "0")} of ${status.containers.documented} · container (running|stopped)$`,
+      ),
+    );
+    // textContent, not innerText: the card is set in capitals by its style, and innerText would follow the style.
+    if (((await name.textContent()) || "").trim().endsWith("stopped")) stopped += 1;
+  }
+  assert.equal(stopped, status.containers.stopped);
+  // There is no ring to point at, so no tag points.
+  await expect(page.locator("[data-light-tag]")).not.toHaveClass(/\bon\b/);
+  const dark = page.locator("[data-light-dark]");
+  if (status.containers.stopped) {
+    await dark.click();
+    await expect(name).toHaveText(/container stopped$/);
+    await expect(page.locator("[data-light-story]")).toBeVisible();
+    // Shown and said: the card speaks the story's own words, whatever they are.
+    await expect(page.locator("[data-light-say]")).toHaveText(
+      ((await page.locator("[data-light-story]").textContent()) || "").replace(/\s+/g, " ").trim(),
+    );
+  } else await expect(dark).toBeHidden();
+  await page.locator('.tile[data-find="beacons"]').click();
+  await expect(name).toHaveText(new RegExp(`^Beacon 01 of ${status.backup.latestChecked} · snapshot `));
+});
+
+test("Skip to content moves the keyboard into the page, and a switch answers a tap anywhere on its row", async (t) => {
+  const page = await visit(t);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("a.skip")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main#main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  assert.ok(
+    await page.evaluate(() => !!document.activeElement?.closest("main")),
+    "the next Tab is inside the page's content, not back in the header",
+  );
+  // The switches at the Helm are small pills inside a tall row. The row is the target.
+  const phone = await visit(t, { width: 390, height: 844, mobile: true });
+  const row = phone.locator("label.sw").first();
+  await row.scrollIntoViewIfNeeded();
+  const box = await row.boundingBox();
+  assert.ok(box && box.height >= 44 && box.width >= 44, "the row is at least 44 px each way");
+  await phone.touchscreen.tap(box.x + box.width - 10, box.y + box.height / 2);
+  await expect(phone.locator("#in-private")).toBeChecked();
+});
+
 test("sound is offered once, at the first touch of the gate, and the answer is kept", async (t) => {
   // A point on the hoop that is not a light and not the heart: a click there is a knock.
   const hoop = (page) =>

@@ -10,6 +10,10 @@ export const STEPS = [2, 1.5, 1.25, 1, 0.75];
  * slow for a while, and with nothing otherwise. It never answers with a sharper step, so the picture never pumps.
  * It judges only a sky that is running and settled: the count starts over whenever the sky stops.
  *
+ * How far it steps follows how slow the sky ran. Drawing time follows the count of pixels, near enough, so it takes
+ * the sharpest step that should be fast enough: a sky a little behind gives up one step, and a sky far behind goes
+ * straight to the floor instead of spending seconds on each step between.
+ *
  * @param {{ slowMs?: number, forMs?: number, settleMs?: number }} [limits] a frame slower than `slowMs` on average,
  *   held for `forMs`, is slow; nothing is judged in the first `settleMs` after the sky starts or resumes
  */
@@ -37,9 +41,11 @@ export function createPace({ slowMs = 24, forMs = 1500, settleMs = 5000 } = {}) 
       mean += (took - mean) * 0.12;
       slow = mean > slowMs ? slow + took : 0;
       if (slow < forMs) return undefined;
+      const ran = mean;
       mean = 16;
       slow = 0;
-      return STEPS.find((step) => step < sharpness - 0.01);
+      const below = STEPS.filter((step) => step < sharpness - 0.01);
+      return below.find((step) => ran * (step / sharpness) ** 2 <= slowMs) ?? below.at(-1);
     },
   };
 }

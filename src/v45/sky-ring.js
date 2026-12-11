@@ -1,5 +1,10 @@
 // The transit gate: its hull, the membrane across it, the light it casts, and the heart at its center.
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-paint.js").buildPaint>} paint
+ * @param {ReturnType<typeof import("./sky-backdrop.js").buildBackdrop>} backdrop
+ */
 export function buildRing(kit, paint, backdrop) {
   const { THREE, V3, scene } = kit;
   const { tex, dotTex, glowTex, panelTex, outerEm, innerEm, CAPN, capDraw } = paint;
@@ -36,6 +41,7 @@ export function buildRing(kit, paint, backdrop) {
     roughness: 0.45,
     side: THREE.DoubleSide,
   });
+  /** @type {(r: number, mat: import("three").Material) => import("three").Mesh} */
   const wall = (r, mat) => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, D, 200, 1, true), mat);
     m.rotation.x = Math.PI / 2;
@@ -50,6 +56,7 @@ export function buildRing(kit, paint, backdrop) {
     gate.add(cap);
   }
   /* The membrane: a thin film of light across the opening. It drifts at rest and ripples inward when the gate is woken. */
+  /** @param {import("three").Vector3} color */
   const membraneMat = (color) =>
     new THREE.ShaderMaterial({
       transparent: true,

@@ -4,6 +4,13 @@ import { $, $$, root, clamp, mix, smooth, state } from "./util.js";
 import { STEPS, createPace } from "./pace.js";
 import { windowOfSky } from "./ride.js";
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-ring.js").buildRing>} ring
+ * @param {ReturnType<typeof import("./sky-fleet.js").buildFleet>} fleet
+ * @param {ReturnType<typeof import("./sky-planets.js").buildPlanets>} planets
+ * @param {ReturnType<typeof import("./sky-workshop.js").buildWorkshop>} workshop
+ */
 export function buildLens(kit, ring, fleet, planets, workshop) {
   const { V3, rad, renderer, camera, view } = kit;
   const { R1, gate, heart } = ring;
@@ -26,7 +33,6 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
     JUMP_LOOK = FG.clone().addScaledVector(JDIR, 90);
   let OFF = WAY.map(() => [0, 0]),
     FOV = 42;
-  view.stacked = false;
   let sceneRight = innerWidth,
     hudH = 68,
     readoutH = 40,
@@ -52,10 +58,6 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
    * how far down the screen the sky sits, in screens. `winTop` and `winTall` are the window on the screen now, in
    * pixels: labels and worlds keep inside it.
    */
-  view.ride = 0;
-  view.viewH = 1;
-  view.winTop = 0;
-  view.winTall = 0;
   let winH = [];
   function rideAt() {
     if (!view.stacked) return 0;
@@ -93,7 +95,8 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
   }
   /*
    * Stepping down: a machine that cannot keep up gets a softer picture, not a slower page. pace.js keeps the time;
-   * when it asks for a softer step the sky is redrawn at that sharpness, and it does not climb back.
+   * when it asks for a softer step the sky is redrawn at that sharpness, and it does not climb back. How far
+   * it steps follows how slow the sky ran.
    */
   const pacer = createPace();
   let quality = STEPS[0],
@@ -169,9 +172,6 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
 
   /* ---- the hoop turns under a drag: it coasts, then settles back exactly where the record put its lights ---- */
   const TAU = Math.PI * 2;
-  view.spinAngle = 0;
-  view.spinVel = 0;
-  view.spinHeld = false;
   const spinOff = () => view.spinAngle - Math.round(view.spinAngle / TAU) * TAU;
   function paintSpin(dt, live) {
     if (!live) {
@@ -235,11 +235,16 @@ export function buildLens(kit, ring, fleet, planets, workshop) {
     keep = out;
     view.dirty = true;
   }
-  function behindWords(x, y, rpx) {
+  /*
+   * `reach` is how far a world's rings run past its body, as a multiple of its radius: the bridge is kept clear of
+   * those too. `lead` is how far to the right the world will be in a moment, in pixels: in flight a world reaches
+   * the bridge faster than it can fade, so it is judged there as well as where it is.
+   */
+  function behindWords(x, y, rpx, reach = 1, lead = 0) {
     if (view.stacked) return outsideWindow(y, rpx);
     // beside a column a world keeps a small margin
     const e = rpx + 12;
-    if (state.mode === "wide" && x + e > sceneRight + 24) return true;
+    if (state.mode === "wide" && x + lead + rpx * reach + 12 > sceneRight + 24) return true;
     const yy = y + state.y;
     for (const k of keep) if (x + e > k[0] && x - e < k[2] && yy + e > k[1] && yy - e < k[3]) return true;
     return false;

@@ -39,7 +39,9 @@ const SAY_NUM = [
   "nineteen",
   "twenty",
 ];
+/** @type {(n: number) => string} */
 export const spell = (n) => (n < SAY_NUM.length ? SAY_NUM[n] : String(n));
+/** @type {(s: string) => string} */
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // The fleet chips are the record too: one per container, the stopped ones dark, in the ring's own places.

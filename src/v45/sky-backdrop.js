@@ -1,5 +1,9 @@
 // What lies behind everything: the dome, the stars, the dust, the sun, the nebula and the two lights of the scene.
 
+/**
+ * @param {import("./sky-kit.js").Kit} kit
+ * @param {ReturnType<typeof import("./sky-paint.js").buildPaint>} paint
+ */
 export function buildBackdrop(kit, paint) {
   const { THREE, V3, rnd, renderer, scene, small } = kit;
   const { dotTex, cloudTex, flareTex } = paint;
