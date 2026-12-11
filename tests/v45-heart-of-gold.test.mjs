@@ -212,8 +212,9 @@ test("the screening room opens on the new film and keeps the first one, with eve
       assert.ok(words[i].endsWith(said), `${words[i]} / ${line}`);
     }
   }
+  // The film on the screen is not listed a second time beside it.
   const picks = [...document.querySelectorAll(".reel [data-film-pick]")].map((b) => b.dataset.filmPick);
-  assert.deepEqual(picks, ["ram"]);
+  assert.deepEqual(picks, []);
   assert.equal(
     document.querySelectorAll("[data-film-note], [data-film-words]").length,
     2,
@@ -224,9 +225,14 @@ test("the screening room opens on the new film and keeps the first one, with eve
   // Exact addresses, matched whole.
   const reel = new Set([...document.querySelectorAll(".reel a")].map((a) => a.getAttribute("href")));
   assert.ok(reel.has("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
-  assert.ok(reel.has("https://roadster-studio.hotsaucecashio.chatgpt.site/"), "Roadster Studio");
+  // The Roadster and the Atlas each have one home, the hangar at Worlds.
+  const roadster = "https://roadster-studio.hotsaucecashio.chatgpt.site/";
   const atlas = "https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg";
-  assert.ok(reel.has(atlas), "the Cashio Arms Atlas");
+  assert.ok(!reel.has(roadster) && !reel.has(atlas), "the reel lists films only");
+  assert.ok(
+    [...document.querySelectorAll("a.hangar")].some((a) => a.getAttribute("href") === roadster),
+    "the Roadster in the hangar",
+  );
   assert.ok(!reel.has("/rooms/studios/interactive/"), "the studio shorts left the reel");
   assert.equal(
     document.querySelector(".reel + p a, .reel p a")?.getAttribute("href"),
@@ -451,6 +457,22 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
   const doc = new JSDOM(page).window.document;
   assert.equal(doc.querySelectorAll("[data-light-tag][aria-hidden='true']").length, 1);
   assert.equal(doc.querySelectorAll('.anchor[data-a="bays-hero"]').length, 1);
+  // The heart's label is a real control, outside the labels that are hidden from assistive technology.
+  const press = doc.querySelector('button.anchor.press[data-a="heart"][data-improb]');
+  assert.ok(press && !press.closest("[aria-hidden]"), "the heart can be pressed from the keyboard");
+  // The lights can be read one at a time, aloud, and the dark bay's story is tied to one dated record: a new record
+  // cannot inherit it, so this fails until someone confirms the story again or takes it out.
+  assert.equal(doc.querySelector("[data-light-name]").getAttribute("aria-live"), "polite");
+  assert.equal(doc.querySelectorAll("[data-light-step]").length, 2);
+  const told = doc.querySelector("[data-light-story]");
+  if (told) {
+    assert.equal(told.dataset.forRecord, JSON.parse(await read("status.json")).verified);
+    assert.doesNotMatch(
+      told.textContent,
+      /\d/,
+      "the story names a kind of thing, never a number, a name or an address",
+    );
+  }
   assert.equal(
     doc.querySelector("[data-roll]").textContent,
     String(JSON.parse(await read("status.json")).containers.running),

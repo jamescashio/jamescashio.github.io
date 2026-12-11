@@ -1568,8 +1568,10 @@ void main(){
     }
     return found;
   }
+  /* On a stacked page the ring shows only in its window of sky, so only a light inside the window can be met. */
+  const inWindow = (y) => !stacked || (y > winTop && y < winTop + winTall);
   function pickLight(clientX, clientY) {
-    if (Math.abs(spinOff()) > 0.03 || state.jump > 0.05) return setHot(null);
+    if (Math.abs(spinOff()) > 0.03 || state.jump > 0.05 || !inWindow(clientY)) return setHot(null);
     const w = innerWidth,
       h = innerHeight;
     let best = null,
@@ -1863,6 +1865,23 @@ void main(){
     pickLight,
     angleAt,
     clearLight: () => setHot(null),
+    /** Flare one light by its slot, for the keys: what the pointer would have found, and whether it is in view. */
+    light(set, i) {
+      const entry = LIGHT_SETS.find(([name]) => name === set);
+      if (!entry) return setHot(null);
+      const [, list, darkSet] = entry,
+        n = ((i % list.count) + list.count) % list.count,
+        at = list.at[n];
+      _v.copy(at).project(camera);
+      const x = (_v.x * 0.5 + 0.5) * innerWidth,
+        y = (-_v.y * 0.5 + 0.5) * innerHeight,
+        facing = _n.set(at.x, at.y, 0).dot(_l.subVectors(camera.position, at)) > 0,
+        still = Math.abs(spinOff()) < 0.03,
+        seen = facing && still && _v.z < 1 && x > 0 && x < innerWidth && y > 60 && y < innerHeight && inWindow(y);
+      return setHot({ set, i: n, of: list.count, lit: !darkSet.has(n), x, y, seen });
+    },
+    /** The dark lights of a set, as slots: the record decides how many, never which guest. */
+    darkLights: (set) => [...(LIGHT_SETS.find(([name]) => name === set)?.[2] || [])].sort((a, b) => a - b),
     spinHold(on) {
       spinHeld = on;
       if (on) spinVel = 0;

@@ -86,6 +86,7 @@ const STATIONS = ["arrival", "cinema", "worlds", "workshop", "helm", "evidence",
 const STATION_NAMES = ["Arrival", "Cinema", "Worlds", "Workshop", "Helm", "Evidence", "Doug"];
 const sections = STATIONS.map((id) => document.getElementById(id));
 
+let readyLights = () => {};
 let sky = null,
   lenis = null;
 
@@ -1589,6 +1590,7 @@ async function boot() {
     beacons: ["Beacon", "snapshot verified", "snapshot not verified"],
   };
   let tagTimer = 0,
+    tagAt = 0,
     drag = null,
     dragged = false;
   function showLight(found, hold = 0) {
@@ -1605,6 +1607,7 @@ async function boot() {
     // near the right edge the tag opens to the left of its light
     tag.classList.toggle("flip", found.x + tag.offsetWidth + 28 > innerWidth);
     tag.classList.add("on");
+    tagAt = scrollY;
     if (hold)
       tagTimer = setTimeout(() => {
         tagTimer = 0;
@@ -1612,12 +1615,86 @@ async function boot() {
         if (sky) sky.clearLight();
       }, hold);
   }
+  // A tag points at a light where it was when it was named. Once the page has moved, the tag would point at nothing.
+  addEventListener(
+    "scroll",
+    () => {
+      if (!tag.classList.contains("on") || Math.abs(scrollY - tagAt) < 8) return;
+      showLight(null);
+      if (sky) sky.clearLight();
+    },
+    { passive: true },
+  );
+  /*
+   * The same lights, one at a time, for the keys and for anyone who wants to read them in order: a card in the record
+   * steps through a set, says the slot and the state aloud, and flares the light on the ring when it is in view. The
+   * dark bay tells its story here, and only while the story still belongs to the record on the page.
+   */
+  const card = $("[data-light-card]"),
+    cardName = $("[data-light-name]"),
+    cardAbout = $("[data-light-about]"),
+    cardDark = $("[data-light-dark]"),
+    story = $("[data-light-story]");
+  const ABOUT = {
+    bays: ["Running when the record was taken.", "Stopped when the record was taken."],
+    hatches: ["Running when the record was taken.", "Stopped when the record was taken."],
+    beacons: ["Its latest snapshot passed verification.", "Its latest snapshot was not verified."],
+  };
+  let docked = null;
+  function dock(found) {
+    const [noun, lit, dark] = LIGHTS[found.set];
+    docked = { set: found.set, i: found.i };
+    cardName.textContent = `${noun} ${String(found.i + 1).padStart(2, "0")} of ${found.of} · ${found.lit ? lit : dark}`;
+    const told = found.set === "bays" && !found.lit && story.dataset.forRecord === REC.iso;
+    story.hidden = !told;
+    cardAbout.hidden = told;
+    cardAbout.textContent = ABOUT[found.set][found.lit ? 0 : 1];
+    card.classList.toggle("dark", !found.lit);
+  }
+  function stepTo(set, i, quiet = false) {
+    const found = sky && sky.light(set, i);
+    if (!found) return;
+    dock(found);
+    if (found.seen) showLight(found, 4200);
+    else showLight(null);
+    if (!quiet) sfx.lock();
+  }
+  $$("[data-light-step]", card).forEach((b) =>
+    b.addEventListener("click", () => {
+      const d = +b.dataset.lightStep,
+        set = docked ? docked.set : LIGHTS[state.find] ? state.find : "bays";
+      stepTo(set, docked ? docked.i + d : d > 0 ? 0 : -1);
+    }),
+  );
+  card.addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    $(`[data-light-step="${d}"]`, card).click();
+  });
+  cardDark.addEventListener("click", () => {
+    const slots = sky ? sky.darkLights("bays") : [],
+      at = docked && docked.set === "bays" ? slots.indexOf(docked.i) : -1;
+    if (slots.length) stepTo("bays", slots[(at + 1) % slots.length]);
+  });
+  // Choosing a count above the card turns the card to that set of lights. The count's own click has already run.
+  $$(".tile").forEach((t) =>
+    t.addEventListener("click", () => {
+      if (state.find === t.dataset.find && LIGHTS[state.find]) stepTo(state.find, 0, true);
+    }),
+  );
+  // The card needs the ring: it appears once the sky is up, and offers the dark bay only when the record has one.
+  readyLights = () => {
+    card.hidden = false;
+    cardDark.hidden = !sky.darkLights("bays").length;
+  };
   addEventListener("click", (e) => {
     if (dragged || !openSky(e)) return;
     if (sky.pickHeart(e.clientX, e.clientY)) return improbable();
     const light = sky.pickLight(e.clientX, e.clientY);
     if (light) {
       showLight(light, 2800);
+      if (card) dock(light);
       sfx.lock();
       return;
     }
@@ -1785,6 +1862,7 @@ async function boot() {
   if (sky) {
     measure();
     sky.layout();
+    readyLights();
   }
   /** @type {any} */ (window).__cashio = { state, sky: () => sky, calls: () => (sky ? sky.info() : 0) };
 }

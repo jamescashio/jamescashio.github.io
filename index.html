@@ -55,6 +55,9 @@
     </div>
     <div id="scrim" aria-hidden="true"></div>
     <div id="grain" aria-hidden="true"></div>
+    <button type="button" class="anchor gold press" data-a="heart" data-improb>
+      <b>Heart of Gold</b><small>Press the heart</small>
+    </button>
     <div id="anchors" aria-hidden="true">
       <div class="marks" data-marks>
         <i></i><i></i><i></i><i></i>
@@ -70,7 +73,6 @@
         ><small>Containers · record of {{status.verifiedDay}}</small>
       </div>
       <div class="anchor keep" data-a="bays-hero"><b>The bays</b><small>One light per container</small></div>
-      <div class="anchor gold" data-a="heart"><b>Heart of Gold</b><small>Press the heart</small></div>
       <div class="anchor" data-a="hatches">
         <b>{{status.virtualMachines.running}} of {{status.virtualMachines.documented}} hatches lit</b
         ><small>Virtual machines</small>
@@ -214,8 +216,8 @@
             <a class="fleet-chip" href="#evidence">
               <span class="bays" aria-hidden="true"></span>
               <b
-                >The ring is the fleet. <span data-roll>{{status.containers.running}}</span> of
-                {{status.containers.documented}} bays lit.</b
+                >The ring is the fleet. Each light is one container:
+                <span data-roll>{{status.containers.running}}</span> of {{status.containers.documented}} are lit.</b
               >
               <small
                 >Record of <span data-rec-day>{{status.verifiedDay}}</span><span data-rec-age-sep hidden> · </span
@@ -328,23 +330,6 @@
               <h3>Also showing</h3>
               <ul>
                 <li>
-                  <button type="button" data-film-pick="ram" aria-current="true">
-                    <span class="th"
-                      ><img
-                        src="/v45/thumb-so-long.webp"
-                        alt=""
-                        width="480"
-                        height="270"
-                        loading="lazy"
-                        decoding="async"
-                      /><b aria-hidden="true">New</b></span
-                    ><span
-                      ><strong>So Long, and Thanks for All the RAM</strong
-                      ><small>New film · How the lab got built · Two minutes</small></span
-                    >
-                  </button>
-                </li>
-                <li>
                   <a href="https://www.youtube.com/watch?v=QyvmhInRoDw" rel="noopener"
                     ><span class="th"
                       ><img
@@ -358,42 +343,6 @@
                     ><span
                       ><strong>The Sovereign</strong
                       ><small>One man. Several providers. No remaining hobbies. Two minutes, on YouTube ↗</small></span
-                    ></a
-                  >
-                </li>
-                <li>
-                  <a href="https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg" rel="noopener"
-                    ><span class="th"
-                      ><img
-                        src="/v45/thumb-arms-atlas.webp"
-                        alt=""
-                        width="480"
-                        height="270"
-                        loading="lazy"
-                        decoding="async"
-                      /><b aria-hidden="true">106 sheets</b></span
-                    ><span
-                      ><strong>Cashio Arms Atlas</strong
-                      ><small>General arrangement drawings at one scale, each with a live 3D model ↗</small></span
-                    ></a
-                  >
-                </li>
-                <li>
-                  <a href="https://roadster-studio.hotsaucecashio.chatgpt.site/" rel="noopener"
-                    ><span class="th"
-                      ><img
-                        src="/v45/thumb-roadster.webp"
-                        alt=""
-                        width="480"
-                        height="270"
-                        loading="lazy"
-                        decoding="async"
-                      /><b aria-hidden="true">Interactive</b></span
-                    ><span
-                      ><strong>Roadster Studio</strong
-                      ><small
-                        >A roadster, ten thrusters and one unreasonable departure. Opens the full studio ↗</small
-                      ></span
                     ></a
                   >
                 </li>
@@ -802,6 +751,34 @@
                     ><u>Beacons on the rim</u>
                   </button>
                 </div>
+                <div
+                  class="light-card"
+                  data-light-card
+                  role="group"
+                  aria-label="The lights on the ring, one at a time"
+                  hidden
+                >
+                  <button type="button" class="chip-btn" data-light-step="-1" aria-label="Previous light">
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <div class="light-read">
+                    <p class="light-name" data-light-name aria-live="polite">
+                      Every light has a slot and a state. Step through them here, or point at one on the ring.
+                    </p>
+                    <p class="light-about" data-light-about hidden></p>
+                  </div>
+                  <button type="button" class="chip-btn" data-light-step="1" aria-label="Next light">
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" class="link light-dark" data-light-dark hidden>
+                    One bay is dark. Ask it why.
+                  </button>
+                </div>
+                <!-- This story belongs to one dated record. It is typed, not filled in, so a new record cannot inherit it. -->
+                <p class="light-story" data-light-story data-for-record="2026-12-10" hidden>
+                  The dark bay is parked, not broken. It is an idle spare that repeats another server’s job, so it was
+                  switched off on purpose and kept in case it is needed.
+                </p>
                 <p class="limits">
                   Counts and integrity checks only. They do not show application health, full recovery or current AI
                   routing. Private details stay private, and the browser experiments are simulations.
@@ -1253,11 +1230,7 @@
       <section class="inst hull">
         <h2>Fleet lights</h2>
         <div class="bays" aria-hidden="true"></div>
-        <p class="fine">
-          {{status.containers.running}} of {{status.containers.documented}} bays · {{status.virtualMachines.running}} of
-          {{status.virtualMachines.documented}} hatches · {{status.backup.latestVerified}} of
-          {{status.backup.latestChecked}} beacons
-        </p>
+        <p class="fine">A bay is a container, a hatch is a virtual machine and a beacon is a verified snapshot.</p>
       </section>
       <section class="inst hull comms">
         <h2>Comms · Bit</h2>

@@ -108,7 +108,6 @@ test("the screening room plays the new film with sound and ends on Bit's review 
   await page.locator("[data-end-again]").click();
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 20000 }).toBeLessThan(5);
   await expect(page.locator("[data-endcard]")).toBeHidden();
-  await page.locator('[data-film-pick="ram"]').click();
   await expect(page.locator("#cinema-title")).toHaveText("House Cashio: So Long, and Thanks for All the RAM");
 });
 
@@ -473,4 +472,50 @@ test("on a wide screen the flight plan is the one list of stations", async (t) =
   await expect(page.locator("nav.rail")).toBeHidden();
   const desk = await visit(t, { width: 1440, height: 900 });
   await expect(desk.locator("nav.rail")).toBeVisible();
+});
+test("the ring answers the keyboard: the heart can be pressed, and every light can be read in turn", async (t) => {
+  const page = await visit(t);
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const heart = page.locator('button[data-a="heart"]');
+  await expect(heart).toBeVisible({ timeout: 15000 });
+  await heart.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveClass(/improbable/);
+  await expect(page.locator("html")).not.toHaveClass(/improbable/, { timeout: 15000 });
+  // Away from the gate the label is gone, and so is its place in the tab order.
+  await page.evaluate(() =>
+    scrollTo({ top: /** @type {HTMLElement} */ (document.getElementById("evidence")).offsetTop, behavior: "instant" }),
+  );
+  await expect(heart).toBeHidden({ timeout: 15000 });
+  // The flight has to land at the ring before a light can flare where it is named.
+  await page.waitForFunction(() => Math.abs(/** @type {any} */ (window).__cashio.state.p - 5) < 0.01, null, {
+    timeout: 20000,
+  });
+  const name = page.locator("[data-light-name]");
+  await expect(page.locator("[data-light-card]")).toBeVisible();
+  await page.locator('[data-light-step="1"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(name).toHaveText(`Bay 01 of ${status.containers.documented} · container running`);
+  await page.keyboard.press("ArrowRight");
+  await expect(name).toHaveText(
+    new RegExp(`^Bay 02 of ${status.containers.documented} · container (running|stopped)$`),
+  );
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(name).toHaveText(
+    new RegExp(`^Bay ${status.containers.documented} of ${status.containers.documented} · `),
+  );
+  // The light it names flares on the ring and carries the same words.
+  await expect(page.locator("[data-light-tag]")).toHaveClass(/\bon\b/);
+  await expect(page.locator("[data-light-tag]")).toHaveText(await name.innerText(), { ignoreCase: true });
+  const dark = page.locator("[data-light-dark]");
+  if (status.containers.running < status.containers.documented) {
+    await dark.click();
+    await expect(name).toHaveText(new RegExp(`^Bay \\d\\d of ${status.containers.documented} · container stopped$`));
+    await expect(page.locator("[data-light-story]")).toBeVisible();
+  } else await expect(dark).toBeHidden();
+  // Choosing another count turns the card to that set.
+  await page.locator('.tile[data-find="hatches"]').click();
+  await expect(name).toHaveText(new RegExp(`^Hatch 01 of ${status.virtualMachines.documented} · virtual machine `));
+  await expect(page.locator("[data-light-story]")).toBeHidden();
 });

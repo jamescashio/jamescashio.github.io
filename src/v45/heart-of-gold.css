@@ -326,6 +326,43 @@ button {
 .anchor.gold small {
   color: #d9b877;
 }
+/*
+ * The heart's label is a real button: it follows the heart in the sky like any label, and a click, a tap or the Enter
+ * key on it presses the heart. It stands outside the hidden labels, above the page and below the header, and leaves
+ * the tab order whenever it is not showing.
+ */
+.anchor.press {
+  position: fixed;
+  z-index: 2;
+  margin: -0.75rem 0 0;
+  padding-block: 0.75rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0s 0.45s;
+}
+.anchor.press.on {
+  visibility: visible;
+  transition: opacity 0.45s;
+}
+.anchor.press.flip {
+  text-align: right;
+}
+.anchor.press::before {
+  top: calc(0.75rem + 0.5em);
+}
+.anchor.press::after {
+  top: calc(0.75rem + 0.5em - 3px);
+}
+.anchor.press:hover b,
+.anchor.press:focus-visible b {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(255, 213, 138, 0.8);
+}
 .marks {
   position: absolute;
   left: 0;
@@ -1497,6 +1534,55 @@ legend {
   text-transform: uppercase;
   color: var(--blue-text);
   margin-top: 0.2rem;
+}
+/* The lights, one at a time: a slot and a state, with a step either way. */
+.light-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  background: rgba(13, 16, 23, 0.55);
+}
+.light-card[hidden] {
+  display: none;
+}
+.light-name {
+  margin: 0;
+  font: 500 0.78rem/1.5 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffe9c2;
+}
+.light-card.dark .light-name {
+  color: var(--red-text);
+}
+.light-about {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.light-dark {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red-text);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.light-dark:hover {
+  color: #fff;
+}
+.light-story {
+  margin: 0.6rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 2px solid var(--red);
+  background: rgba(255, 61, 85, 0.07);
+  font-size: 0.96rem;
 }
 .limits {
   margin: 1rem 0 0.4rem;
