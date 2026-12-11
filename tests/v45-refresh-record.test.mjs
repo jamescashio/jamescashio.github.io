@@ -42,7 +42,11 @@ test("a newer observation moves the record and everything that must follow it", 
     "the record it replaces is kept, byte for byte",
   );
   assert.equal(JSON.parse(changes["public/v40/site-release.json"]).evidenceSnapshot.fleetObserved, tomorrow.verified);
-  assert.ok(changes["public/sitemap.xml"].includes(`<lastmod>${tomorrow.verified}</lastmod>`));
+  // The sitemap's date moves up to the new record's day, unless a later release already moved it further.
+  const frontDoor = (changes["public/sitemap.xml"] || files["public/sitemap.xml"]).match(
+    /<loc>https:\/\/cashio\.us\/<\/loc>\s*<lastmod>([\d-]+)<\/lastmod>/,
+  )[1];
+  assert.ok(frontDoor >= tomorrow.verified, `the front door is dated ${frontDoor}`);
   assert.ok(changes["tests/release-gates.test.mjs"].includes(`assert.equal(status.verified, "${tomorrow.verified}")`));
   assert.ok(!changes["tests/release-gates.test.mjs"].includes(`fleetObserved, "${current.verified}"`));
   assert.match(

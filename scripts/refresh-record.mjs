@@ -116,12 +116,12 @@ export function planRefresh(files, next, today) {
   changes[RECEIPT] = json(receipt);
 
   const quoted = (iso) => new RegExp(`"${iso}"`);
-  changes[SITEMAP] = swap(
-    files[SITEMAP],
-    new RegExp(`(<loc>https://cashio\\.us/</loc>\\s*<lastmod>)${was}(</lastmod>)`),
-    `$1${now}$2`,
-    `${SITEMAP} front door date`,
-  );
+  // The sitemap says when the front door last changed. A newer record changes it; an older date there is moved up,
+  // and a later one, from a release made since, is left alone.
+  const front = /(<loc>https:\/\/cashio\.us\/<\/loc>\s*<lastmod>)(\d{4}-\d{2}-\d{2})(<\/lastmod>)/;
+  const dated = files[SITEMAP].match(front);
+  if (!dated) throw new Error(`${SITEMAP} front door date: expected one place to change and found 0`);
+  if (dated[2] < now) changes[SITEMAP] = files[SITEMAP].replace(front, `$1${now}$3`);
   let gates = files[GATES];
   gates = swap(
     gates,

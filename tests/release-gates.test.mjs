@@ -16,15 +16,15 @@ const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
 test("Heart of Gold identity advances the current release and preserves the exact V44, V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "45.7.0");
+  assert.equal(currentRelease.experienceVersion, "45.8.0");
   assert.equal(currentRelease.releaseName, "HEART OF GOLD");
   assert.equal(currentRelease.visualEdition, "Heart of Gold");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "heart-of-gold-45.7.0-20261210");
-  assert.equal(currentRelease.updatedDate, "2026-12-10");
-  // 45.7 carries a fresh read only observation, made the day it was prepared.
+  assert.equal(currentRelease.releaseId, "heart-of-gold-45.8.0-20261211");
+  assert.equal(currentRelease.updatedDate, "2026-12-11");
+  // 45.8 keeps the read only observation 45.7 carried; it was prepared the day after.
   assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-10");
-  assert.equal(currentRelease.presentation.preparedDate, "2026-12-10");
+  assert.equal(currentRelease.presentation.preparedDate, "2026-12-11");
   // Doug approved publication; approval sets the release date and published flag together.
   assert.equal(currentRelease.published, currentRelease.status === "released");
   assert.equal(currentRelease.releaseDate === null, !currentRelease.published);

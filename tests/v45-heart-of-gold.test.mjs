@@ -71,8 +71,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.7.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.7.0-20261210");
+  assert.equal(pkg.version, "45.8.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.8.0-20261211");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
