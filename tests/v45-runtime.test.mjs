@@ -292,6 +292,17 @@ test("the sky keeps out from behind the words: no world shows behind a heading, 
     const page = await visit(t, view);
     await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
     await page.evaluate((id) => scrollTo({ top: document.getElementById(id).offsetTop, behavior: "instant" }), station);
+    // The flight has to land before the sky is judged: on the way there the worlds are out of view.
+    await page.waitForFunction(
+      (id) => {
+        const { state } = /** @type {any} */ (window).__cashio;
+        return (
+          Math.abs(state.p - [...document.querySelectorAll("main .station")].findIndex((el) => el.id === id)) < 0.01
+        );
+      },
+      station,
+      { timeout: 20000 },
+    );
     const look = () =>
       page.evaluate(() => {
         const bridge = document.getElementById("bridge").getBoundingClientRect();
@@ -326,4 +337,140 @@ test("the sky keeps out from behind the words: no world shows behind a heading, 
         `at ${station} every world and the far gate stand in the open`,
       );
   }
+});
+test("on a phone a station's model rides in its window of sky, and its labels stay inside that window", async (t) => {
+  // The page is one column on a phone, and each station opens with a window of sky for its model. The model used to
+  // wait at the top of the screen, behind the last cards of the station before, while its window came up empty.
+  const page = await visit(t, { width: 390, height: 844, mobile: true });
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+  const look = (f) =>
+    page.evaluate(async (f) => {
+      const el = /** @type {HTMLElement} */ (document.getElementById("workshop"));
+      scrollTo({ top: el.offsetTop - f * innerHeight, behavior: "instant" });
+      const read = () =>
+        [...document.querySelectorAll(".anchor.on")].map((a) => Math.round(a.getBoundingClientRect().top)).join();
+      let was = "";
+      for (let n = 0; n < 40; n++) {
+        await new Promise((r) => setTimeout(r, 250));
+        const now = read();
+        if (now === was && n > 3) break;
+        was = now;
+      }
+      const top = el.getBoundingClientRect().top;
+      return {
+        top,
+        tall: innerHeight,
+        labels: [...document.querySelectorAll(".anchor.on")].map((a) => {
+          const r = a.getBoundingClientRect();
+          return { name: (a.textContent || "").trim().slice(0, 12), y: r.top + r.height / 2 };
+        }),
+      };
+    }, f);
+  const rest = await look(0);
+  assert.ok(rest.labels.length >= 3, "at the Workshop the servers are labelled");
+  const zeusAtRest = rest.labels.find((l) => l.name.startsWith("Zeus"));
+  for (const f of [0.6, 0.45, 0.3, 0.15, -0.2, -0.45]) {
+    const seen = await look(f);
+    for (const l of seen.labels) {
+      assert.ok(
+        l.y >= seen.top && l.y <= seen.top + seen.tall * 0.4,
+        `with the Workshop ${f} of a screen down, ${l.name} sits at ${Math.round(l.y)}, outside the window that starts at ${Math.round(seen.top)}`,
+      );
+    }
+    if (f > 0 && f <= 0.45) {
+      const zeus = seen.labels.find((l) => l.name.startsWith("Zeus"));
+      assert.ok(zeus, `with the Workshop ${f} of a screen down its model is already in the window`);
+      assert.ok(
+        Math.abs(zeus.y - seen.top - (zeusAtRest.y - rest.top)) < 48,
+        `the model rides with the window: Zeus is ${Math.round(zeus.y - seen.top)} below the edge, ${Math.round(zeusAtRest.y - rest.top)} at rest`,
+      );
+    }
+  }
+  // Four worlds and the far gate stand in the tall window at Worlds, clear of its heading, on a phone and a tablet. At
+  // the screening room, where they are the view ahead, only the ones that clear the heading show.
+  for (const view of [
+    { width: 390, height: 844, mobile: true },
+    { width: 834, height: 1112, mobile: true },
+  ]) {
+    const tab = view.width === 390 ? page : await visit(t, view);
+    await expect(tab.locator("#stage")).toHaveClass(/is-live/, { timeout: 30000 });
+    for (const [station, index, all] of [
+      ["worlds", 2, 5],
+      ["cinema", 1, 0],
+    ]) {
+      await tab.evaluate(
+        (id) => scrollTo({ top: document.getElementById(id).offsetTop, behavior: "instant" }),
+        station,
+      );
+      await tab.waitForFunction((i) => Math.abs(/** @type {any} */ (window).__cashio.state.p - i) < 0.01, index, {
+        timeout: 20000,
+      });
+      await tab.waitForTimeout(1500);
+      const seen = await tab.evaluate((id) => {
+        const head = /** @type {HTMLElement} */ (document.querySelector(`#${id} .st-head`)).getBoundingClientRect();
+        return {
+          head: head.top,
+          worlds: /** @type {any} */ (window).__cashio
+            .sky()
+            .cover()
+            .filter((c) => c.x !== null && c.show > 0.5),
+        };
+      }, station);
+      for (const c of seen.worlds)
+        assert.ok(
+          c.y + c.r * 0.7 < seen.head,
+          `${view.width} wide at ${station}: ${c.id} reaches ${Math.round(c.y + c.r)}, the heading starts at ${Math.round(seen.head)}`,
+        );
+      if (all) assert.equal(seen.worlds.length, all, `${view.width} wide: every world and the far gate show at Worlds`);
+    }
+  }
+  // On the way out of the first screen the gate's labels give way to the headline as it comes up.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  for (const y of [0, 120, 240, 360]) {
+    const clash = await page.evaluate(async (y) => {
+      scrollTo({ top: y, behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 1200));
+      const hero = /** @type {HTMLElement} */ (document.querySelector(".hero")).getBoundingClientRect();
+      return [...document.querySelectorAll(".anchor.on, [data-marks].on p")]
+        .map((a) => a.getBoundingClientRect())
+        .filter((r) => r.height > 0 && r.bottom > hero.top + 1 && r.top < hero.bottom)
+        .map((r) => Math.round(r.top));
+    }, y);
+    assert.deepEqual(clash, [], `${y} pixels down the first screen no label lies over the headline`);
+  }
+});
+test("Bit keeps his corner at laptop widths: the page's column ends before he begins", async (t) => {
+  for (const view of [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 800 },
+    { width: 1100, height: 800 },
+  ]) {
+    const page = await visit(t, view);
+    await expect(page.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
+    const seen = await page.evaluate(() => {
+      const bit = /** @type {HTMLElement} */ (document.querySelector(".bit")).getBoundingClientRect();
+      const edges = [...document.querySelectorAll("main .frame, footer .frame")].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      return {
+        bit: bit.left,
+        right: Math.max(...edges.map((r) => r.right)),
+        lefts: [...new Set(edges.map((r) => Math.round(r.left)))],
+      };
+    });
+    assert.ok(
+      seen.right <= seen.bit - 6,
+      `${view.width} wide: the column ends at ${seen.right}, Bit begins at ${seen.bit}`,
+    );
+    assert.equal(seen.lefts.length, 1, `${view.width} wide: the stations and the footer share one left edge`);
+  }
+});
+test("on a wide screen the flight plan is the one list of stations", async (t) => {
+  const page = await visit(t, { width: 2600, height: 1090 });
+  await expect(page.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
+  await expect(page.locator("#bridge [data-plan] a")).toHaveCount(7);
+  await expect(page.locator("#bridge")).toBeVisible();
+  await expect(page.locator("nav.rail")).toBeHidden();
+  const desk = await visit(t, { width: 1440, height: 900 });
+  await expect(desk.locator("nav.rail")).toBeVisible();
 });

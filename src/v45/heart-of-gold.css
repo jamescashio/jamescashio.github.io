@@ -1860,13 +1860,20 @@ footer {
   margin-bottom: 0.6rem;
 }
 .plan li {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.plan a {
   display: grid;
   grid-template-columns: 1.6rem 1fr auto;
   gap: 0.5rem;
   align-items: center;
   min-height: 1.9rem;
-  color: var(--muted);
-  font-size: 0.86rem;
+  color: inherit;
+  text-decoration: none;
+}
+.plan a:hover {
+  color: #fff;
 }
 .plan li i {
   width: 7px;
@@ -2404,16 +2411,33 @@ html[data-motion="on"] .pip {
 /* ---------- breakpoints ---------- */
 @media (max-width: 1099px) {
   #scrim {
+    background: none;
+  }
+  /*
+   * On a stacked page the dark that keeps the words readable belongs to each station and scrolls with it. The sky
+   * shows clear only in the window at the top of a station, where nothing is written, and the station's model rides in
+   * that window as it comes up the screen (sky.js). Everywhere else the sky stays behind the dark, never the words.
+   */
+  .station {
+    --win: 31vh;
     background: linear-gradient(
       180deg,
-      rgba(5, 7, 12, 0.22) 0%,
-      rgba(5, 7, 12, 0.12) 24%,
-      rgba(5, 7, 12, 0.86) 46%,
-      rgba(5, 7, 12, 0.94) 100%
+      rgba(5, 7, 12, 0.94) 0,
+      rgba(5, 7, 12, 0.22) calc(var(--hud-h) * 0.8),
+      rgba(5, 7, 12, 0.12) calc(var(--win) - 2vh),
+      rgba(5, 7, 12, 0.86) calc(var(--win) + 20vh),
+      rgba(5, 7, 12, 0.94) 100vh
     );
   }
   .arrival {
     align-items: flex-end;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 12, 0.22) 0,
+      rgba(5, 7, 12, 0.12) 24vh,
+      rgba(5, 7, 12, 0.86) 46vh,
+      rgba(5, 7, 12, 0.94) 100vh
+    );
   }
   .arrival .frame {
     padding-top: 36vh;
@@ -2421,8 +2445,11 @@ html[data-motion="on"] .pip {
   }
   .station:not(.arrival) {
     align-items: flex-start;
-    padding-top: calc(var(--hud-h) + 31vh);
-    padding-top: calc(var(--hud-h) + 31svh);
+    padding-top: calc(var(--hud-h) + var(--win));
+  }
+  /* Four worlds and a gate stand one above the other, so their window is the tall one. */
+  #worlds {
+    --win: 44vh;
   }
   .hull {
     --hull: rgba(10, 13, 20, 0.93);
@@ -2621,6 +2648,16 @@ html[data-motion="on"] .pip {
     display: inline;
   }
 }
+@media (min-width: 1100px) and (max-width: 1999px) {
+  /* Bit keeps the corner to himself: the page's column ends before he begins, and its left edge stays where it was. */
+  main .frame,
+  footer .frame {
+    --frame-left: max(var(--gutter), (100% - var(--frame-max)) / 2);
+    margin-left: var(--frame-left);
+    margin-right: auto;
+    width: min(100% - var(--frame-left) - 5.6rem, var(--frame-max));
+  }
+}
 @media (min-width: 2000px) {
   :root {
     --bridge-w: 22.5rem;
@@ -2628,6 +2665,10 @@ html[data-motion="on"] .pip {
   }
   #bridge {
     display: flex;
+  }
+  /* The flight plan on the bridge lists the stations here, so the rail on the left stands down. */
+  nav.rail {
+    display: none;
   }
   main .frame,
   footer .frame {
@@ -3006,8 +3047,7 @@ html.js[data-motion="on"] .anchor.hint b {
     padding-top: 26svh;
   }
   .station:not(.arrival) {
-    padding-top: calc(var(--hud-h) + 26vh);
-    padding-top: calc(var(--hud-h) + 26svh);
+    --win: 26vh;
   }
   h1 {
     font-size: 2.45rem;
@@ -3022,5 +3062,21 @@ html.js[data-motion="on"] .anchor.hint b {
   }
   .hero-cta .cta small {
     display: none;
+  }
+}
+/* The window of sky is measured in the small viewport where the browser knows it, so it does not jump as its bars hide. */
+@supports (height: 1svh) {
+  @media (max-width: 1099px) {
+    .station {
+      --win: 31svh;
+    }
+    #worlds {
+      --win: 44svh;
+    }
+  }
+  @media (max-width: 759px) {
+    .station:not(.arrival) {
+      --win: 26svh;
+    }
   }
 }

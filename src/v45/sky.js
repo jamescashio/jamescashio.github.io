@@ -1197,6 +1197,44 @@ void main(){
       .addScaledVector(c2, 3 * k * t * t)
       .addScaledVector(b, t * t * t);
   }
+  /*
+   * On a stacked page each station opens with a window of sky for its model, and the model lives in that window: it
+   * comes up the screen with it, rests while the heading is at the top, and leaves with it when the page moves on. It
+   * never waits behind the words. `ride` is how far down the screen the sky sits, in screens, read from the scroll.
+   * `winTop` and `winTall` are the window that is on the screen now, in pixels: labels and worlds keep inside it.
+   */
+  let ride = 0,
+    viewH = 1,
+    winTop = 0,
+    winTall = 0,
+    /** @type {number[]} */
+    winH = [];
+  function rideAt() {
+    if (!stacked) return 0;
+    const tops = state.tops,
+      y = state.y,
+      n = tops.length - 1;
+    let i = 0;
+    while (i < n && y >= tops[i + 1]) i++;
+    // The next station's window counts from the moment it comes into view; until then the window is this station's.
+    const k = i < n && tops[i + 1] - y < viewH * 1.05 ? i + 1 : i;
+    winTop = tops[k] - y;
+    winTall = k ? (winH[k] || viewH * 0.33) + viewH * 0.04 : Math.min(viewH * 0.37, heroDocTop - 14);
+    // The flight out through the gate has the whole first screen: the gate does not ride.
+    if (!i) return 0;
+    const gone = (winH[i] || viewH * 0.33) / viewH + 0.05,
+      leave = Math.max((tops[i] - y) / viewH, -gone);
+    if (i === n) return leave;
+    const arrive = Math.min((tops[i + 1] - y) / viewH, 1.05);
+    // Between the two, with neither window on the screen, the sky crosses from one to the other unseen.
+    const a = tops[i] + gone * viewH,
+      b = tops[i + 1] - 1.05 * viewH,
+      lo = Math.min(a, b),
+      hi = Math.max(a, b) + 1;
+    return mix(leave, arrive, smooth(clamp((y - lo) / (hi - lo), 0, 1)));
+  }
+  /* On a stacked page a world shows only while it stands inside the window, clear of the heading below it. */
+  const outsideWindow = (y, rpx) => y + rpx * 0.8 > winTop + winTall - viewH * 0.03 || y + rpx < winTop;
   function camAt(p) {
     const n = WAY.length - 1,
       pc = clamp(p, 0, n),
@@ -1209,7 +1247,7 @@ void main(){
     else cam.pos.lerpVectors(a.pos, b.pos, e);
     cam.look.lerpVectors(a.look, b.look, a.ctl ? smooth(clamp(e * 1.25, 0, 1)) : e);
     cam.off[0] = mix(OFF[i][0], OFF[i + 1][0], e);
-    cam.off[1] = mix(OFF[i][1], OFF[i + 1][1], e);
+    cam.off[1] = mix(OFF[i][1], OFF[i + 1][1], e) + ride;
     cam.fov = FOV;
     if (state.jump > 0.0005) {
       const j = state.jump,
@@ -1228,6 +1266,7 @@ void main(){
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, state.mode === "phone" ? 1.75 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    viewH = Math.max(1, h);
     const fr = $("#arrival .frame").getBoundingClientRect();
     const wide = state.mode === "wide";
     sceneRight = wide ? $("#bridge").getBoundingClientRect().left - 24 : w;
@@ -1246,7 +1285,7 @@ void main(){
       OFF = [
         [0, -0.17],
         [0, -0.2],
-        [0, -0.27],
+        [0, -0.26],
         [0, -0.27],
         [0, -0.27],
         [0, -0.27],
@@ -1258,12 +1297,18 @@ void main(){
         [0, 0],
         [ox(splitRight), 0],
         wide ? [ox(hullRight("workshop"), 150), -0.1] : [0.3, -0.22],
-        [ox(fr.left + fr.width * 0.72), -0.02],
+        [ox(fr.left + fr.width * 0.72), -0.075],
         [ox(splitRight), 0.02],
         wide ? [ox(hullRight("doug")), -0.12] : [0.36, -0.22],
       ];
     const frac = { phone: 0.72, tablet: 0.56, desk: 0.44, wide: 0.27 }[state.mode];
     WAY[2].look.set(13, stacked ? 4.2 : 1.5, -84);
+    // On a stacked page the worlds are seen from farther back, so all four and the far gate fit their window of sky.
+    if (state.mode === "phone") WAY[2].pos.set(-3.66, 0.15, -26.9);
+    else if (stacked) WAY[2].pos.set(-6.04, -0.42, -18.7);
+    else WAY[2].pos.set(-1, 0.8, -36);
+    // How tall each station's window is, for the labels that belong in it.
+    winH = stacked ? $$("main .station").map((el) => parseFloat(getComputedStyle(el).paddingTop) || 0) : [];
     WAY[4].look.set(stacked ? 3.4 : 5.2, 2.9, -135);
     const tanV = Math.tan(rad(FOV / 2));
     WAY[0].pos.copy(HERO_DIR).multiplyScalar(R1 / (tanV * frac * camera.aspect));
@@ -1341,11 +1386,10 @@ void main(){
     keep = out;
     dirty = true;
   }
-  /* On a stacked page the worlds are at home at their own station and may stand over its heading, as they always have. */
-  const atHome = () => stacked && Math.abs(state.p - 2) < 0.6;
   function behindWords(x, y, rpx) {
-    // beside a column a world keeps a small margin; on a stacked page only its centre counts
-    const e = stacked ? rpx * 0.15 : rpx + 12;
+    if (stacked) return outsideWindow(y, rpx);
+    // beside a column a world keeps a small margin
+    const e = rpx + 12;
     if (state.mode === "wide" && x + e > sceneRight + 24) return true;
     const yy = y + state.y;
     for (const k of keep) if (x + e > k[0] && x - e < k[2] && yy + e > k[1] && yy - e < k[3]) return true;
@@ -1398,7 +1442,11 @@ void main(){
     const w = innerWidth,
       h = innerHeight,
       show = !root.classList.contains("clean") && state.jump < 0.05,
-      ringStill = Math.abs(spinOff()) < 0.03;
+      ringStill = Math.abs(spinOff()) < 0.03,
+      // On a stacked page a label belongs to the window of sky that is on the screen, and at the gate to the space
+      // above the headline: it shows inside that and nowhere else, so it never lies over the words.
+      lo = stacked ? Math.max(70, winTop + 6) : 70,
+      hi = stacked ? winTop + winTall : h - 30;
     for (const [id, [pos, when, left]] of Object.entries(ANCH)) {
       const el = anchorEls[id];
       if (!el) continue;
@@ -1412,8 +1460,8 @@ void main(){
         (ringStill || !RING_LABELS.has(id)) &&
         x > 8 &&
         x < sceneRight - 60 &&
-        y > 70 &&
-        y < (stacked ? h * 0.37 : h - 30);
+        y > lo &&
+        y < hi;
       el.classList.toggle("on", on);
       if (on) {
         // A label that would run under the bridge rail hangs to the left of its anchor instead.
@@ -1437,14 +1485,15 @@ void main(){
       y0 = Math.min(y0, y);
       y1 = Math.max(y1, y);
     }
-    const on = show && front && state.p < 0.5 && x1 - x0 < w * 1.2;
+    // The frame clears the hoop's outer wall, its readout clears the header, and on a stacked page it stops above the
+    // headline. When the headline has come up so far that no room is left, the frame and its readout stand down.
+    const pad = Math.max(14, (x1 - x0) * 0.06),
+      top = Math.max(y0 - pad, hudH + readoutH + (stacked ? 18 : 22)),
+      floor = stacked ? heroDocTop - state.y - 12 : h - 10,
+      bottom = Math.min(y1 + pad, floor);
+    const on = show && front && state.p < 0.5 && x1 - x0 < w * 1.2 && floor - top >= 40;
     marks.classList.toggle("on", on);
     if (on) {
-      // The frame clears the hoop's outer wall, its readout clears the header, and on a stacked page it stops above the headline.
-      const pad = Math.max(14, (x1 - x0) * 0.06),
-        top = Math.max(y0 - pad, hudH + readoutH + (stacked ? 18 : 22)),
-        floor = stacked ? heroDocTop - scrollY - 12 : h - 10,
-        bottom = Math.min(y1 + pad, floor);
       marks.classList.toggle("cut", bottom < y1 + pad - 1);
       marks.style.transform = `translate3d(${(x0 - pad).toFixed(1)}px,${top.toFixed(1)}px,0)`;
       marks.style.width = `${(x1 - x0 + pad * 2).toFixed(1)}px`;
@@ -1570,6 +1619,9 @@ void main(){
     const boot = clamp((bootT - 0.5) / 2.6, 0, 1);
     state.boot = boot;
     paintSpin(dt, live);
+    // Without motion the sky holds the frame it has, and that includes where it sits on the screen.
+    const rideNow = rideAt();
+    if (live) ride = rideNow;
     camAt(state.p);
     _f.subVectors(cam.look, cam.pos).normalize();
     _r.crossVectors(_f, UP).normalize();
@@ -1662,8 +1714,7 @@ void main(){
       wd.grp.scale.setScalar((1 + wd.hot * 0.14) * (1 + im * 0.12 * Math.sin(t * 6 + wd.r * 3)));
       // a world that would sit behind a heading, a panel or the bridge fades out of the way (never during a jump)
       const at = state.jump > 0 ? null : onScreen(wd.grp.position, wd.r, w, h);
-      wd.show +=
-        ((at && !atHome() && behindWords(at[0], at[1], at[2]) ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * 6) : 1);
+      wd.show += ((at && behindWords(at[0], at[1], at[2]) ? 0 : 1) - wd.show) * (live ? Math.min(1, dt * 6) : 1);
       const sh = wd.show < 0.004 ? 0 : wd.show;
       wd.grp.visible = wd.halo.visible = sh > 0;
       wd.halo.material.opacity = (0.1 + wd.hot * 0.5) * sh;
@@ -1679,8 +1730,7 @@ void main(){
     farFilm.uniforms.uTime.value = t + 40;
     const farAt = state.jump > 0 ? null : onScreen(FG, FAR_R, w, h);
     farShow +=
-      ((farAt && !atHome() && behindWords(farAt[0], farAt[1], farAt[2]) ? 0 : 1) - farShow) *
-      (live ? Math.min(1, dt * 6) : 1);
+      ((farAt && behindWords(farAt[0], farAt[1], farAt[2]) ? 0 : 1) - farShow) * (live ? Math.min(1, dt * 6) : 1);
     const fk = state.jump > 0 ? 1 : (1 - smooth(clamp((state.p - 2.45) / 0.3, 0, 1))) * farShow;
     far.visible = fk > 0.01;
     farMat.opacity = fk;

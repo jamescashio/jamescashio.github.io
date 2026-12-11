@@ -1173,6 +1173,7 @@ let tops = [0],
  */
 function measure() {
   tops = sections.map((s) => s.offsetTop);
+  state.tops = tops;
   pageMax = Math.max(1, root.scrollHeight - innerHeight);
   const r = bit.btn.getBoundingClientRect();
   bit.at = [r.left + r.width / 2, r.top + r.height / 2];
@@ -1214,13 +1215,14 @@ document.addEventListener("click", (e) => {
 const navLinks = $$(".hud nav a"),
   railLinks = $$(".rail a"),
   planItems = $$("[data-plan] li"),
+  planLinks = $$("[data-plan] a"),
   stName = $("[data-st-name]");
 function onStation(i) {
   const prev = state.station;
   state.station = i;
   const id = STATIONS[i];
   document.body.dataset.here = id;
-  [navLinks, railLinks].forEach((list) =>
+  [navLinks, railLinks, planLinks].forEach((list) =>
     list.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))),
   );
   planItems.forEach((li, k) => {

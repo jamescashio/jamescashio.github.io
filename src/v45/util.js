@@ -12,6 +12,9 @@ export const state = {
   p: 0,
   // the page's scroll position as the frame read it, so the sky never has to ask
   y: 0,
+  // where each station begins on the page, as last measured
+  /** @type {number[]} */
+  tops: [0],
   pTarget: 0,
   station: -1,
   vel: 0,
