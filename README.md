@@ -28,22 +28,24 @@ Both editions print these figures at build time from `public/status.json`, the e
 
 ## Source ownership
 
-| Concern                                            | Source                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------- |
-| Front door markup and copy                         | `index.html`                                                   |
-| Evidence figures filled from the record            | `scripts/v44-status.mjs`                                       |
-| The sky: gate, ring, worlds, workshop and the jump | `src/v45/sky.js`                                               |
-| Page: stations, Bit, E.V.E., helm, cinema, sound   | `src/v45/main.js`                                              |
-| Shared state and the record's dark lights          | `src/v45/util.js`                                              |
-| Styles                                             | `src/v45/heart-of-gold.css`                                    |
-| Helm rule, shared routes and old bookmarks         | `src/v44/route.ts`, `src/v44/legacy.ts` (shared by both)       |
-| The new film and its sources                       | `public/v45/heart-of-gold.*`, `public/v45/provenance.json`     |
-| Voiced cues                                        | `public/sfx/v45/*.mp3`, `public/sfx/v45/provenance.json`       |
-| Browser gate for the front door                    | `tests/v45-runtime.test.mjs`, `npm run test:v45`               |
-| Build checks for the front door                    | `tests/v45-heart-of-gold.test.mjs`, in `npm run test:artifact` |
-| Preserved V44 Navigator entry and receipt          | `v44/index.html`, `src/v44/`, `public/v44/site-release.json`   |
-| Browser gate for the V44 edition                   | `tests/v44-runtime.test.mjs`, `npm run test:v44`               |
-| Preserved V43 Centauri entry and receipt           | `v43/index.html`, `public/v43/site-release.json`               |
+| Concern                                        | Source                                                                                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Front door markup and copy                     | `index.html`                                                                                                                                                                                  |
+| Evidence figures filled from the record        | `scripts/v44-status.mjs`                                                                                                                                                                      |
+| The sky: the scene put together, and its frame | `src/v45/sky.js`                                                                                                                                                                              |
+| The sky's parts, built in order                | `src/v45/sky-kit.js`, `sky-paint.js`, `sky-backdrop.js`, `sky-ring.js`, `sky-traffic.js`, `sky-fleet.js`, `sky-planets.js`, `sky-workshop.js`, `sky-streaks.js`, `sky-lens.js`, `sky-pick.js` |
+| Page: the frame and the boot                   | `src/v45/main.js`                                                                                                                                                                             |
+| Page: each part in a file of its own           | `src/v45/shell.js`, `record.js`, `bit.js`, `motion.js`, `eve.js`, `helm.js`, `evidence.js`, `send.js`, `cinema.js`, `rooms.js`, `gate.js`, `nav.js`, `palette.js`, `input.js`                 |
+| Shared state and the record's dark lights      | `src/v45/util.js`                                                                                                                                                                             |
+| Styles                                         | `src/v45/heart-of-gold.css`                                                                                                                                                                   |
+| Helm rule, shared routes and old bookmarks     | `src/v44/route.ts`, `src/v44/legacy.ts` (shared by both)                                                                                                                                      |
+| The new film and its sources                   | `public/v45/heart-of-gold.*`, `public/v45/provenance.json`                                                                                                                                    |
+| Voiced cues                                    | `public/sfx/v45/*.mp3`, `public/sfx/v45/provenance.json`                                                                                                                                      |
+| Browser gate for the front door                | `tests/v45-runtime.test.mjs`, `npm run test:v45`                                                                                                                                              |
+| Build checks for the front door                | `tests/v45-heart-of-gold.test.mjs`, in `npm run test:artifact`                                                                                                                                |
+| Preserved V44 Navigator entry and receipt      | `v44/index.html`, `src/v44/`, `public/v44/site-release.json`                                                                                                                                  |
+| Browser gate for the V44 edition               | `tests/v44-runtime.test.mjs`, `npm run test:v44`                                                                                                                                              |
+| Preserved V43 Centauri entry and receipt       | `v43/index.html`, `public/v43/site-release.json`                                                                                                                                              |
 
 ## Performance and motion
 

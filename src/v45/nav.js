@@ -14,7 +14,7 @@ export let tops = [0],
 /*
  * Every layout read the frame needs happens here, when the page's size can have changed, and never inside a frame.
  * A read inside a frame, after that frame has written a style, makes the browser restyle and lay out the page on the
- * spot. On a wide screen that cost more than the whole frame, on every frame. boot() lists what calls this.
+ * spot. On a wide screen that cost more than the whole frame, on every frame. boot(), in main.js, lists what calls this.
  */
 export function measure() {
   tops = sections.map((s) => s.offsetTop);

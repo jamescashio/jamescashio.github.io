@@ -1,4 +1,4 @@
-/* Helpers and the one state object shared by the page (main.js) and its sky (sky.js). */
+/* Helpers and the one state object shared by the page's files (main.js and its parts) and the sky's (sky.js and its). */
 /** @type {(s: string, r?: ParentNode) => any} */
 export const $ = (s, r = document) => r.querySelector(s);
 /** @type {(s: string, r?: ParentNode) => any[]} */

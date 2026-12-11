@@ -67,6 +67,29 @@ async function readPage() {
   );
   return [...(await Promise.all(PAGE.map((part) => read(`src/v45/${part}.js`)))), main].join("\n");
 }
+/**
+ * The sky's own code as one text, in the order sky.js builds it: sky.js puts the scene together and runs its frame,
+ * and each part of the scene is built in a file beside it. Checked against sky.js itself, like the page.
+ */
+const SKY = [
+  "sky-kit",
+  "sky-paint",
+  "sky-backdrop",
+  "sky-ring",
+  "sky-traffic",
+  "sky-fleet",
+  "sky-planets",
+  "sky-workshop",
+  "sky-streaks",
+  "sky-lens",
+  "sky-pick",
+];
+async function readSky() {
+  const sky = await read("src/v45/sky.js");
+  const built = [...sky.matchAll(/^import \{ build\w+ \} from "\.\/([\w-]+)\.js";$/gm)].map((m) => m[1]);
+  assert.deepEqual(built, SKY, "sky.js builds every part of the sky, in this order");
+  return [...(await Promise.all(SKY.map((part) => read(`src/v45/${part}.js`)))), sky].join("\n");
+}
 const record = (document) => JSON.parse(document.querySelector("#rec").dataset.record);
 
 test("Heart of Gold is the front door: its own title, indexed at the root, seven stations in order", async () => {
@@ -214,9 +237,10 @@ test("the source fetches only its own sound files and loads its libraries from t
     "pace.js",
     "ride.js",
     ...PAGE.map((part) => `${part}.js`),
+    ...SKY.map((part) => `${part}.js`),
   ])
     assert.ok(name in scripts, `${name} is one of the front door's scripts`);
-  const sources = [await readPage(), scripts["sky.js"]];
+  const sources = [await readPage(), await readSky()];
   const all = Object.values(scripts).join("\n");
   const targets = [...all.matchAll(/fetch\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
   assert.deepEqual(targets.sort(), [
@@ -234,7 +258,8 @@ test("the source fetches only its own sound files and loads its libraries from t
   assert.doesNotMatch(all, /https?:\/\//, "no absolute address in the code");
   assert.match(sources[0], /from ["']gsap["']/);
   assert.match(sources[0], /from ["']lenis["']/);
-  assert.match(sources[1], /import\(["']three["']\)/, "the sky's renderer loads after the page");
+  assert.match(sources[1], /await import\(["']three["']\)/, "the sky's renderer loads after the page");
+  assert.doesNotMatch(all, /from ["']three["']/, "and no script loads it with the page");
   // The helm and the old bookmarks share the earlier edition's rules, so a link from either edition behaves the same.
   assert.match(sources[0], /from ["']\.\.\/v44\/route\.ts["']/);
   assert.match(sources[0], /from ["']\.\.\/v44\/legacy\.ts["']/);
@@ -511,16 +536,11 @@ test("the workspace page, the off chart page and the scenes over a room wear the
 });
 
 test("45.7: the ring answers a touch, a world card lands in its room, and the profile is described for machines", async () => {
-  const [sky, main, css, page] = await Promise.all([
-    read("src/v45/sky.js"),
-    readPage(),
-    readCss(),
-    read("dist/index.html"),
-  ]);
+  const [sky, main, css, page] = await Promise.all([readSky(), readPage(), readCss(), read("dist/index.html")]);
   // The hoop turns under a drag and always comes back to rest, so the record's lights keep their places.
   for (const name of ["pickLight", "angleAt", "spinBy", "spinHold", "spinning"])
     assert.match(sky, new RegExp(`\\b${name}\\b`), `the sky offers ${name}`);
-  assert.match(sky, /Math\.round\(spinAngle \/ TAU\) \* TAU/, "a turned hoop settles on a whole turn");
+  assert.match(sky, /Math\.round\(view\.spinAngle \/ TAU\) \* TAU/, "a turned hoop settles on a whole turn");
   assert.match(sky, /RING_LABELS\.has\(id\)/, "labels fixed to the ring hide while it is turned");
   // A light names a slot and a state, never a guest.
   assert.match(main, /bays: \["Bay", "container running", "container stopped"\]/);
