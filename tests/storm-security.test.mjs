@@ -170,3 +170,15 @@ test("the built storm policy trusts only its exact inline script bytes", async (
   }
   assert.ok(policy.includes("object-src 'none'") && policy.includes("base-uri 'none'"));
 });
+
+test("the storm page asks search engines not to list it, as authored and as published", async () => {
+  const { secureStormHtml } = await import("../scripts/secure-storm.mjs");
+  for (const [name, source] of [
+    ["authored", html],
+    ["published", secureStormHtml(html)],
+  ]) {
+    const robots = new JSDOM(source).window.document.head.querySelector('meta[name="robots"]');
+    assert.ok(robots, `the ${name} page carries a robots tag in its head, where search engines read it`);
+    assert.match(robots.content, /\bnoindex\b/, `the ${name} page says noindex`);
+  }
+});
