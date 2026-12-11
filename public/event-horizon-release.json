@@ -28,7 +28,7 @@
   },
   "frontDoor": {
     "entry": "/",
-    "experienceVersion": "45.7.0",
+    "experienceVersion": "45.8.0",
     "visualEdition": "Heart of Gold",
     "receipt": "/v40/site-release.json"
   }

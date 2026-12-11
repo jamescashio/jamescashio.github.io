@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "types": ["vite/client"]
+  },
+  "include": [
+    "src/v45/pace.js",
+    "src/v45/ride.js",
+    "src/v45/sound.js",
+    "src/v45/util.js",
+    "src/v45/shell.js",
+    "src/v45/record.js",
+    "src/v45/sky-kit.js",
+    "src/v45/sky-streaks.js",
+    "src/vite-env.d.ts"
+  ]
+}

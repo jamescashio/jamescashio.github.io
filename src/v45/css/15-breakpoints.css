@@ -1,0 +1,337 @@
+/* ---------- breakpoints ---------- */
+@media (max-width: 1099px) {
+  #scrim {
+    background: none;
+  }
+  /*
+   * On a stacked page the dark that keeps the words readable belongs to each station and scrolls with it. The sky
+   * shows clear only in the window at the top of a station, where nothing is written, and the station's model rides in
+   * that window as it comes up the screen (sky.js). Everywhere else the sky stays behind the dark, never the words.
+   */
+  .station {
+    --win: 31vh;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 12, 0.94) 0,
+      rgba(5, 7, 12, 0.22) calc(var(--hud-h) * 0.8),
+      rgba(5, 7, 12, 0.12) calc(var(--win) - 2vh),
+      rgba(5, 7, 12, 0.86) calc(var(--win) + 20vh),
+      rgba(5, 7, 12, 0.94) 100vh
+    );
+  }
+  .arrival {
+    align-items: flex-end;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 12, 0.22) 0,
+      rgba(5, 7, 12, 0.12) 24vh,
+      rgba(5, 7, 12, 0.86) 46vh,
+      rgba(5, 7, 12, 0.94) 100vh
+    );
+  }
+  .arrival .frame {
+    padding-top: 36vh;
+    padding-top: 36svh;
+  }
+  .station:not(.arrival) {
+    align-items: flex-start;
+    padding-top: calc(var(--hud-h) + var(--win));
+  }
+  /* Four worlds and a gate stand one above the other, so their window is the tall one. */
+  #worlds {
+    --win: 44vh;
+  }
+  .hull {
+    --hull: rgba(10, 13, 20, 0.93);
+  }
+  .st-head h2,
+  .st-head .kicker {
+    text-shadow:
+      0 1px 14px rgba(5, 7, 12, 0.95),
+      0 0 3px rgba(5, 7, 12, 0.9);
+  }
+  .anchor {
+    font-size: 0.6rem;
+  }
+  .anchor small {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  .archive-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero .chips {
+    order: 5;
+    margin: 1.6rem 0 0;
+  }
+  .hero .lede {
+    margin-bottom: 1.5rem;
+  }
+  .hero .fleet-chip {
+    order: 6;
+    margin-top: 1.2rem;
+  }
+  .hud .frame {
+    gap: 0.5rem;
+  }
+  .brand img:last-child {
+    width: 5.2rem;
+  }
+  .preview-tag {
+    display: none;
+  }
+  .chip-btn .txt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .st-head {
+    grid-template-columns: 1fr;
+  }
+  .st-num {
+    grid-row: auto;
+    font-size: 3.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .cta {
+    min-width: 0;
+    width: 100%;
+  }
+  .world {
+    grid-template-columns: 6.4rem 1fr;
+  }
+  .words ol {
+    columns: 1;
+  }
+  .hangar {
+    grid-template-columns: 1fr;
+  }
+  .hangar div {
+    padding: 0.9rem 1rem 1rem;
+  }
+  .reel li a,
+  .reel li button {
+    grid-template-columns: 7rem 1fr;
+  }
+  .reel .th {
+    width: 7rem;
+  }
+  .endcard {
+    position: static;
+    aspect-ratio: auto;
+    padding: 1.1rem 1rem;
+  }
+  .endcard canvas {
+    display: none;
+  }
+  .log li {
+    grid-template-columns: 1fr;
+  }
+  .bit-say {
+    display: none;
+  }
+  .bit {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .bit canvas {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+}
+@media (min-width: 760px) {
+  .reel ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reel li:first-child:nth-last-child(odd) {
+    grid-column: auto;
+  }
+  .two {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .helm {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .result {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .room-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .room-bar ol {
+    display: flex;
+  }
+  .foot {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .doug-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.6rem;
+    align-items: start;
+  }
+  /*
+   * The contact card stands beside the biography and the Ship's log runs under both. Before, the log sat under the
+   * contact card, the second column ran far below the first, and the first ended in an empty hole.
+   */
+  .doug-grid > div:not(.bio) {
+    display: contents;
+  }
+  .doug-grid .log {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+@media (min-width: 1100px) {
+  /* Under both columns the log is wide enough for its entries to stand two abreast. */
+  .log ol {
+    display: block;
+    columns: 2;
+    column-gap: 2.4rem;
+  }
+  .log li {
+    break-inside: avoid;
+  }
+  .cinema-grid {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .reel ul {
+    grid-template-columns: 1fr;
+  }
+  .hud nav {
+    display: block;
+  }
+  .only-phone {
+    display: none;
+  }
+  .rail {
+    display: block;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+  }
+  .split > .sky-room {
+    min-height: 20rem;
+  }
+  .narrow-head .st-head {
+    max-width: calc(58.33% - 1rem);
+  }
+  .helm-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 8.4fr) minmax(0, 3.6fr);
+    gap: 2rem;
+  }
+  .worlds {
+    grid-template-columns: 1fr 1fr;
+  }
+  .world {
+    grid-template-columns: 1fr;
+    grid-template-rows: 7.4rem auto;
+  }
+  .world img {
+    grid-row: auto;
+    min-height: 0;
+    height: 7.4rem;
+  }
+  .world .body {
+    padding: 0.9rem 1rem 0.7rem;
+  }
+}
+@media (min-width: 1500px) {
+  .only-wide {
+    display: inline;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1999px) {
+  /* Bit keeps the corner to himself: the page's column ends before he begins, and its left edge stays where it was. */
+  main .frame,
+  footer .frame {
+    --frame-left: max(var(--gutter), (100% - var(--frame-max)) / 2);
+    margin-left: var(--frame-left);
+    margin-right: auto;
+    width: min(100% - var(--frame-left) - 5.6rem, var(--frame-max));
+  }
+}
+@media (min-width: 2000px) {
+  :root {
+    --bridge-w: 22.5rem;
+    --frame-max: 92rem;
+  }
+  #bridge {
+    display: flex;
+  }
+  /* The flight plan on the bridge lists the stations here, so the rail on the left stands down. */
+  nav.rail {
+    display: none;
+  }
+  /* Bit's one question stands beside the bridge, not over its instruments. */
+  .bit-say.ask {
+    right: calc(var(--bridge-w) + 2.6rem);
+  }
+  main .frame,
+  footer .frame {
+    margin-left: max(var(--gutter), 7vw);
+    width: min(100% - 7vw - var(--bridge-w) - 2rem, var(--frame-max));
+  }
+  .bit {
+    right: calc(1.4rem + 10rem - 2.6rem);
+    bottom: 1.6rem;
+    width: 5.2rem;
+    height: 5.2rem;
+  }
+  .bit canvas {
+    width: 4.8rem;
+    height: 4.8rem;
+  }
+  .bit-say {
+    display: none;
+  }
+  .bit-panel {
+    right: 1.4rem;
+    bottom: 8.3rem;
+    width: 20rem;
+  }
+  #scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(5, 7, 12, 0.9) 0%,
+      rgba(5, 7, 12, 0.6) 30%,
+      rgba(5, 7, 12, 0.08) 52%,
+      rgba(5, 7, 12, 0) 64%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (forced-colors: active) {
+  .hull,
+  .chip-btn,
+  .cta {
+    clip-path: none;
+  }
+}

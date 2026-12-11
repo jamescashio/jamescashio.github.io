@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { access, readFile, stat } from "node:fs/promises";
+import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { JSDOM } from "jsdom";
@@ -18,6 +18,79 @@ const exists = (p) =>
     () => false,
   );
 const page = async () => new JSDOM(await read("dist/index.html")).window.document;
+/** The front door's stylesheet as one text: heart-of-gold.css names its parts in order, and this reads them in. */
+async function readCss() {
+  const index = await read("src/v45/heart-of-gold.css");
+  const parts = [...index.matchAll(/@import "\.\/(css\/[\w.-]+\.css)";/g)].map((m) => m[1]);
+  assert.ok(parts.length > 10, "the stylesheet names its parts");
+  assert.deepEqual(
+    parts,
+    (await readdir(path.join(root, "src/v45/css"))).sort().map((name) => `css/${name}`),
+  );
+  return (await Promise.all(parts.map((part) => read(`src/v45/${part}`)))).join("\n");
+}
+/** Every script of the front door, by name, so a new module is checked the day it is added. */
+async function readScripts() {
+  const names = (await readdir(path.join(root, "src/v45"))).filter((name) => name.endsWith(".js")).sort();
+  return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await read(`src/v45/${name}`)])));
+}
+/**
+ * The page's own code as one text, in the order main.js loads it. main.js is the frame and the boot, and each part of
+ * the page has a file beside it, so a rule about the page is a rule about all of them. The list is checked against
+ * main.js itself: a part added later cannot be left out, and the order cannot drift.
+ */
+const PAGE = [
+  "shell",
+  "record",
+  "bit",
+  "motion",
+  "eve",
+  "helm",
+  "evidence",
+  "send",
+  "cinema",
+  "rooms",
+  "gate",
+  "nav",
+  "palette",
+  "input",
+  "lights",
+];
+async function readPage() {
+  const main = await read("src/v45/main.js");
+  const loaded = [...main.matchAll(/^(?:import|\} from|import \{[^}]*\} from) "\.\/([\w-]+)\.js";$/gm)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual(
+    loaded.filter((name) => !["util", "sky", "sound"].includes(name)),
+    PAGE,
+    "main.js loads every part of the page, in this order",
+  );
+  return [...(await Promise.all(PAGE.map((part) => read(`src/v45/${part}.js`)))), main].join("\n");
+}
+/**
+ * The sky's own code as one text, in the order sky.js builds it: sky.js puts the scene together and runs its frame,
+ * and each part of the scene is built in a file beside it. Checked against sky.js itself, like the page.
+ */
+const SKY = [
+  "sky-kit",
+  "sky-paint",
+  "sky-backdrop",
+  "sky-ring",
+  "sky-traffic",
+  "sky-fleet",
+  "sky-planets",
+  "sky-workshop",
+  "sky-streaks",
+  "sky-lens",
+  "sky-pick",
+];
+async function readSky() {
+  const sky = await read("src/v45/sky.js");
+  const built = [...sky.matchAll(/^import \{ build\w+ \} from "\.\/([\w-]+)\.js";$/gm)].map((m) => m[1]);
+  assert.deepEqual(built, SKY, "sky.js builds every part of the sky, in this order");
+  return [...(await Promise.all(SKY.map((part) => read(`src/v45/${part}.js`)))), sky].join("\n");
+}
 const record = (document) => JSON.parse(document.querySelector("#rec").dataset.record);
 
 test("Heart of Gold is the front door: its own title, indexed at the root, seven stations in order", async () => {
@@ -55,8 +128,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.7.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.7.0-20261210");
+  assert.equal(pkg.version, "45.8.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.8.0-20261211");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -94,10 +167,17 @@ test("every figure on the page is the published record, and the page says what i
     `${status.cluster.hostsOnline}`,
     `${status.backup.latestVerified}of ${status.backup.latestChecked}`,
   ]);
-  assert.equal(document.querySelectorAll("details.withheld li").length, withheldList(status).length);
+  // The withheld wall: one sealed line for each item, each a native control that opens on its reason.
+  const seals = [...document.querySelectorAll(".wall .seals > li > details")];
+  assert.equal(seals.length, withheldList(status).length);
+  for (const [i, { label, reason }] of withheldList(status).entries()) {
+    assert.equal(seals[i].querySelector("summary strong").textContent, label);
+    assert.equal(seals[i].querySelector("p").textContent, reason);
+    assert.ok(!seals[i].hasAttribute("open"), "a seal starts closed");
+  }
   assert.match(
-    document.querySelector("details.withheld summary").textContent,
-    new RegExp(`\\(${withheldList(status).length} items\\)`),
+    document.querySelector(".wall .fine").textContent,
+    new RegExp(`\\b${withheldList(status).length} lines stay sealed`),
   );
   for (const day of document.querySelectorAll("[data-rec-day]"))
     assert.equal(day.textContent, longDate(status.verified));
@@ -148,8 +228,21 @@ test("the page keeps the strict policy: its own files only, no inline script, st
 });
 
 test("the source fetches only its own sound files and loads its libraries from the build, not a CDN", async () => {
-  const sources = await Promise.all(["main.js", "sky.js", "util.js"].map((f) => read(`src/v45/${f}`)));
-  const all = sources.join("\n");
+  // Every script of the front door is read, not a list of them: a module added later is held to the same rule.
+  const scripts = await readScripts();
+  for (const name of [
+    "main.js",
+    "sky.js",
+    "util.js",
+    "sound.js",
+    "pace.js",
+    "ride.js",
+    ...PAGE.map((part) => `${part}.js`),
+    ...SKY.map((part) => `${part}.js`),
+  ])
+    assert.ok(name in scripts, `${name} is one of the front door's scripts`);
+  const sources = [await readPage(), await readSky()];
+  const all = Object.values(scripts).join("\n");
   const targets = [...all.matchAll(/fetch\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
   assert.deepEqual(targets.sort(), [
     "/sfx/fold.wav",
@@ -166,7 +259,8 @@ test("the source fetches only its own sound files and loads its libraries from t
   assert.doesNotMatch(all, /https?:\/\//, "no absolute address in the code");
   assert.match(sources[0], /from ["']gsap["']/);
   assert.match(sources[0], /from ["']lenis["']/);
-  assert.match(sources[1], /import\(["']three["']\)/, "the sky's renderer loads after the page");
+  assert.match(sources[1], /await import\(["']three["']\)/, "the sky's renderer loads after the page");
+  assert.doesNotMatch(all, /from ["']three["']/, "and no script loads it with the page");
   // The helm and the old bookmarks share the earlier edition's rules, so a link from either edition behaves the same.
   assert.match(sources[0], /from ["']\.\.\/v44\/route\.ts["']/);
   assert.match(sources[0], /from ["']\.\.\/v44\/legacy\.ts["']/);
@@ -212,8 +306,9 @@ test("the screening room opens on the new film and keeps the first one, with eve
       assert.ok(words[i].endsWith(said), `${words[i]} / ${line}`);
     }
   }
+  // The film on the screen is not listed a second time beside it.
   const picks = [...document.querySelectorAll(".reel [data-film-pick]")].map((b) => b.dataset.filmPick);
-  assert.deepEqual(picks, ["ram"]);
+  assert.deepEqual(picks, []);
   assert.equal(
     document.querySelectorAll("[data-film-note], [data-film-words]").length,
     2,
@@ -224,9 +319,14 @@ test("the screening room opens on the new film and keeps the first one, with eve
   // Exact addresses, matched whole.
   const reel = new Set([...document.querySelectorAll(".reel a")].map((a) => a.getAttribute("href")));
   assert.ok(reel.has("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
-  assert.ok(reel.has("https://roadster-studio.hotsaucecashio.chatgpt.site/"), "Roadster Studio");
+  // The Roadster and the Atlas each have one home, the hangar at Worlds.
+  const roadster = "https://roadster-studio.hotsaucecashio.chatgpt.site/";
   const atlas = "https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg";
-  assert.ok(reel.has(atlas), "the Cashio Arms Atlas");
+  assert.ok(!reel.has(roadster) && !reel.has(atlas), "the reel lists films only");
+  assert.ok(
+    [...document.querySelectorAll("a.hangar")].some((a) => a.getAttribute("href") === roadster),
+    "the Roadster in the hangar",
+  );
   assert.ok(!reel.has("/rooms/studios/interactive/"), "the studio shorts left the reel");
   assert.equal(
     document.querySelector(".reel + p a, .reel p a")?.getAttribute("href"),
@@ -237,8 +337,13 @@ test("the screening room opens on the new film and keeps the first one, with eve
     [...document.querySelectorAll("a.hangar")].some((a) => a.getAttribute("href") === atlas),
     "the Atlas in the hangar",
   );
-  assert.equal(document.querySelector("[data-end-atlas]").getAttribute("href"), atlas);
-  assert.equal(document.querySelector("[data-end-press], [data-end-other]"), null);
+  // The film ends on an encore and two doors: into the first world, and down to the record.
+  assert.deepEqual(
+    [...document.querySelectorAll(".end-actions > *")].map((el) => Object.keys(el.dataset)[0]),
+    ["endAgain", "endBoard", "endRecord"],
+  );
+  assert.equal(document.querySelector("[data-end-record]").getAttribute("href"), "#evidence");
+  assert.equal(document.querySelector("[data-end-atlas], [data-end-press], [data-end-other]"), null);
 });
 
 test("every image is sized and described, and every local link resolves in the build", async () => {
@@ -320,7 +425,7 @@ test("the four rooms wear the front door's look, and Bit keeps each interactive 
   assert.match(main, /setupRoomBit\(id, motion\);/);
   assert.match(bit, /import \{ drawBit \} from "\.\/bit-draw\.js";/, "the rooms draw the front door's Bit");
   assert.match(
-    await read("src/v45/main.js"),
+    await read("src/v45/bit.js"),
     /import \{ drawBit \} from "\.\/bit-draw\.js";/,
     "the front door draws the same Bit",
   );
@@ -367,12 +472,9 @@ test("one text size setting serves the front door, the rooms, the workspace page
     await read("src/branding/cashio-tokens.css"),
     /\[data-text-size="larger"\][^}]*--cashio-text-scale: 1\.25/,
   );
+  assert.match(await readCss(), /font-size: calc\(clamp\([^;]*\* var\(--cashio-text-scale, 1\)\)/);
   assert.match(
-    await read("src/v45/heart-of-gold.css"),
-    /font-size: calc\(clamp\([^;]*\* var\(--cashio-text-scale, 1\)\)/,
-  );
-  assert.match(
-    await read("src/v45/heart-of-gold.css"),
+    await readCss(),
     /:root\[data-text-size\] :is\(\.hud, \.room-bar\) \{[^}]*zoom:/,
     "the header keeps its size",
   );
@@ -435,22 +537,33 @@ test("the workspace page, the off chart page and the scenes over a room wear the
 });
 
 test("45.7: the ring answers a touch, a world card lands in its room, and the profile is described for machines", async () => {
-  const [sky, main, css, page] = await Promise.all([
-    read("src/v45/sky.js"),
-    read("src/v45/main.js"),
-    read("src/v45/heart-of-gold.css"),
-    read("dist/index.html"),
-  ]);
+  const [sky, main, css, page] = await Promise.all([readSky(), readPage(), readCss(), read("dist/index.html")]);
   // The hoop turns under a drag and always comes back to rest, so the record's lights keep their places.
   for (const name of ["pickLight", "angleAt", "spinBy", "spinHold", "spinning"])
     assert.match(sky, new RegExp(`\\b${name}\\b`), `the sky offers ${name}`);
-  assert.match(sky, /Math\.round\(spinAngle \/ TAU\) \* TAU/, "a turned hoop settles on a whole turn");
+  assert.match(sky, /Math\.round\(view\.spinAngle \/ TAU\) \* TAU/, "a turned hoop settles on a whole turn");
   assert.match(sky, /RING_LABELS\.has\(id\)/, "labels fixed to the ring hide while it is turned");
   // A light names a slot and a state, never a guest.
   assert.match(main, /bays: \["Bay", "container running", "container stopped"\]/);
   const doc = new JSDOM(page).window.document;
   assert.equal(doc.querySelectorAll("[data-light-tag][aria-hidden='true']").length, 1);
   assert.equal(doc.querySelectorAll('.anchor[data-a="bays-hero"]').length, 1);
+  // The heart's label is a real control, outside the labels that are hidden from assistive technology.
+  const press = doc.querySelector('button.anchor.press[data-a="heart"][data-improb]');
+  assert.ok(press && !press.closest("[aria-hidden]"), "the heart can be pressed from the keyboard");
+  // The lights can be read one at a time, aloud, and the dark bay's story is tied to one dated record: a new record
+  // cannot inherit it, so this fails until someone confirms the story again or takes it out.
+  assert.equal(doc.querySelector("[data-light-name]").getAttribute("aria-live"), "polite");
+  assert.equal(doc.querySelectorAll("[data-light-step]").length, 2);
+  const told = doc.querySelector("[data-light-story]");
+  if (told) {
+    assert.equal(told.dataset.forRecord, JSON.parse(await read("status.json")).verified);
+    assert.doesNotMatch(
+      told.textContent,
+      /\d/,
+      "the story names a kind of thing, never a number, a name or an address",
+    );
+  }
   assert.equal(
     doc.querySelector("[data-roll]").textContent,
     String(JSON.parse(await read("status.json")).containers.running),
@@ -470,9 +583,27 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
   // The route card is drawn on a canvas and shared as a file; the page still carries no data image.
   assert.match(main, /toBlob\(done, "image\/png"\)/);
   assert.doesNotMatch(main, /toDataURL|data:image/);
-  // The live page's own JavaScript has a type check of its own (npm run check:v45:types).
-  assert.equal(JSON.parse(await read("package.json")).scripts["check:v45:types"], "tsc -p tsconfig.v45.json");
+  // The live page's own JavaScript has a type check of its own (npm run check:v45:types), and the modules written
+  // since are held to the strict one as well.
+  assert.equal(
+    JSON.parse(await read("package.json")).scripts["check:v45:types"],
+    "tsc -p tsconfig.v45.json && tsc -p tsconfig.v45.strict.json",
+  );
   assert.deepEqual(JSON.parse(await read("tsconfig.v45.json")).include, ["src/v45", "src/vite-env.d.ts"]);
+  const strict = JSON.parse(await read("tsconfig.v45.strict.json"));
+  assert.equal(strict.compilerOptions.strict, true);
+  // The list only grows: the three modules that touch nothing on the page, then the shared base files.
+  assert.deepEqual(strict.include, [
+    "src/v45/pace.js",
+    "src/v45/ride.js",
+    "src/v45/sound.js",
+    "src/v45/util.js",
+    "src/v45/shell.js",
+    "src/v45/record.js",
+    "src/v45/sky-kit.js",
+    "src/v45/sky-streaks.js",
+    "src/vite-env.d.ts",
+  ]);
   // Wide only header chips keep the chip's own centring.
   assert.match(css, /\.chip-btn\.only-wide \{\s*display: inline-flex;/);
   // Person structured data, with the public profiles as sameAs.
@@ -497,7 +628,7 @@ test("45.7: the front door's own JavaScript passes its type check", async () => 
 });
 
 test("45.7: a frame reads no layout, and writes each moving value on the one element that uses it", async () => {
-  const main = await read("src/v45/main.js");
+  const main = await readPage();
   const between = (from, to) => main.slice(main.indexOf(from), main.indexOf(to, main.indexOf(from)));
   const frame = between("function frame(dtRaw) {", "async function boot() {");
   const bitTick = between("function bitTick(dt, t) {", "function bitPanel(");
@@ -530,7 +661,7 @@ test("45.7: a frame reads no layout, and writes each moving value on the one ele
   assert.match(main, /if \(e\.persisted\) measure\(\)/);
   assert.doesNotMatch(main, /setInterval\(\(\) => \{\s*if \([^)]*\) measure\(\)/);
   // The three rules still take their values from the elements that now carry them.
-  const css = await read("src/v45/heart-of-gold.css");
+  const css = await readCss();
   assert.match(css, /\.progress \{[^}]*scaleX\(var\(--p, 0\)\)/);
   assert.match(css, /\.rail \.ship \{[^}]*var\(--rail, 0\)/);
   assert.match(css, /#scrim::after \{[^}]*opacity: var\(--veil, 0\)/);

@@ -55,6 +55,9 @@
     </div>
     <div id="scrim" aria-hidden="true"></div>
     <div id="grain" aria-hidden="true"></div>
+    <button type="button" class="anchor gold press" data-a="heart" data-improb>
+      <b>Heart of Gold</b><small>Press the heart</small>
+    </button>
     <div id="anchors" aria-hidden="true">
       <div class="marks" data-marks>
         <i></i><i></i><i></i><i></i>
@@ -70,7 +73,6 @@
         ><small>Containers · record of {{status.verifiedDay}}</small>
       </div>
       <div class="anchor keep" data-a="bays-hero"><b>The bays</b><small>One light per container</small></div>
-      <div class="anchor gold" data-a="heart"><b>Heart of Gold</b><small>Press the heart</small></div>
       <div class="anchor" data-a="hatches">
         <b>{{status.virtualMachines.running}} of {{status.virtualMachines.documented}} hatches lit</b
         ><small>Virtual machines</small>
@@ -180,7 +182,7 @@
       </ol>
     </nav>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section id="arrival" class="station arrival" data-station="arrival" aria-labelledby="arrival-title">
         <div class="frame">
           <div class="hero">
@@ -214,8 +216,8 @@
             <a class="fleet-chip" href="#evidence">
               <span class="bays" aria-hidden="true"></span>
               <b
-                >The ring is the fleet. <span data-roll>{{status.containers.running}}</span> of
-                {{status.containers.documented}} bays lit.</b
+                >The ring is the fleet. Each light is one container:
+                <span data-roll>{{status.containers.running}}</span> of {{status.containers.documented}} are lit.</b
               >
               <small
                 >Record of <span data-rec-day>{{status.verifiedDay}}</span><span data-rec-age-sep hidden> · </span
@@ -241,6 +243,7 @@
             <div>
               <figure class="screen hull" data-screen>
                 <p class="marquee" aria-hidden="true"><span data-film-tag>New film</span></p>
+                <i class="iris" aria-hidden="true"></i>
                 <video
                   data-trailer
                   preload="none"
@@ -257,13 +260,8 @@
                   <p class="verdict" data-end-line></p>
                   <p class="end-actions">
                     <button type="button" class="chip-btn" data-end-again>Encore</button
-                    ><a
-                      class="chip-btn gold"
-                      href="https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg"
-                      rel="noopener"
-                      data-end-atlas
-                      >Open the Arms Atlas ↗</a
-                    >
+                    ><button type="button" class="chip-btn gold" data-end-board>Board the starship →</button
+                    ><a class="chip-btn" href="#evidence" data-end-record>See the latest record ↓</a>
                   </p>
                 </div>
                 <button type="button" class="bar" data-trailer-play>
@@ -328,23 +326,6 @@
               <h3>Also showing</h3>
               <ul>
                 <li>
-                  <button type="button" data-film-pick="ram" aria-current="true">
-                    <span class="th"
-                      ><img
-                        src="/v45/thumb-so-long.webp"
-                        alt=""
-                        width="480"
-                        height="270"
-                        loading="lazy"
-                        decoding="async"
-                      /><b aria-hidden="true">New</b></span
-                    ><span
-                      ><strong>So Long, and Thanks for All the RAM</strong
-                      ><small>New film · How the lab got built · Two minutes</small></span
-                    >
-                  </button>
-                </li>
-                <li>
                   <a href="https://www.youtube.com/watch?v=QyvmhInRoDw" rel="noopener"
                     ><span class="th"
                       ><img
@@ -358,42 +339,6 @@
                     ><span
                       ><strong>The Sovereign</strong
                       ><small>One man. Several providers. No remaining hobbies. Two minutes, on YouTube ↗</small></span
-                    ></a
-                  >
-                </li>
-                <li>
-                  <a href="https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg" rel="noopener"
-                    ><span class="th"
-                      ><img
-                        src="/v45/thumb-arms-atlas.webp"
-                        alt=""
-                        width="480"
-                        height="270"
-                        loading="lazy"
-                        decoding="async"
-                      /><b aria-hidden="true">106 sheets</b></span
-                    ><span
-                      ><strong>Cashio Arms Atlas</strong
-                      ><small>General arrangement drawings at one scale, each with a live 3D model ↗</small></span
-                    ></a
-                  >
-                </li>
-                <li>
-                  <a href="https://roadster-studio.hotsaucecashio.chatgpt.site/" rel="noopener"
-                    ><span class="th"
-                      ><img
-                        src="/v45/thumb-roadster.webp"
-                        alt=""
-                        width="480"
-                        height="270"
-                        loading="lazy"
-                        decoding="async"
-                      /><b aria-hidden="true">Interactive</b></span
-                    ><span
-                      ><strong>Roadster Studio</strong
-                      ><small
-                        >A roadster, ten thrusters and one unreasonable departure. Opens the full studio ↗</small
-                      ></span
                     ></a
                   >
                 </li>
@@ -592,14 +537,15 @@
                 <path id="p-z" class="wire" d="M354 170C420 170 428 92 496 92" />
                 <path id="p-a" class="wire" d="M354 190C420 190 428 268 496 268" />
                 <path id="p-back" class="wire back" d="M548 300C470 352 190 352 92 214" />
+                <path id="p-back-z" class="wire back" d="M548 60C470 8 190 8 92 146" />
                 <circle class="node you" cx="80" cy="180" r="32" />
                 <text x="80" y="186" text-anchor="middle">You</text>
-                <path class="node" d="M246 150h96l12 12v48h-96l-12-12z" />
+                <path class="node" data-host="hermes" d="M246 150h96l12 12v48h-96l-12-12z" />
                 <text x="300" y="178" text-anchor="middle">Hermes</text>
                 <text class="sub" x="300" y="197" text-anchor="middle">scheduler</text>
-                <path class="node" d="M496 64h92l12 12v44h-104z" />
+                <path class="node" data-host="zeus" d="M496 64h92l12 12v44h-104z" />
                 <text x="548" y="98" text-anchor="middle">Zeus</text>
-                <path class="node" d="M496 240h92l12 12v44h-104z" />
+                <path class="node" data-host="apollo" d="M496 240h92l12 12v44h-104z" />
                 <text x="548" y="274" text-anchor="middle">Apollo</text>
                 <circle class="pk" r="4">
                   <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p-in" /></animateMotion>
@@ -614,7 +560,13 @@
                   <animateMotion dur="4.4s" repeatCount="indefinite"><mpath href="#p-back" /></animateMotion>
                 </circle>
                 <text class="sub" x="320" y="346" text-anchor="middle">Results come back to a person for review</text>
+                <circle class="pk gold" r="6.5" data-send-pk />
               </svg>
+              <p class="send">
+                <button type="button" class="chip-btn gold" data-send>Send a request</button>
+                <span class="fine" data-send-says>An illustration of the design. Nothing leaves your browser.</span>
+                <span class="sr" role="status" data-send-status></span>
+              </p>
             </figure>
             <div class="brief hull">
               <p class="kicker">An example brief</p>
@@ -802,16 +754,48 @@
                     ><u>Beacons on the rim</u>
                   </button>
                 </div>
+                <div
+                  class="light-card"
+                  data-light-card
+                  role="group"
+                  aria-label="The lights on the ring, one at a time"
+                  hidden
+                >
+                  <button type="button" class="chip-btn" data-light-step="-1" aria-label="Previous light">
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <div class="light-read">
+                    <p class="light-name" data-light-name aria-live="polite">
+                      Every light has a slot and a state. Step through them here, or point at one on the ring.
+                    </p>
+                    <p class="light-about" data-light-about hidden></p>
+                  </div>
+                  <button type="button" class="chip-btn" data-light-step="1" aria-label="Next light">
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" class="link light-dark" data-light-dark hidden>
+                    One bay is dark. Ask it why.
+                  </button>
+                  <p class="sr" aria-live="polite" data-light-say></p>
+                </div>
+                <!-- This story belongs to one dated record. It is typed, not filled in, so a new record cannot inherit it. -->
+                <p class="light-story" data-light-story data-for-record="2026-12-10" hidden>
+                  The dark bay is parked, not broken. It is an idle spare that repeats another server’s job, so it was
+                  switched off on purpose and kept in case it is needed.
+                </p>
                 <p class="limits">
                   Counts and integrity checks only. They do not show application health, full recovery or current AI
                   routing. Private details stay private, and the browser experiments are simulations.
                 </p>
-                <details class="withheld">
-                  <summary>What is withheld, and why ({{status.withheldCount}} items)</summary>
-                  <ul>
-                    {{status.withheld}}
+                <section class="wall" aria-labelledby="wall-title">
+                  <h3 id="wall-title">What is withheld, and why</h3>
+                  <p class="fine">
+                    {{status.withheldCount}} lines stay sealed. Open any one to read the reason it is sealed.
+                  </p>
+                  <ul class="seals">
+                    {{status.withheldWall}}
                   </ul>
-                </details>
+                </section>
                 <p class="rec-links">
                   <a class="link" href="/status.json">Read the latest export ↗</a
                   ><a class="link" href="/evidence/console-snapshot-2026-10-03.json"
@@ -1072,13 +1056,21 @@
               </div>
               <div class="log hull">
                 <p class="kicker">Ship’s log</p>
-                <h3>Six releases in November. Then the gate grew a heart, and now it spins.</h3>
+                <h3>The gate grew a heart in December. Now every light on it has something to say.</h3>
                 <ol>
                   <li class="now">
+                    <time>Fri Dec 11, 2026</time
+                    ><span
+                      ><b>V45.8 Heart of Gold</b> · Every light can be read with the keys, the dark bay tells its story,
+                      a request crosses the workshop, the film opens through the gate, and on a phone each station keeps
+                      its own window of sky.</span
+                    >
+                  </li>
+                  <li class="">
                     <time>Thu Dec 10, 2026</time
                     ><span
                       ><b>V45.7 Heart of Gold</b> · The gate turns under a drag, every light on the ring answers a
-                      touch, a world card lands you inside its room and the record is today’s.</span
+                      touch, a world card lands you inside its room, and the fleet has a new record.</span
                     >
                   </li>
                   <li class="">
@@ -1091,22 +1083,8 @@
                   <li class="">
                     <time>Sat Dec 5, 2026</time
                     ><span
-                      ><b>V45.5 Heart of Gold</b> · The Arms Atlas card catches up: 106 sheets from 20 countries, and
-                      Argus to show you around.</span
-                    >
-                  </li>
-                  <li class="">
-                    <time>Sat Dec 5, 2026</time
-                    ><span
-                      ><b>V45.4 Heart of Gold</b> · The four rooms wear the front door’s sky and glass, and Bit keeps
-                      them company.</span
-                    >
-                  </li>
-                  <li class="">
-                    <time>Sat Dec 5, 2026</time
-                    ><span
-                      ><b>V45.3 Heart of Gold</b> · The screening room features the new film, and the Cashio Arms Atlas
-                      joins the hangar.</span
+                      ><b>V45.3 to V45.5 Heart of Gold</b> · One film takes the screening room, the four rooms wear the
+                      front door’s sky, and the Cashio Arms Atlas joins the hangar with 106 sheets.</span
                     >
                   </li>
                   <li class="">
@@ -1123,33 +1101,6 @@
                       gets a heart and the screening room gets a new trailer.</span
                     >
                   </li>
-                  <li class="">
-                    <time>Sun Nov 22, 2026</time
-                    ><span
-                      ><b>V44.5 Navigator</b> · A world card flies you through the far gate. A bridge layout for wide
-                      screens.</span
-                    >
-                  </li>
-                  <li class="">
-                    <time>Fri Nov 13, 2026</time
-                    ><span><b>V44.4 Holtzman</b> · Pages fold into one another. A world card opens into its room.</span>
-                  </li>
-                  <li class="">
-                    <time>Thu Nov 12, 2026</time
-                    ><span><b>V44.3 Heighliner</b> · The gate gets real depth at the screen’s own resolution.</span>
-                  </li>
-                  <li class="">
-                    <time>Thu Nov 12, 2026</time
-                    ><span><b>V44.2 Bitmaxing</b> · Bit looks, thinks, blinks and cheers.</span>
-                  </li>
-                  <li class="">
-                    <time>Thu Nov 12, 2026</time
-                    ><span><b>V44.1 Mentat</b> · A nine category review, and Bit redrawn.</span>
-                  </li>
-                  <li class="">
-                    <time>Thu Nov 5, 2026</time
-                    ><span><b>V44 Drummer</b> · A ground up rebuild: one gate, seven stations.</span>
-                  </li>
                 </ol>
                 <p class="drive">
                   <button type="button" class="chip-btn gold" data-improb>Engage the improbability drive</button
@@ -1160,7 +1111,7 @@
                     class="link"
                     href="https://github.com/jamescashio/jamescashio.github.io/blob/main/CHANGELOG.md"
                     rel="noopener"
-                    >Read the full changelog ↗</a
+                    >Read every release, back to the first ↗</a
                   >
                 </p>
               </div>
@@ -1214,13 +1165,27 @@
       <section class="inst hull">
         <h2>Flight plan</h2>
         <ol class="plan" data-plan>
-          <li><i></i>Arrival<small>01</small></li>
-          <li><i></i>Cinema<small>02</small></li>
-          <li><i></i>Worlds<small>03</small></li>
-          <li><i></i>Workshop<small>04</small></li>
-          <li><i></i>Helm<small>05</small></li>
-          <li><i></i>Evidence<small>06</small></li>
-          <li><i></i>Doug<small>07</small></li>
+          <li>
+            <a href="#arrival"><i></i>Arrival<small>01</small></a>
+          </li>
+          <li>
+            <a href="#cinema"><i></i>Cinema<small>02</small></a>
+          </li>
+          <li>
+            <a href="#worlds"><i></i>Worlds<small>03</small></a>
+          </li>
+          <li>
+            <a href="#workshop"><i></i>Workshop<small>04</small></a>
+          </li>
+          <li>
+            <a href="#helm"><i></i>Helm<small>05</small></a>
+          </li>
+          <li>
+            <a href="#evidence"><i></i>Evidence<small>06</small></a>
+          </li>
+          <li>
+            <a href="#doug"><i></i>Doug<small>07</small></a>
+          </li>
         </ol>
       </section>
       <section class="inst hull">
@@ -1239,11 +1204,7 @@
       <section class="inst hull">
         <h2>Fleet lights</h2>
         <div class="bays" aria-hidden="true"></div>
-        <p class="fine">
-          {{status.containers.running}} of {{status.containers.documented}} bays · {{status.virtualMachines.running}} of
-          {{status.virtualMachines.documented}} hatches · {{status.backup.latestVerified}} of
-          {{status.backup.latestChecked}} beacons
-        </p>
+        <p class="fine">A bay is a container, a hatch is a virtual machine and a beacon is a verified snapshot.</p>
       </section>
       <section class="inst hull comms">
         <h2>Comms · Bit</h2>
@@ -1270,6 +1231,13 @@
       <canvas width="176" height="176" data-bit-face aria-hidden="true"></canvas>
     </button>
     <p class="bit-say" data-bit-say aria-hidden="true"></p>
+    <div class="bit-say ask" data-sound-ask role="group" aria-label="Bit asks about sound" hidden>
+      <p aria-live="polite" data-sound-q></p>
+      <p class="acts">
+        <button type="button" class="chip-btn solid" data-sound-yes>Sound on</button
+        ><button type="button" class="chip-btn" data-sound-no>Not now</button>
+      </p>
+    </div>
     <p class="light-tag" data-light-tag aria-hidden="true"></p>
     <div class="bit-panel hull" data-bit-panel role="dialog" aria-labelledby="bit-title" hidden>
       <div class="bp-head">

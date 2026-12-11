@@ -132,6 +132,19 @@ export function statusTokens(root, receipt = "public/v40/site-release.json") {
     ({ label, reason }) => `                  <li><strong>${escapeHtml(label)}</strong> ${escapeHtml(reason)}</li>`,
   );
   tokens.set("{{status.withheld}}", withheld.join("\n"));
+  // The front door shows the same items as a wall of sealed lines: each one opens in place on its reason.
+  const wall = record.withheld.map(
+    ({ label, reason }) =>
+      `                    <li>
+                      <details>
+                        <summary>
+                          <strong>${escapeHtml(label)}</strong><i aria-hidden="true"></i><small>Sealed</small>
+                        </summary>
+                        <p>${escapeHtml(reason)}</p>
+                      </details>
+                    </li>`,
+  );
+  tokens.set("{{status.withheldWall}}", wall.join("\n"));
   tokens.set("{{status.withheldCount}}", String(withheld.length));
   const records = readdirSync(path.join(root, "public/evidence"))
     .map((name) => name.match(/^status-(\d{4}-\d{2}-\d{2})\.json$/))

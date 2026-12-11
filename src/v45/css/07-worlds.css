@@ -1,0 +1,123 @@
+/* 03 worlds */
+.worlds {
+  display: grid;
+  gap: 0.8rem;
+}
+.world {
+  --w: var(--blue-text);
+  display: grid;
+  grid-template-columns: 8.4rem 1fr;
+  gap: 0 1.1rem;
+  padding: 0;
+  overflow: hidden;
+  transition:
+    border-color 0.25s,
+    transform 0.25s;
+}
+.world:hover,
+.world:focus-within {
+  border-color: var(--w);
+}
+.world img {
+  width: 100%;
+  height: 100%;
+  min-height: 8rem;
+  object-fit: cover;
+  grid-row: span 4;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.4s;
+  filter: saturate(0.9);
+}
+.world:hover img,
+.world:focus-within img {
+  transform: scale(1.06);
+  filter: saturate(1.15);
+}
+.world .body {
+  padding: 0.9rem 1rem 0.7rem 0;
+}
+.world .kicker {
+  color: var(--w);
+  font-size: 0.72rem;
+}
+.world h3 {
+  font-size: 1.3rem;
+  margin: 0.25rem 0 0.35rem;
+}
+.world p {
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.world .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  margin-top: 0.2rem;
+}
+.world .go {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  color: var(--w);
+}
+.world .go:hover {
+  color: #fff;
+}
+.world i.swatch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--w);
+}
+.hangar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 0 1.2rem;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+  margin-top: 0.8rem;
+  text-decoration: none;
+  color: var(--platinum);
+}
+.hangar .th {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  align-self: stretch;
+}
+.hangar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hangar .th b {
+  left: 0.6rem;
+  bottom: 0.6rem;
+  font-size: 0.6rem;
+  padding: 0.26rem 0.5rem;
+  border: 1px solid var(--line-strong);
+}
+.hangar:hover {
+  border-color: var(--blue-text);
+}
+.hangar div {
+  padding: 1rem 1rem 1rem 0;
+}
+.hangar h3 {
+  font-size: 1.2rem;
+  margin: 0.2rem 0 0.3rem;
+}
+.hangar p {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
