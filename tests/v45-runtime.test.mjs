@@ -196,3 +196,52 @@ test("the front door and the rooms use the same Cashio brand colors", async (t) 
     assert.deepEqual(await page.evaluate(readPalette, true), palette, room);
   }
 });
+
+test("a scroll reads no layout inside its frames and leaves the root's style alone", async (t) => {
+  const page = await visit(t);
+  await expect(page.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
+  const seen = await page.evaluate(async () => {
+    const count = { rect: 0, height: 0 };
+    const rect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      count.rect++;
+      return rect.call(this);
+    };
+    const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight");
+    Object.defineProperty(Element.prototype, "scrollHeight", {
+      ...height,
+      get() {
+        // The page's own height is the read that used to happen every frame; E.V.E.'s log may still follow its last line.
+        if (this === document.documentElement) count.height++;
+        return height.get.call(this);
+      },
+    });
+    const end = height.get.call(document.documentElement) - innerHeight;
+    let frames = 0;
+    await new Promise((done) => {
+      const step = () => {
+        frames++;
+        scrollTo({ top: (end * frames) / 90, behavior: "instant" });
+        if (frames < 90) requestAnimationFrame(step);
+        else done();
+      };
+      requestAnimationFrame(step);
+    });
+    await new Promise((r) => setTimeout(r, 400));
+    const own = (selector, name) => document.querySelector(selector).style.getPropertyValue(name);
+    return {
+      frames,
+      ...count,
+      root: ["--p", "--rail", "--veil"].map((name) => document.documentElement.style.getPropertyValue(name)).join(""),
+      bar: Number(own(".progress", "--p")),
+      ship: Number(own(".rail .ship", "--rail")),
+    };
+  });
+  // Until 45.7 every frame read Bit's place and the page's height, one of each per frame: 90 of each in this scroll.
+  // On a wide screen each read cost more than the frame. A few reads between frames, when the page is measured, are fine.
+  assert.ok(seen.rect < seen.frames / 4, `${seen.rect} rectangle reads in ${seen.frames} frames`);
+  assert.ok(seen.height < seen.frames / 4, `${seen.height} page height reads in ${seen.frames} frames`);
+  assert.equal(seen.root, "", "nothing that changes per frame is written on the root");
+  assert.ok(seen.bar > 0.9, `the progress bar followed the scroll to ${seen.bar}`);
+  assert.ok(seen.ship > 5, `the rail's ship followed the scroll to ${seen.ship}`);
+});

@@ -101,6 +101,7 @@ function toast(text, ms = 3200) {
 
 /* ---------- motion: one switch, honored everywhere ---------- */
 const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(pointer: fine)");
 const motionOn = () => state.motion;
 function setMotion(on, save = true) {
   state.motion = on;
@@ -296,6 +297,8 @@ const bit = {
   portrait: $("[data-bit-portrait]"),
   room: $("[data-bit-room]"),
   btn: $("[data-bit-open]"),
+  // Where Bit sits on the screen, [x, y] of his centre. Measured in measure(), never inside a frame.
+  at: /** @type {number[] | null} */ (null),
   panel: $("[data-bit-panel]"),
   line: $("[data-bit-line]"),
   bubble: $("[data-bit-say]"),
@@ -360,10 +363,9 @@ function bitTick(dt, t) {
     L.open += (openT - L.open) * (1 - Math.exp(-10 * dt));
     L.held += ((state.lane === "hold" && state.station === 4 ? 1 : 0) - L.held) * (1 - Math.exp(-4 * dt));
     L.think += (state.thinking - L.think) * (1 - Math.exp(-5 * dt));
-    if (matchMedia("(pointer: fine)").matches) {
-      const r = bit.btn.getBoundingClientRect();
-      const gx = clamp(((state.pointer.x * 0.5 + 0.5) * innerWidth - (r.left + r.width / 2)) / 520, -1, 1);
-      const gy = clamp(((-state.pointer.y * 0.5 + 0.5) * innerHeight - (r.top + r.height / 2)) / 520, -1, 1);
+    if (finePointer.matches && bit.at) {
+      const gx = clamp(((state.pointer.x * 0.5 + 0.5) * innerWidth - bit.at[0]) / 520, -1, 1);
+      const gy = clamp(((-state.pointer.y * 0.5 + 0.5) * innerHeight - bit.at[1]) / 520, -1, 1);
       L.gazeX += (gx - L.gazeX) * (1 - Math.exp(-5 * dt));
       L.gazeY += (gy - L.gazeY) * (1 - Math.exp(-5 * dt));
     }
@@ -1162,9 +1164,18 @@ $$("[data-improb]").forEach((b) =>
 );
 
 /* ---------- navigation ---------- */
-let tops = [0];
+let tops = [0],
+  pageMax = 1;
+/*
+ * Every layout read the frame needs happens here, when the page's size can have changed, and never inside a frame.
+ * A read inside a frame, after that frame has written a style, makes the browser restyle and lay out the page on the
+ * spot. On a wide screen that cost more than the whole frame, on every frame.
+ */
 function measure() {
   tops = sections.map((s) => s.offsetTop);
+  pageMax = Math.max(1, root.scrollHeight - innerHeight);
+  const r = bit.btn.getBoundingClientRect();
+  bit.at = [r.left + r.width / 2, r.top + r.height / 2];
 }
 function progressAt(y) {
   let i = 0;
@@ -1499,7 +1510,12 @@ function applyStation() {
   const i = clamp(Math.floor(state.pTarget + 0.4), 0, STATIONS.length - 1);
   if (i !== state.station) onStation(i);
 }
-let lastVeil = "";
+const progressBar = $(".progress"),
+  railShip = $(".rail .ship"),
+  scrim = $("#scrim");
+let lastVeil = "",
+  lastP = "",
+  lastRail = "";
 function frame(dtRaw) {
   const dt = Math.min(dtRaw, 0.05),
     live = motionOn() && !document.hidden;
@@ -1513,9 +1529,11 @@ function frame(dtRaw) {
   const kd = 1 - Math.exp(-6.5 * dt);
   state.damped.x += (state.pointer.x - state.damped.x) * kd;
   state.damped.y += (state.pointer.y - state.damped.y) * kd;
-  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-  root.style.setProperty("--p", clamp(y / max, 0, 1).toFixed(4));
-  root.style.setProperty("--rail", state.p.toFixed(3));
+  // Each value goes on the one element that uses it. On the root it restyled every element of the page, every frame.
+  const p = clamp(y / pageMax, 0, 1).toFixed(4);
+  if (p !== lastP) progressBar.style.setProperty("--p", (lastP = p));
+  const rail = state.p.toFixed(3);
+  if (rail !== lastRail) railShip.style.setProperty("--rail", (lastRail = rail));
   // The sky dims at the cinema, and further while the film runs: house lights.
   const cine = clamp(1 - Math.abs(state.p - 1) * 1.8, 0, 1) * (state.house ? 0.88 : 0.62);
   const veilT =
@@ -1524,7 +1542,7 @@ function frame(dtRaw) {
   const veil = state.veil.toFixed(3);
   if (veil !== lastVeil) {
     lastVeil = veil;
-    root.style.setProperty("--veil", veil);
+    scrim.style.setProperty("--veil", veil);
   }
   bitTick(dt, performance.now() / 1000);
   if (sky) sky.update(dt, live);
@@ -1544,6 +1562,10 @@ async function boot() {
     measure();
     if (sky) sky.layout();
   });
+  // Bit can move without the page changing size, so his place is checked now and then, between frames.
+  setInterval(() => {
+    if (!document.hidden && finePointer.matches) measure();
+  }, 2000);
   // A click on open sky knocks on the gate. Anything that is a real control keeps its click.
   const openSky = (e) =>
     sky && state.jump === 0 && !e.target.closest("a,button,input,label,summary,video,dialog,.hull,.hud,#bridge");
