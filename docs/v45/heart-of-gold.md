@@ -76,3 +76,14 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - Earlier editions: V43 (through `src/v40/render-footer.ts`) and V39 add the note V44 already carried, with an underlined link to the current site; V37's note says an earlier front door rather than the previous one.
 - Audit: `npm run audit:site` passes at desktop and phone on the front door, two interactive rooms, a reading room, the workspace page, the off chart page and V43. V39's remaining finding (the focused skip link overlaps the mark) is in the archive as shipped.
 - Rollback for this round is `37b7aedaf9bb7f6eac0240469845b9aa383ed383`.
+
+## 45.7 · the ring answers a touch (Thu Dec 10, 2026)
+
+- Review: a nine category scorecard of 45.6 measured 8.9 of 10 with six categories under the 9.0 bar. This round takes its fix list and its wow moves.
+- Gate: `sky.js` gains `paintSpin`, `spinBy`, `spinHold`, `angleAt` and `pickLight`. The hoop turns about its own axis under a drag that begins on it, coasts, and springs back to rest so `TH0` and every anchor stay true. Ring labels hide while it is turned.
+- Lights: `lights()` keeps each light's place on the wall. `pickLight` projects them, skips the ones facing away, and returns the nearest within a reach that follows their apparent size. `main.js` shows `[data-light-tag]`: slot, count and state only.
+- Arrival: `openWorld` assigns `/rooms/<id>/interactive/` when the jump completes, if the page is served over http and is not marked `data-preview`. A `pageshow` handler restores the page after the back button.
+- Frame: `paintAnchors` pads the gate's frame by six percent of its width, keeps its readout under the header (`hudH + readoutH`), and on stacked pages stops it above the hero and marks it `.cut`. On a phone the readout drops its range line (`.rng`) and keeps two tight lines, so it clears the hoop's rim.
+- Wide: `layout()` measures `hullRight()` for the workshop and the last station and centres their models between the panels and `#bridge`.
+- Types: `tsconfig.v45.json` checks `src/v45` (JavaScript, `checkJs`) through `npm run check:v45:types`. The first run raised 23 findings; all are fixed with JSDoc types, none silenced. The build script is pinned by the release gates, so the check runs from a test in `tests/v45-heart-of-gold.test.mjs` (part of `npm run test:artifact`) instead. It is a lenient check: `noImplicitAny` and `strictNullChecks` are off.
+- Record: the observation of December 10, 2026 came from the fleet's public observation tool at 5:02 PM Central. Rollback for this round is `e7188336fb26bd8e9014cffec0323f926d228abc`.

@@ -149,6 +149,7 @@ function bus() {
 async function loadBuffers() {
   if (audio.loaded) return;
   audio.loaded = true;
+  /** @type {[string, () => Promise<Response>][]} */
   const files = [
     ["fold", () => fetch("/sfx/fold.wav")],
     ["warp", () => fetch("/sfx/warp.wav")],
@@ -254,7 +255,7 @@ const sfx = {
 async function setSound(on) {
   if (on) {
     try {
-      audio.ctx = audio.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      audio.ctx = audio.ctx || new (window.AudioContext || /** @type {any} */ (window).webkitAudioContext)();
       await audio.ctx.resume();
     } catch {
       toast("This browser would not start audio.");
@@ -663,8 +664,95 @@ const CODE_LABEL = { HOLD: "Held for a person", EVIDENCE: "Evidence required", Q
   }
   form.addEventListener("change", () => update(true));
   form.addEventListener("submit", (e) => e.preventDefault());
+  /*
+   * A postcard to send: the visitor's own route, drawn here on a card with the page's line. Nothing is fetched and
+   * nothing leaves the page until the visitor shares it through their own device.
+   */
+  function routeCard(input, r) {
+    const card = document.createElement("canvas");
+    card.width = 1200;
+    card.height = 630;
+    const g = card.getContext("2d"),
+      wash = g.createLinearGradient(0, 0, 1200, 630);
+    wash.addColorStop(0, "#05070c");
+    wash.addColorStop(1, "#0e1a36");
+    g.fillStyle = wash;
+    g.fillRect(0, 0, 1200, 630);
+    g.fillStyle = "rgba(226,230,238,0.5)";
+    for (let i = 0; i < 90; i++) g.fillRect((i * 337) % 1200, (i * 191) % 630, i % 7 ? 1.5 : 2.5, i % 7 ? 1.5 : 2.5);
+    // the gate: a dark hoop, its lit inner edge, and one light per container in the record, the stopped ones dark
+    g.save();
+    g.translate(955, 300);
+    g.rotate(-0.52);
+    g.scale(1, 0.64);
+    g.lineWidth = 30;
+    g.strokeStyle = "#141a29";
+    g.beginPath();
+    g.arc(0, 0, 232, 0, Math.PI * 2);
+    g.stroke();
+    g.lineWidth = 3;
+    g.strokeStyle = "rgba(226,230,238,0.8)";
+    g.beginPath();
+    g.arc(0, 0, 248, 0, Math.PI * 2);
+    g.stroke();
+    g.lineWidth = 9;
+    g.strokeStyle = "#4d8dff";
+    g.shadowColor = "#4d8dff";
+    g.shadowBlur = 34;
+    g.beginPath();
+    g.arc(0, 0, 214, -2.7, 0.6);
+    g.stroke();
+    g.shadowBlur = 0;
+    for (let i = 0; i < REC.containers[1]; i++) {
+      const a = 1.15 + i * 0.052;
+      g.fillStyle = DARK_CHIPS.has(i) ? "#ff3d55" : "#ffe9c2";
+      g.fillRect(Math.cos(a) * 232 - 4, Math.sin(a) * 232 - 6, 8, 12);
+    }
+    g.restore();
+    const asked = [cap(input.intent), input.privateData && "private information", input.sources && "sources required"]
+      .filter(Boolean)
+      .join(" · ");
+    g.fillStyle = "#d9b877";
+    g.font = '500 22px "JetBrains Mono", monospace';
+    g.fillText("CASHIO.US  ·  THE HELM", 70, 96);
+    g.fillStyle = "#9aa6bd";
+    g.font = '500 26px "Exo 2", sans-serif';
+    g.fillText(`I asked for: ${asked}`, 70, 196);
+    g.fillText("The helm chose:", 70, 262);
+    g.fillStyle = "#ffffff";
+    g.font = '700 84px "Oxanium", sans-serif';
+    g.fillText(r.lane, 70, 356);
+    g.fillStyle = "#e2e6ee";
+    g.font = '600 34px "Oxanium", sans-serif';
+    g.fillText("The machines can think.", 70, 470);
+    g.fillStyle = "#7fb0ff";
+    g.fillText("You still decide.", 70, 514);
+    g.fillStyle = "#9aa6bd";
+    g.font = '500 20px "JetBrains Mono", monospace';
+    g.fillText("Route your own at cashio.us", 70, 572);
+    return card;
+  }
   $("[data-share]").addEventListener("click", async () => {
-    const link = shareHref(read(), location.href);
+    const input = read(),
+      r = route(input),
+      link = shareHref(input, location.href),
+      title = "My route at the helm",
+      text = `I asked the helm at cashio.us to route a task. It chose: ${r.lane}.`;
+    try {
+      const blob = await new Promise((done) => routeCard(input, r).toBlob(done, "image/png"));
+      const file = blob && new File([blob], "cashio_route.png", { type: "image/png" });
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title, text, url: link });
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title, text, url: link });
+        return;
+      }
+    } catch (err) {
+      // closing the share sheet is an answer, not a failure
+      if (err && /** @type {any} */ (err).name === "AbortError") return;
+    }
     try {
       await navigator.clipboard.writeText(link);
       toast("Route link copied. It opens the helm on this decision.");
@@ -893,10 +981,24 @@ function showRoom() {
   bitCheer();
   sfx.land();
 }
+/*
+ * With motion on, the flight through the far gate ends inside the room itself. The arrival card stays for a visitor
+ * who has motion paused, and for a copy of the page that cannot leave itself (a preview, a saved file).
+ */
+const CAN_BOARD = location.protocol.startsWith("http") && !root.hasAttribute("data-preview");
+const warmed = new Set();
+function warmRoom(id) {
+  if (!CAN_BOARD || warmed.has(id)) return;
+  warmed.add(id);
+  document.head.append(
+    Object.assign(document.createElement("link"), { rel: "prefetch", href: `/rooms/${id}/interactive/` }),
+  );
+}
 function openWorld(id, from) {
   if (state.jumping || room.open) return;
   opener = from || document.activeElement;
   fillRoom(id);
+  warmRoom(id);
   if (!motionOn() || !G) {
     state.jump = 1;
     showRoom();
@@ -908,6 +1010,11 @@ function openWorld(id, from) {
   jumpTl = G.timeline({
     onComplete() {
       state.jumping = false;
+      if (CAN_BOARD) {
+        sfx.land();
+        location.assign(`/rooms/${id}/interactive/`);
+        return;
+      }
       showRoom();
       G.to(fold, { opacity: 0, duration: 0.9, ease: "power2.out" });
     },
@@ -944,6 +1051,7 @@ $$("[data-room-go]").forEach((b) =>
 $$(".world").forEach((card) => {
   const id = card.dataset.world;
   card.addEventListener("pointerenter", () => {
+    warmRoom(id);
     state.hoverWorld = id;
     if (sky) sky.dirty();
   });
@@ -952,6 +1060,7 @@ $$(".world").forEach((card) => {
     if (sky) sky.dirty();
   });
   card.addEventListener("focusin", () => {
+    warmRoom(id);
     state.hoverWorld = id;
     if (sky) sky.dirty();
   });
@@ -1044,8 +1153,10 @@ function improbable() {
 }
 $$("[data-improb]").forEach((b) =>
   b.addEventListener("click", () => {
-    const d = b.closest(".bit-panel");
+    const d = b.closest(".bit-panel"),
+      sheet = b.closest("dialog");
     if (d) bitPanel(false);
+    if (sheet && sheet.open) sheet.close();
     improbable();
   }),
 );
@@ -1078,7 +1189,7 @@ function goTo(id) {
     }
 }
 document.addEventListener("click", (e) => {
-  const a = e.target.closest('a[href^="#"]');
+  const a = /** @type {Element} */ (e.target).closest('a[href^="#"]');
   if (!a || a.hasAttribute("data-room-close")) return;
   const el = document.getElementById(a.getAttribute("href").slice(1));
   if (!el) return;
@@ -1343,7 +1454,7 @@ addEventListener("keydown", (e) => {
     e.preventDefault();
     return palette.open();
   }
-  const typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable]");
+  const typing = /** @type {Element} */ (e.target).closest("input,textarea,select,[contenteditable]");
   if (typing || e.metaKey || e.ctrlKey || e.altKey || !state.keys || $("dialog[open]")) return;
   if (e.key === "/") {
     e.preventDefault();
@@ -1357,7 +1468,8 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   addEventListener(
     "pointermove",
     (e) => {
-      const h = e.target.closest ? e.target.closest(".hull") : null;
+      const from = /** @type {Element} */ (e.target),
+        h = /** @type {HTMLElement | null} */ (from.closest ? from.closest(".hull") : null);
       if (lit && lit !== h) lit.classList.remove("lit-p");
       lit = h;
       if (!h) return;
@@ -1433,12 +1545,120 @@ async function boot() {
     if (sky) sky.layout();
   });
   // A click on open sky knocks on the gate. Anything that is a real control keeps its click.
-  addEventListener("click", (e) => {
-    if (!sky || state.jump > 0 || e.target.closest("a,button,input,label,summary,video,dialog,.hull,.hud,#bridge"))
+  const openSky = (e) =>
+    sky && state.jump === 0 && !e.target.closest("a,button,input,label,summary,video,dialog,.hull,.hud,#bridge");
+  /*
+   * Every light on the ring answers the pointer: the one under it flares and says what it is, a slot number and a state
+   * and nothing else. A drag on the hoop turns it; let go and it coasts, then settles where the record put its lights.
+   */
+  const tag = $("[data-light-tag]");
+  const LIGHTS = {
+    bays: ["Bay", "container running", "container stopped"],
+    hatches: ["Hatch", "virtual machine running", "virtual machine stopped"],
+    beacons: ["Beacon", "snapshot verified", "snapshot not verified"],
+  };
+  let tagTimer = 0,
+    drag = null,
+    dragged = false;
+  function showLight(found, hold = 0) {
+    clearTimeout(tagTimer);
+    tagTimer = 0;
+    if (!found) {
+      tag.classList.remove("on");
       return;
+    }
+    const [noun, lit, dark] = LIGHTS[found.set];
+    tag.textContent = `${noun} ${String(found.i + 1).padStart(2, "0")} of ${found.of} · ${found.lit ? lit : dark}`;
+    tag.classList.toggle("dark", !found.lit);
+    tag.style.transform = `translate3d(${Math.round(found.x)}px,${Math.round(found.y)}px,0)`;
+    // near the right edge the tag opens to the left of its light
+    tag.classList.toggle("flip", found.x + tag.offsetWidth + 28 > innerWidth);
+    tag.classList.add("on");
+    if (hold)
+      tagTimer = setTimeout(() => {
+        tagTimer = 0;
+        tag.classList.remove("on");
+        if (sky) sky.clearLight();
+      }, hold);
+  }
+  addEventListener("click", (e) => {
+    if (dragged || !openSky(e)) return;
     if (sky.pickHeart(e.clientX, e.clientY)) return improbable();
+    const light = sky.pickLight(e.clientX, e.clientY);
+    if (light) {
+      showLight(light, 2800);
+      sfx.lock();
+      return;
+    }
     const angle = sky.pick(e.clientX, e.clientY);
     if (angle !== null) knock(angle);
+  });
+  addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || state.station !== 0 || !motionOn() || !openSky(e)) return;
+    // The drag begins on the hoop itself, then follows the pointer anywhere on the hoop's plane.
+    if (sky.pick(e.clientX, e.clientY) === null) return;
+    const angle = sky.angleAt(e.clientX, e.clientY);
+    if (angle !== null) drag = { id: e.pointerId, angle, at: performance.now(), moved: 0, held: false };
+  });
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (drag && e.pointerId === drag.id && sky) {
+        const angle = sky.angleAt(e.clientX, e.clientY);
+        if (angle === null) return;
+        const raw = angle - drag.angle,
+          turn = Math.atan2(Math.sin(raw), Math.cos(raw)),
+          now = performance.now();
+        drag.moved += Math.abs(turn);
+        if (drag.moved > 0.05) {
+          if (!drag.held) {
+            drag.held = true;
+            sky.spinHold(true);
+            root.classList.add("turning");
+            showLight(null);
+          }
+          sky.spinBy(turn, (now - drag.at) / 1000);
+        }
+        drag.angle = angle;
+        drag.at = now;
+        return;
+      }
+      if (e.pointerType !== "mouse" || !sky) return;
+      if (openSky(e)) showLight(sky.pickLight(e.clientX, e.clientY));
+      else if (tag.classList.contains("on") && !tagTimer) {
+        showLight(null);
+        sky.clearLight();
+      }
+    },
+    { passive: true },
+  );
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.held) {
+      if (sky) sky.spinHold(false);
+      root.classList.remove("turning");
+      dragged = true;
+      setTimeout(() => {
+        dragged = false;
+      }, 60);
+      if (!bit.said.has("spin")) {
+        bit.said.add("spin");
+        bitSay("It spins. Let go and it remembers where every light belongs.");
+      }
+    }
+    drag = null;
+  };
+  addEventListener("pointerup", drop);
+  addEventListener("pointercancel", drop);
+  // Coming back from a room with the back button finds the page as it was left, not half way through the gate.
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    state.jump = 0;
+    state.jumping = false;
+    state.world = null;
+    root.classList.remove("in-room");
+    fold.style.opacity = "0";
+    if (sky) sky.dirty();
   });
   // The hero settles in once. Its resting state is the stylesheet's; this only plays toward it.
   if (G && motionOn() && scrollY < 40) {
@@ -1453,6 +1673,33 @@ async function boot() {
       clearProps: "all",
     });
   }
+  // Roll call: the count in the hero climbs as its bays come on, so the number is watched arriving, not just read.
+  const roll = $("[data-roll]");
+  if (roll && motionOn() && scrollY < 40) {
+    const total = REC.containers[1];
+    let lit = 0;
+    roll.textContent = "0";
+    for (let i = 0; i < total; i++)
+      setTimeout(
+        () => {
+          if (!DARK_CHIPS.has(i)) {
+            lit += 1;
+            if (audio.on) tone(540 + lit * 16, 0.05, "sine", 0.016);
+          }
+          roll.textContent = String(i === total - 1 ? REC.containers[0] : lit);
+          if (i === total - 1) roll.closest(".fleet-chip").classList.add("called");
+        },
+        1300 + i * 85,
+      );
+  }
+  // The best joke on the page should not stay a secret: after a quiet while at the gate, Bit points at the heart, once.
+  setTimeout(() => {
+    if (improbCount > 0 || state.station !== 0 || state.jump > 0 || document.hidden || !motionOn()) return;
+    const heartLabel = $('[data-a="heart"]');
+    heartLabel.classList.add("hint");
+    setTimeout(() => heartLabel.classList.remove("hint"), 9000);
+    bitSay("See the gold light in the gate? Press it. I will deny everything.");
+  }, 16000);
   let last = performance.now();
   if (G) {
     G.ticker.add((time, deltaMS) => {
@@ -1505,6 +1752,6 @@ async function boot() {
     measure();
     sky.layout();
   }
-  window.__cashio = { state, sky: () => sky, calls: () => (sky ? sky.info() : 0) };
+  /** @type {any} */ (window).__cashio = { state, sky: () => sky, calls: () => (sky ? sky.info() : 0) };
 }
 boot();

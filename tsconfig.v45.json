@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "types": ["vite/client"]
+  },
+  "include": ["src/v45", "src/vite-env.d.ts"]
+}

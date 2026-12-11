@@ -1,0 +1,81 @@
+{
+  "release": "V41 Eagle",
+  "revised": "2026-12-04",
+  "status": "dated-export",
+  "verified": "2026-12-04",
+  "verifiedLong": "December 4, 2026",
+  "expires": null,
+  "containers": {
+    "running": 19,
+    "documented": 21,
+    "stopped": 2,
+    "zeus": null,
+    "apollo": null
+  },
+  "virtualMachines": {
+    "running": 2,
+    "documented": 3,
+    "stopped": 1
+  },
+  "cluster": {
+    "version": null,
+    "hostsOnline": 2,
+    "quorate": true
+  },
+  "lanes": {
+    "public": null,
+    "privateCatalog": null
+  },
+  "routingVerified": null,
+  "scheduler": {
+    "enabled": null,
+    "definitions": null
+  },
+  "modelConfiguration": {
+    "contextWindow": null
+  },
+  "backup": {
+    "observedAtUtc": "2026-12-05T00:12:20+00:00",
+    "snapshotsListed": 298,
+    "latestChecked": 23,
+    "latestVerified": 23,
+    "restoredFiles": null,
+    "fullSystemRecovery": null
+  },
+  "law": "Quality picks the model. Cost only breaks a tie.",
+  "schemaVersion": 2,
+  "note": "Read only observation of December 4, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. It does not prove a restore, complete backup coverage or independent offsite recovery.",
+  "withheldReasons": {
+    "lanes.public": "No fresh inventory and execution record for public capability lanes was measured.",
+    "lanes.privateCatalog": "The private model catalog is withheld and is never added to public capability lanes.",
+    "routingVerified": "No new end to end routing test was run.",
+    "cluster.version": "Hypervisor identity and version are private.",
+    "containers.zeus": "Per host guest counts are private.",
+    "containers.apollo": "Per host guest counts are private.",
+    "scheduler.enabled": "The scheduler was not measured in this probe.",
+    "scheduler.definitions": "No fresh scheduler definition inventory was returned.",
+    "modelConfiguration.contextWindow": "No fresh model configuration measurement was made.",
+    "backup.restoredFiles": "No new restore rehearsal was run. Historical receipts retain their original dates in the archive.",
+    "backup.fullSystemRecovery": "Snapshot presence and integrity are not proof of recovery."
+  },
+  "provenance": {
+    "observedAtUtc": "2026-12-05T00:12:19+00:00",
+    "observedAtAmericaChicago": "2026-12-04T18:12:19-06:00",
+    "auditCollectedAtUtc": "2026-12-05T00:12:20+00:00",
+    "sourceProposalSha256": "4b8a88a97c7798c8b560fee6f47deb6731d5671b6f044722dc984ff7d6125c38",
+    "methods": {
+      "containers": "Counted running, stopped and documented container guests, templates excluded, from the cluster guest API.",
+      "virtualMachines": "Counted running, stopped and documented virtual machine guests, templates excluded, from the cluster guest API.",
+      "cluster": "Counted the cluster hosts that answered and read the cluster quorum flag from the cluster status API.",
+      "backups": "Read the total snapshot count and the latest snapshot verification state for each guest from the backup storage content API.",
+      "publication": "Public aggregates refreshed from read only observations. No fleet service was changed.",
+      "lanes": "Both counts remain withheld."
+    }
+  },
+  "archive": {
+    "url": "/evidence/status-2026-08-28.json",
+    "release": "V35 ALL TENS",
+    "fleetObserved": "2026-08-28",
+    "routingObserved": "2026-08-21"
+  }
+}

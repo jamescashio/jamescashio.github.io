@@ -1,5 +1,7 @@
 /* Helpers and the one state object shared by the page (main.js) and its sky (sky.js). */
+/** @type {(s: string, r?: ParentNode) => any} */
 export const $ = (s, r = document) => r.querySelector(s);
+/** @type {(s: string, r?: ParentNode) => any[]} */
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const root = document.documentElement;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

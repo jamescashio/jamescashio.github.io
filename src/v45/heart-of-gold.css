@@ -2853,3 +2853,174 @@ svg .pk.red {
     display: none;
   }
 }
+
+/* ---------- V45.7: the ring answers a touch, and the collisions are cleared ---------- */
+/* Wide only header chips keep the chip's own centring; the helper used to reset them to inline. */
+@media (min-width: 1500px) {
+  .chip-btn.only-wide {
+    display: inline-flex;
+  }
+}
+/* The frame around the gate stops above the headline on a stacked page; its lower corners go with it. */
+.marks.cut i {
+  opacity: 0;
+}
+.marks .tip {
+  color: var(--blue-text);
+}
+.marks .for-touch {
+  display: none;
+}
+@media (hover: none) {
+  .marks .for-mouse {
+    display: none;
+  }
+  .marks .for-touch {
+    display: inline;
+  }
+}
+/* On a phone the readout keeps two tight lines, so it sits under the header and clear of the hoop's rim. */
+@media (max-width: 759px) {
+  .marks .rng {
+    display: none;
+  }
+  .marks p {
+    line-height: 1.45;
+  }
+}
+/* A light on the ring names itself under the pointer: a slot and a state, nothing more. */
+.light-tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  margin: -2.5rem 0 0 0.9rem;
+  padding: 0.28rem 0.6rem;
+  font: 500 0.66rem/1.5 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffe9c2;
+  background: rgba(5, 7, 12, 0.92);
+  border: 1px solid rgba(255, 220, 160, 0.55);
+  opacity: 0;
+  transition: opacity 0.18s;
+  pointer-events: none;
+  will-change: transform;
+}
+.light-tag.on {
+  opacity: 1;
+}
+.light-tag.flip {
+  margin-left: -0.9rem;
+  translate: -100% 0;
+}
+.light-tag.dark {
+  color: var(--red-text);
+  border-color: rgba(255, 61, 85, 0.6);
+}
+html.clean .light-tag,
+html.in-room .light-tag {
+  visibility: hidden;
+}
+/* While the hoop is being turned the page does not select text under the drag. */
+html.turning {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* A sideways swipe at the gate reaches the page; up and down still scroll, and pinch still zooms. */
+.arrival {
+  touch-action: pan-y pinch-zoom;
+}
+/* Roll call: the count lands with a glow once the last bay has reported. */
+html.js[data-motion="on"] .fleet-chip.called [data-roll] {
+  animation: called 1.5s ease-out both;
+}
+@keyframes called {
+  0% {
+    color: #ffd58a;
+    text-shadow: 0 0 18px rgba(255, 213, 138, 0.95);
+  }
+  100% {
+    color: inherit;
+    text-shadow: none;
+  }
+}
+/* Bit points at the heart once, after a quiet while at the gate. */
+html.js[data-motion="on"] .anchor.hint b {
+  animation: hint 0.9s ease-in-out infinite alternate;
+}
+@keyframes hint {
+  to {
+    color: #fff;
+    text-shadow: 0 0 16px rgba(255, 213, 138, 0.95);
+  }
+}
+/*
+ * Bit's line arrives as a transmission under the header, over open sky, instead of over the page's own panels.
+ * On the bridge layout the Comms instrument already carries it.
+ */
+.bit-say {
+  top: calc(var(--hud-h) + 0.8rem);
+  bottom: auto;
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
+  transform: translateY(-8px);
+  border-left: 2px solid #d9b877;
+}
+.bit-say::before {
+  content: "Comms · Bit";
+  display: block;
+  margin-bottom: 0.15rem;
+  font: 500 0.6rem/1.6 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d9b877;
+}
+/* At the gate there is open sky beside Bit, so the line stays next to its speaker and clear of the gate's readout. */
+@media (min-width: 760px) {
+  body[data-here="arrival"] .bit-say {
+    top: auto;
+    bottom: 1.25rem;
+    right: 5.3rem;
+    max-width: min(19rem, calc(100vw - 6.6rem));
+  }
+}
+/* The Evidence introduction runs beside the ring's bright rim: it keeps its own measure and a soft dark edge. */
+#evidence .st-lede {
+  max-width: 34ch;
+  text-shadow:
+    0 1px 14px rgba(5, 7, 12, 0.95),
+    0 0 3px rgba(5, 7, 12, 0.9);
+}
+/* E.V.E. gets room for a whole answer on a desk. */
+@media (min-width: 1100px) {
+  .eve-log {
+    height: 15.5rem;
+  }
+}
+/* Phones: the main action sits on the first screen, Bit stands beside it, and each station opens on a shorter sky. */
+@media (max-width: 759px) {
+  .arrival .frame {
+    padding-top: 26vh;
+    padding-top: 26svh;
+  }
+  .station:not(.arrival) {
+    padding-top: calc(var(--hud-h) + 26vh);
+    padding-top: calc(var(--hud-h) + 26svh);
+  }
+  h1 {
+    font-size: 2.45rem;
+    margin: 0.6rem 0 0.9rem;
+  }
+  .hero .lede {
+    margin-bottom: 1.1rem;
+  }
+  .hero-cta .cta {
+    margin-right: 4.4rem;
+    padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+  }
+  .hero-cta .cta small {
+    display: none;
+  }
+}

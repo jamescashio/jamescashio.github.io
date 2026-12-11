@@ -614,13 +614,15 @@ void main(){
       }),
       count,
     );
+    const at = [];
     for (let i = 0; i < count; i++) {
       const [th, z] = place(i);
       core.setMatrixAt(i, wallMatrix(th, z, 0.02));
       halo.setMatrixAt(i, wallMatrix(th, z, 0.05));
+      at.push(onWall(th, z, 0.05));
     }
     gate.add(core, halo);
-    return { core, halo, count };
+    return { core, halo, count, at };
   };
   const bays = lights(REC.containers[1], 0.34, 0.22, (i) => [TH0 + (i - (REC.containers[1] - 1) / 2) * PITCH, 0.4]);
   const hatches = lights(REC.vms[1], 0.86, 0.3, (i) => [TH0 + (i - 1) * rad(8), -0.55]);
@@ -638,6 +640,9 @@ void main(){
     DARK = new THREE.Color(0.16, 0.03, 0.05),
     REDGLOW = new THREE.Color(0.5, 0.05, 0.1),
     OFF_LIGHT = new THREE.Color(0.02, 0.025, 0.04);
+  /* The light under the pointer, if any: it flares, and the page names it. */
+  const hot = { set: null, i: -1 };
+  const isHot = (set, i) => hot.set === set && hot.i === i;
   /* The lights come on in order when the page arrives: bays first, then hatches, then the beacons. */
   function paintFleet(t, boot) {
     const find = state.find,
@@ -651,7 +656,7 @@ void main(){
     const party = (c, i, n) => (im > 0.02 ? c.lerp(colB.setHSL((i / n + t * 0.45) % 1, 0.95, 0.6), im) : c);
     for (let i = 0; i < bays.count; i++) {
       const lit = DARK_BAYS.has(i) ? 0 : 1,
-        boost = find === "bays" ? 0.6 + pulse * 0.8 : 1,
+        boost = (find === "bays" ? 0.6 + pulse * 0.8 : 1) * (isHot("bays", i) ? 2.6 : 1),
         on = wake(boot * 30 - i);
       if (!on) {
         bays.core.setColorAt(i, OFF_LIGHT);
@@ -664,7 +669,9 @@ void main(){
         party(
           colA
             .copy(lit ? WARM : REDGLOW)
-            .multiplyScalar(lit ? (0.4 * boost + ev * 0.2) * on : 0.4 + (find === "bays" ? pulse : 0)),
+            .multiplyScalar(
+              lit ? (0.4 * boost + ev * 0.2) * on : 0.4 + (find === "bays" ? pulse : 0) + (isHot("bays", i) ? 1.5 : 0),
+            ),
           i,
           bays.count,
         ),
@@ -672,7 +679,7 @@ void main(){
     }
     for (let i = 0; i < hatches.count; i++) {
       const lit = !DARK_HATCHES.has(i),
-        boost = find === "hatches" ? 0.6 + pulse * 0.9 : 1,
+        boost = (find === "hatches" ? 0.6 + pulse * 0.9 : 1) * (isHot("hatches", i) ? 2.2 : 1),
         on = wake(boot * 30 - 22 - i * 1.5);
       if (!on) {
         hatches.core.setColorAt(i, OFF_LIGHT);
@@ -696,7 +703,10 @@ void main(){
         beacons.halo.setColorAt(i, party(colA.copy(REDGLOW).multiplyScalar(0.3 * on), i, beacons.count));
         continue;
       }
-      const tw = (find === "beacons" ? 0.7 + pulse : 0.55 + 0.45 * Math.sin(t * 1.8 + i * 0.9)) * on;
+      const tw =
+        (find === "beacons" ? 0.7 + pulse : 0.55 + 0.45 * Math.sin(t * 1.8 + i * 0.9)) *
+        on *
+        (isHot("beacons", i) ? 2.4 : 1);
       beacons.core.setColorAt(i, party(colA.copy(GREEN).multiplyScalar(tw), i, beacons.count));
       beacons.halo.setColorAt(i, party(colA.copy(GREEN).multiplyScalar(tw * 0.6), i, beacons.count));
     }
@@ -725,7 +735,7 @@ void main(){
     const color = new THREE.Color(WORLDS[id].color),
       r = def.r;
     const grp = new THREE.Group();
-    grp.position.set(...def.at);
+    grp.position.fromArray(def.at);
     scene.add(grp);
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -1157,7 +1167,11 @@ void main(){
     JUMP_LOOK = FG.clone().addScaledVector(JDIR, 90);
   let OFF = WAY.map(() => [0, 0]),
     FOV = 42,
-    stacked = false;
+    stacked = false,
+    sceneRight = innerWidth,
+    hudH = 68,
+    readoutH = 40,
+    heroDocTop = 0;
   const cam = { pos: new V3(), look: new V3(), off: [0, 0], fov: 42 };
   const _p = new V3(),
     _l = new V3(),
@@ -1206,8 +1220,15 @@ void main(){
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const fr = $("#arrival .frame").getBoundingClientRect();
-    const sceneRight = state.mode === "wide" ? $("#bridge").getBoundingClientRect().left - 24 : w;
-    const ox = (contentRight) => (contentRight + sceneRight) / 2 / w - 0.5;
+    const wide = state.mode === "wide";
+    sceneRight = wide ? $("#bridge").getBoundingClientRect().left - 24 : w;
+    hudH = $(".hud").getBoundingClientRect().height;
+    readoutH = $("[data-marks] p").offsetHeight;
+    heroDocTop = $(".hero").getBoundingClientRect().top + scrollY;
+    // On a wide screen a station's models sit in the open sky between its panels and the bridge, never behind either.
+    const hullRight = (id) => Math.max(fr.left, ...$$(`#${id} .hull`).map((el) => el.getBoundingClientRect().right));
+    // `room` keeps space on the bridge side for labels that hang to the right of a model.
+    const ox = (contentRight, room = 0) => (contentRight + sceneRight - room) / 2 / w - 0.5;
     const heroRight = $(".hero").getBoundingClientRect().right,
       splitRight = fr.left + fr.width * (7 / 12);
     stacked = state.mode === "phone" || state.mode === "tablet";
@@ -1227,10 +1248,10 @@ void main(){
         [ox(heroRight), -0.01],
         [0, 0],
         [ox(splitRight), 0],
-        [0.3, -0.22],
+        wide ? [ox(hullRight("workshop"), 150), -0.1] : [0.3, -0.22],
         [ox(fr.left + fr.width * 0.72), -0.02],
         [ox(splitRight), 0.02],
-        [0.36, -0.22],
+        wide ? [ox(hullRight("doug")), -0.12] : [0.36, -0.22],
       ];
     const frac = { phone: 0.72, tablet: 0.56, desk: 0.44, wide: 0.27 }[state.mode];
     WAY[2].look.set(13, stacked ? 4.2 : 1.5, -84);
@@ -1242,10 +1263,38 @@ void main(){
     dirty = true;
   }
 
+  /* ---- the hoop turns under a drag: it coasts, then settles back exactly where the record put its lights ---- */
+  const TAU = Math.PI * 2;
+  let spinAngle = 0,
+    spinVel = 0,
+    spinHeld = false;
+  const spinOff = () => spinAngle - Math.round(spinAngle / TAU) * TAU;
+  function paintSpin(dt, live) {
+    if (!live) {
+      spinAngle = 0;
+      spinVel = 0;
+    } else if (!spinHeld) {
+      spinVel *= Math.exp(-1.5 * dt);
+      spinAngle += spinVel * dt;
+      if (Math.abs(spinVel) < 0.6) {
+        const rest = Math.round(spinAngle / TAU) * TAU;
+        spinAngle += (rest - spinAngle) * (1 - Math.exp(-3.4 * dt));
+        if (Math.abs(rest - spinAngle) < 0.0006 && Math.abs(spinVel) < 0.02) {
+          spinAngle = 0;
+          spinVel = 0;
+        }
+      }
+    }
+    gate.rotation.z = spinAngle;
+  }
+
   /* ---- labels that follow things in the sky ---- */
+  const RING_LABELS = new Set(["bays", "bays-hero", "hatches", "beacons"]);
   const anchorEls = Object.fromEntries($$(".anchor").map((el) => [el.dataset.a, el]));
+  /** @type {Record<string, [import("three").Vector3, (p: number) => boolean, boolean?]>} */
   const ANCH = {
-    bays: [onWall(TH0 + rad(15), 0.4, 3.2), (p) => p < 0.42 || (p > 4.6 && p < 5.55)],
+    bays: [onWall(TH0 + rad(15), 0.4, 3.2), (p) => p > 4.6 && p < 5.55],
+    "bays-hero": [onWall(TH0 + rad(15), 0.4, 3.2), (p) => p < 0.42],
     heart: [new V3(-1.5, 0.1, 0), (p) => p < 0.3 && state.improbK === 0 && heart.visible, true],
     hatches: [onWall(TH0 + rad(3), 0.4, 3.2), (p) => p > 4.7 && p < 5.5],
     beacons: [onWall(TH0 + rad(34), 1.08, 2.2), (p) => p > 4.7 && p < 5.5],
@@ -1275,7 +1324,8 @@ void main(){
   function paintAnchors(dt) {
     const w = innerWidth,
       h = innerHeight,
-      show = !root.classList.contains("clean") && state.jump < 0.05;
+      show = !root.classList.contains("clean") && state.jump < 0.05,
+      ringStill = Math.abs(spinOff()) < 0.03;
     for (const [id, [pos, when, left]] of Object.entries(ANCH)) {
       const el = anchorEls[id];
       if (!el) continue;
@@ -1283,10 +1333,18 @@ void main(){
       const x = (_v.x * 0.5 + 0.5) * w,
         y = (-_v.y * 0.5 + 0.5) * h;
       const on =
-        show && _v.z < 1 && when(state.p) && x > 8 && x < w - 60 && y > 70 && y < (stacked ? h * 0.37 : h - 30);
+        show &&
+        _v.z < 1 &&
+        when(state.p) &&
+        (ringStill || !RING_LABELS.has(id)) &&
+        x > 8 &&
+        x < sceneRight - 60 &&
+        y > 70 &&
+        y < (stacked ? h * 0.37 : h - 30);
       el.classList.toggle("on", on);
       if (on) {
-        const flip = !!left || x + (el._w || (el._w = el.offsetWidth)) + 14 > w;
+        // A label that would run under the bridge rail hangs to the left of its anchor instead.
+        const flip = !!left || x + (el._w || (el._w = el.offsetWidth)) + 14 > sceneRight;
         el.classList.toggle("flip", flip);
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)${flip ? " translateX(-100%)" : ""}`;
       }
@@ -1309,10 +1367,15 @@ void main(){
     const on = show && front && state.p < 0.5 && x1 - x0 < w * 1.2;
     marks.classList.toggle("on", on);
     if (on) {
-      const pad = 14;
-      marks.style.transform = `translate3d(${(x0 - pad).toFixed(1)}px,${(y0 - pad).toFixed(1)}px,0)`;
+      // The frame clears the hoop's outer wall, its readout clears the header, and on a stacked page it stops above the headline.
+      const pad = Math.max(14, (x1 - x0) * 0.06),
+        top = Math.max(y0 - pad, hudH + readoutH + (stacked ? 18 : 22)),
+        floor = stacked ? heroDocTop - scrollY - 12 : h - 10,
+        bottom = Math.min(y1 + pad, floor);
+      marks.classList.toggle("cut", bottom < y1 + pad - 1);
+      marks.style.transform = `translate3d(${(x0 - pad).toFixed(1)}px,${top.toFixed(1)}px,0)`;
       marks.style.width = `${(x1 - x0 + pad * 2).toFixed(1)}px`;
-      marks.style.height = `${(y1 - y0 + pad * 2).toFixed(1)}px`;
+      marks.style.height = `${Math.max(40, bottom - top).toFixed(1)}px`;
     }
     hudClock += dt;
     const range = camera.position.length() * 0.171;
@@ -1347,6 +1410,13 @@ void main(){
     const hit = raycaster.intersectObject(proxy, false)[0];
     return hit ? Math.atan2(hit.point.y, hit.point.x) : null;
   }
+  /* Where a pointer falls on the plane of the hoop, as an angle about its axis: a drag reads this to turn it. */
+  const gatePlane = new THREE.Plane(new V3(0, 0, 1), 0);
+  function angleAt(clientX, clientY) {
+    ndc.set((clientX / innerWidth) * 2 - 1, -(clientY / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.ray.intersectPlane(gatePlane, _v) ? Math.atan2(_v.y, _v.x) : null;
+  }
   function pickHeart(clientX, clientY) {
     if (!heart.visible || camera.position.length() < 6) return false;
     _v.set(0, 0, 0).project(camera);
@@ -1356,6 +1426,54 @@ void main(){
     _l.set(0, 1.1, 0).project(camera);
     const reach = Math.max(30, Math.abs((-_l.y * 0.5 + 0.5) * innerHeight - y));
     return Math.hypot(clientX - x, clientY - y) < reach;
+  }
+
+  /* Which light is under the pointer: a bay, a hatch or a rim beacon, and whether the record lit it. */
+  /** @type {[string, { count: number, at: import("three").Vector3[] }, Set<number>][]} */
+  const LIGHT_SETS = [
+    ["bays", bays, DARK_BAYS],
+    ["hatches", hatches, DARK_HATCHES],
+    ["beacons", beacons, DARK_BEACONS],
+  ];
+  const _n = new V3();
+  function setHot(found) {
+    const set = found ? found.set : null,
+      i = found ? found.i : -1;
+    if (hot.set !== set || hot.i !== i) {
+      hot.set = set;
+      hot.i = i;
+      dirty = true;
+    }
+    return found;
+  }
+  function pickLight(clientX, clientY) {
+    if (Math.abs(spinOff()) > 0.03 || state.jump > 0.05) return setHot(null);
+    const w = innerWidth,
+      h = innerHeight;
+    let best = null,
+      bestD = 1e9;
+    for (const [name, set, darkSet] of LIGHT_SETS)
+      for (let i = 0; i < set.count; i++) {
+        const at = set.at[i];
+        // a light on the far side of the hoop faces away from the camera
+        if (_n.set(at.x, at.y, 0).dot(_l.subVectors(camera.position, at)) <= 0) continue;
+        _v.copy(at).project(camera);
+        if (_v.z > 1) continue;
+        const x = (_v.x * 0.5 + 0.5) * w,
+          y = (-_v.y * 0.5 + 0.5) * h,
+          d = Math.hypot(clientX - x, clientY - y);
+        if (d < bestD) {
+          bestD = d;
+          best = { set: name, i, of: set.count, lit: !darkSet.has(i), x, y };
+        }
+      }
+    if (!best) return setHot(null);
+    // reach follows how large the lights look from here: generous close up, forgiving from far away
+    const list = LIGHT_SETS.find(([name]) => name === best.set)[1].at,
+      next = list[best.i + 1] || list[best.i - 1];
+    _v.copy(next).project(camera);
+    const pitch = Math.hypot((_v.x * 0.5 + 0.5) * w - best.x, (-_v.y * 0.5 + 0.5) * h - best.y);
+    return setHot(bestD < clamp(pitch * 0.8, 12, 46) ? best : null);
   }
 
   /* ---- one frame ---- */
@@ -1377,6 +1495,8 @@ void main(){
       spin += dt * im;
     } else bootT = 99;
     const boot = clamp((bootT - 0.5) / 2.6, 0, 1);
+    state.boot = boot;
+    paintSpin(dt, live);
     camAt(state.p);
     _f.subVectors(cam.look, cam.pos).normalize();
     _r.crossVectors(_f, UP).normalize();
@@ -1432,10 +1552,10 @@ void main(){
     } else touch.z = 0;
     const k = 1 - state.energy,
       ka = state.knockAngle;
-    for (const [s, dir] of [
+    for (const [s, dir] of /** @type {[import("three").Sprite, number][]} */ ([
       [knockA, 1],
       [knockB, -1],
-    ]) {
+    ])) {
       const a = ka + dir * k * Math.PI;
       s.position.set(((R0 + R1) / 2) * Math.cos(a), ((R0 + R1) / 2) * Math.sin(a), D / 2 + 0.2);
       s.material.opacity = state.energy > 0.02 ? Math.min(1, state.energy * 1.6) : 0;
@@ -1486,8 +1606,9 @@ void main(){
     const i = Math.min(Math.floor(clamp(state.p, 0, 6)), 5),
       f = clamp(state.p, 0, 6) - i;
     const jt = state.jump > 0.6 && hot ? clamp((state.jump - 0.6) * 2.5, 0, 1) : 0;
-    scene.background.copy(BG);
-    if (jt) scene.background.lerp(bgTint.copy(worlds[hot].color).multiplyScalar(0.16), jt);
+    const backdrop = /** @type {import("three").Color} */ (scene.background);
+    backdrop.copy(BG);
+    if (jt) backdrop.lerp(bgTint.copy(worlds[hot].color).multiplyScalar(0.16), jt);
     const A0 = DOME_TINT[i],
       A1 = DOME_TINT[i + 1];
     domeMat.uniforms.uTint.value.set(mix(A0[0], A1[0], f), mix(A0[1], A1[1], f), mix(A0[2], A1[2], f));
@@ -1579,11 +1700,28 @@ void main(){
     onLost();
   });
   layout();
+  // Where the browser can compile in parallel, every material is compiled once, off the first frames, so a station's
+  // objects do not stall the scroll the first time they draw.
+  if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile"))
+    renderer.compileAsync(scene, camera).catch(() => {});
   return {
     update,
     layout,
     pick,
     pickHeart,
+    pickLight,
+    angleAt,
+    clearLight: () => setHot(null),
+    spinHold(on) {
+      spinHeld = on;
+      if (on) spinVel = 0;
+    },
+    spinBy(angle, dt) {
+      spinAngle += angle;
+      if (dt > 0) spinVel = clamp(spinVel * 0.55 + (angle / dt) * 0.45, -16, 16);
+      dirty = true;
+    },
+    spinning: () => Math.abs(spinOff()) > 0.03 || Math.abs(spinVel) > 0.05,
     dirty() {
       dirty = true;
     },

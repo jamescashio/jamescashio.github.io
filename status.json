@@ -1,14 +1,14 @@
 {
   "release": "V41 Eagle",
-  "revised": "2026-12-04",
+  "revised": "2026-12-10",
   "status": "dated-export",
-  "verified": "2026-12-04",
-  "verifiedLong": "December 4, 2026",
+  "verified": "2026-12-10",
+  "verifiedLong": "December 10, 2026",
   "expires": null,
   "containers": {
-    "running": 19,
+    "running": 20,
     "documented": 21,
-    "stopped": 2,
+    "stopped": 1,
     "zeus": null,
     "apollo": null
   },
@@ -35,8 +35,8 @@
     "contextWindow": null
   },
   "backup": {
-    "observedAtUtc": "2026-12-05T00:12:20+00:00",
-    "snapshotsListed": 298,
+    "observedAtUtc": "2026-12-10T23:02:49+00:00",
+    "snapshotsListed": 301,
     "latestChecked": 23,
     "latestVerified": 23,
     "restoredFiles": null,
@@ -44,7 +44,7 @@
   },
   "law": "Quality picks the model. Cost only breaks a tie.",
   "schemaVersion": 2,
-  "note": "Read only observation of December 4, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. It does not prove a restore, complete backup coverage or independent offsite recovery.",
+  "note": "Read only observation of December 10, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. It does not prove a restore, complete backup coverage or independent offsite recovery.",
   "withheldReasons": {
     "lanes.public": "No fresh inventory and execution record for public capability lanes was measured.",
     "lanes.privateCatalog": "The private model catalog is withheld and is never added to public capability lanes.",
@@ -59,10 +59,10 @@
     "backup.fullSystemRecovery": "Snapshot presence and integrity are not proof of recovery."
   },
   "provenance": {
-    "observedAtUtc": "2026-12-05T00:12:19+00:00",
-    "observedAtAmericaChicago": "2026-12-04T18:12:19-06:00",
-    "auditCollectedAtUtc": "2026-12-05T00:12:20+00:00",
-    "sourceProposalSha256": "4b8a88a97c7798c8b560fee6f47deb6731d5671b6f044722dc984ff7d6125c38",
+    "observedAtUtc": "2026-12-10T23:02:49+00:00",
+    "observedAtAmericaChicago": "2026-12-10T17:02:49-06:00",
+    "auditCollectedAtUtc": "2026-12-10T23:02:59+00:00",
+    "sourceProposalSha256": "b5a3cc46d86b2de20893209a31274e7efb4b7200ef860c5eb4814066679c9107",
     "methods": {
       "containers": "Counted running, stopped and documented container guests, templates excluded, from the cluster guest API.",
       "virtualMachines": "Counted running, stopped and documented virtual machine guests, templates excluded, from the cluster guest API.",
