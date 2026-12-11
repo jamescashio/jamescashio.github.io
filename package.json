@@ -1,11 +1,12 @@
 {
   "name": "cashio-us",
   "private": true,
-  "version": "45.6.0",
+  "version": "45.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && tsc -p tsconfig.helios.json && vite build && node --import tsx scripts/prerender.mts && node --import tsx scripts/prerender-odyssey.mts && node --import tsx scripts/prerender-helios.mts && node --import tsx scripts/prerender-rooms.mts && node --import tsx scripts/prerender-v40.mts && node scripts/secure-storm.mjs dist/storm/index.html dist/storm/index.html",
+    "check:v45:types": "tsc -p tsconfig.v45.json",
     "check:layout": "npm run build && npm run check:layout:runtime",
     "check:layout:runtime": "node scripts/check_layout_runtime.mjs",
     "check:layout:runtime:pinned": "node scripts/check_layout_runtime.mjs --expected-browser-major=147",

@@ -312,14 +312,14 @@ test("current status and release surfaces omit raw route identifiers and unprobe
     ].sort(),
   );
   assert.deepEqual(status.cluster, { version: null, hostsOnline: 2, quorate: true });
-  assert.deepEqual(status.containers, { running: 19, documented: 21, stopped: 2, zeus: null, apollo: null });
+  assert.deepEqual(status.containers, { running: 20, documented: 21, stopped: 1, zeus: null, apollo: null });
   assert.deepEqual(status.virtualMachines, { running: 2, documented: 3, stopped: 1 });
   assert.deepEqual(status.scheduler, { enabled: null, definitions: null });
   assert.deepEqual(status.modelConfiguration, { contextWindow: null });
   assert.equal(status.backup.latestChecked, 23);
   assert.equal(status.backup.latestVerified, 23);
   assert.equal(status.backup.restoredFiles, null);
-  // Quorum was measured on December 4, 2026, so it carries no withheld reason any more.
+  // Quorum was measured again on December 10, 2026, so it carries no withheld reason any more.
   assert.equal(status.withheldReasons["cluster.quorate"], undefined);
   assert.deepEqual(status.lanes, { public: null, privateCatalog: null });
   for (const surface of [JSON.stringify(status), releaseBody]) {

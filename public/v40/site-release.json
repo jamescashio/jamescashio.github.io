@@ -1,13 +1,13 @@
 {
-  "experienceVersion": "45.6.0",
-  "releaseId": "heart-of-gold-45.6.0-20261206",
+  "experienceVersion": "45.7.0",
+  "releaseId": "heart-of-gold-45.7.0-20261210",
   "releaseName": "HEART OF GOLD",
   "visualEdition": "Heart of Gold",
   "presentation": {
     "name": "Heart of Gold",
     "subtitle": "Human in command",
     "revision": "The front door is one flight under a live sky: the ring carries the dated record in its lights, the gate has a heart, the improbability drive is one press away, and the screening room opens on the recut trailer, where the heart of gold engages and Bit answers only yes or no.",
-    "preparedDate": "2026-12-06"
+    "preparedDate": "2026-12-10"
   },
   "entry": "/",
   "status": "released",
@@ -21,11 +21,11 @@
   "rollbackCommit": "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b",
   "evidenceSnapshot": {
     "url": "/status.json",
-    "fleetObserved": "2026-12-04",
+    "fleetObserved": "2026-12-10",
     "routingObserved": null
   },
   "statement": "V45 Heart of Gold rebuilds the front door as one flight through a live sky in the platinum cAshIo identity: the ring around the gate carries the dated record in its lights, the gate has a heart that beats and can be pressed, and the screening room opens with House Cashio: Heart of Gold, a new trailer filmed in this page's own sky with voices and sound effects made with ElevenLabs. The sky is generative artwork. The helm, E.V.E. and Bit are scripted browser experiences that send no requests. Observation records and historical releases retain their original dates, versions and limits.",
-  "updatedDate": "2026-12-06",
+  "updatedDate": "2026-12-10",
   "previousRelease": {
     "version": "44.5.0",
     "name": "Navigator",

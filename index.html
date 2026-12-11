@@ -59,14 +59,17 @@
       <div class="marks" data-marks>
         <i></i><i></i><i></i><i></i>
         <p>
-          <b>Transit gate</b> <em data-lock>Acquiring</em><br />Range <span data-range>6.4</span> km · Closing
-          <span data-closing>0</span> m/s
+          <b>Transit gate</b> <em data-lock>Acquiring</em><br /><span class="rng"
+            >Range <span data-range>6.4</span> km · Closing <span data-closing>0</span> m/s<br /></span
+          ><span class="tip for-mouse">Drag to spin · click to knock</span
+          ><span class="tip for-touch">Swipe to spin · tap to knock</span>
         </p>
       </div>
       <div class="anchor keep" data-a="bays">
         <b>{{status.containers.running}} of {{status.containers.documented}} bays lit</b
         ><small>Containers · record of {{status.verifiedDay}}</small>
       </div>
+      <div class="anchor keep" data-a="bays-hero"><b>The bays</b><small>One light per container</small></div>
       <div class="anchor gold" data-a="heart"><b>Heart of Gold</b><small>Press the heart</small></div>
       <div class="anchor" data-a="hatches">
         <b>{{status.virtualMachines.running}} of {{status.virtualMachines.documented}} hatches lit</b
@@ -210,7 +213,10 @@
             </div>
             <a class="fleet-chip" href="#evidence">
               <span class="bays" aria-hidden="true"></span>
-              <b>The ring is the fleet. {{status.containers.running}} of {{status.containers.documented}} bays lit.</b>
+              <b
+                >The ring is the fleet. <span data-roll>{{status.containers.running}}</span> of
+                {{status.containers.documented}} bays lit.</b
+              >
               <small
                 >Record of <span data-rec-day>{{status.verifiedDay}}</span><span data-rec-age-sep hidden> · </span
                 ><span data-rec-age></span> · See the evidence</small
@@ -324,10 +330,14 @@
                 <li>
                   <button type="button" data-film-pick="ram" aria-current="true">
                     <span class="th"
-                      ><img src="/v45/thumb-so-long.webp" alt="" width="480" height="270" loading="lazy" /><b
-                        aria-hidden="true"
-                        >New</b
-                      ></span
+                      ><img
+                        src="/v45/thumb-so-long.webp"
+                        alt=""
+                        width="480"
+                        height="270"
+                        loading="lazy"
+                        decoding="async"
+                      /><b aria-hidden="true">New</b></span
                     ><span
                       ><strong>So Long, and Thanks for All the RAM</strong
                       ><small>New film · How the lab got built · Two minutes</small></span
@@ -337,10 +347,14 @@
                 <li>
                   <a href="https://www.youtube.com/watch?v=QyvmhInRoDw" rel="noopener"
                     ><span class="th"
-                      ><img src="/v45/thumb-sovereign.webp" alt="" width="480" height="270" loading="lazy" /><b
-                        aria-hidden="true"
-                        >▶ YouTube</b
-                      ></span
+                      ><img
+                        src="/v45/thumb-sovereign.webp"
+                        alt=""
+                        width="480"
+                        height="270"
+                        loading="lazy"
+                        decoding="async"
+                      /><b aria-hidden="true">▶ YouTube</b></span
                     ><span
                       ><strong>The Sovereign</strong
                       ><small>One man. Several providers. No remaining hobbies. Two minutes, on YouTube ↗</small></span
@@ -350,10 +364,14 @@
                 <li>
                   <a href="https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg" rel="noopener"
                     ><span class="th"
-                      ><img src="/v45/thumb-arms-atlas.webp" alt="" width="480" height="270" loading="lazy" /><b
-                        aria-hidden="true"
-                        >106 sheets</b
-                      ></span
+                      ><img
+                        src="/v45/thumb-arms-atlas.webp"
+                        alt=""
+                        width="480"
+                        height="270"
+                        loading="lazy"
+                        decoding="async"
+                      /><b aria-hidden="true">106 sheets</b></span
                     ><span
                       ><strong>Cashio Arms Atlas</strong
                       ><small>General arrangement drawings at one scale, each with a live 3D model ↗</small></span
@@ -363,10 +381,14 @@
                 <li>
                   <a href="https://roadster-studio.hotsaucecashio.chatgpt.site/" rel="noopener"
                     ><span class="th"
-                      ><img src="/v45/thumb-roadster.webp" alt="" width="480" height="270" loading="lazy" /><b
-                        aria-hidden="true"
-                        >Interactive</b
-                      ></span
+                      ><img
+                        src="/v45/thumb-roadster.webp"
+                        alt=""
+                        width="480"
+                        height="270"
+                        loading="lazy"
+                        decoding="async"
+                      /><b aria-hidden="true">Interactive</b></span
                     ><span
                       ><strong>Roadster Studio</strong
                       ><small
@@ -400,7 +422,14 @@
             <div>
               <ul class="worlds">
                 <li class="world hull" data-world="starship">
-                  <img src="/v40/thumbs/room-starship-640.webp" alt="" width="640" height="360" loading="lazy" />
+                  <img
+                    src="/v40/thumbs/room-starship-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div class="body">
                     <p class="kicker">Systems you can fly</p>
                     <h3>Starship lab</h3>
@@ -414,7 +443,14 @@
                   </div>
                 </li>
                 <li class="world hull" data-world="principles">
-                  <img src="/v40/thumbs/room-principles-640.webp" alt="" width="640" height="360" loading="lazy" />
+                  <img
+                    src="/v40/thumbs/room-principles-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div class="body">
                     <p class="kicker">Ideas you can turn</p>
                     <h3>Principles engine</h3>
@@ -434,6 +470,7 @@
                     width="640"
                     height="360"
                     loading="lazy"
+                    decoding="async"
                   />
                   <div class="body">
                     <p class="kicker">Room for wonder</p>
@@ -448,7 +485,14 @@
                   </div>
                 </li>
                 <li class="world hull" data-world="heritage">
-                  <img src="/v40/thumbs/room-heritage-640.webp" alt="" width="640" height="360" loading="lazy" />
+                  <img
+                    src="/v40/thumbs/room-heritage-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div class="body">
                     <p class="kicker">Test pilot thinking</p>
                     <h3>Flight heritage</h3>
@@ -470,6 +514,7 @@
                     width="960"
                     height="540"
                     loading="lazy"
+                    decoding="async"
                   /><b aria-hidden="true">Preview · opens the full studio ↗</b></span
                 >
                 <div>
@@ -489,6 +534,7 @@
                     width="960"
                     height="540"
                     loading="lazy"
+                    decoding="async"
                   /><b aria-hidden="true">Preview · opens the full atlas ↗</b></span
                 >
                 <div>
@@ -725,7 +771,8 @@
             <p class="kicker">The dated record</p>
             <h2 id="evidence-title">Trust has a timestamp.</h2>
             <p class="st-lede">
-              The ring outside is the record. Every lit bay is a container that was running when it was counted.
+              The ring outside is the record. Every lit bay is a container, a small server with one job, that was
+              running when it was counted. Point at any light and it tells you what it is.
             </p>
           </header>
           <div class="split">
@@ -829,14 +876,18 @@
             <h2 id="doug-title">A workbench for the things I keep wondering about.</h2>
           </header>
           <div class="doug-grid">
-            <div class="bio">
+            <div class="bio" itemscope itemtype="https://schema.org/Person">
+              <meta itemprop="name" content="Doug Cashio" />
+              <meta itemprop="url" content="https://cashio.us/" />
               <div class="me">
                 <img
                   src="/v44/doug-320.webp"
+                  itemprop="image"
                   alt="Doug Cashio, arms crossed, in a light blue shirt."
                   width="320"
                   height="320"
                   loading="lazy"
+                  decoding="async"
                 />
                 <p><b>Doug Cashio</b><span class="label">In IT since 1996</span></p>
               </div>
@@ -845,14 +896,20 @@
                 Doom. I still like systems I can take apart, explain and put back together.
               </p>
               <p>
-                By day, I’m a Principal Solutions Consultant helping managed service providers deliver security and
-                cloud services, with more than twenty years in cybersecurity. After hours, that curiosity meets
-                aviation, science fiction and the pleasure of making something work.
+                By day, I’m a <span itemprop="jobTitle">Principal Solutions Consultant</span> helping managed service
+                providers deliver security and cloud services, with more than twenty years in cybersecurity. After
+                hours, that curiosity meets aviation, science fiction and the pleasure of making something work.
               </p>
               <p class="links">
-                <a class="chip-btn" href="https://www.linkedin.com/in/dougcashio/" rel="noopener">LinkedIn</a
-                ><a class="chip-btn" href="https://github.com/jamescashio" rel="noopener">GitHub · @jamescashio</a
-                ><a class="chip-btn" href="https://www.credly.com/users/james-cashio/badges/credly" rel="noopener"
+                <a class="chip-btn" href="https://www.linkedin.com/in/dougcashio/" rel="noopener" itemprop="sameAs"
+                  >LinkedIn</a
+                ><a class="chip-btn" href="https://github.com/jamescashio" rel="noopener" itemprop="sameAs"
+                  >GitHub · @jamescashio</a
+                ><a
+                  class="chip-btn"
+                  href="https://www.credly.com/users/james-cashio/badges/credly"
+                  rel="noopener"
+                  itemprop="sameAs"
                   >Credly · @james-cashio</a
                 >
               </p>
@@ -998,6 +1055,7 @@
                   width="840"
                   height="387"
                   loading="lazy"
+                  decoding="async"
                 />
                 <h2>Don’t panic. Say hello.</h2>
                 <p>
@@ -1014,9 +1072,16 @@
               </div>
               <div class="log hull">
                 <p class="kicker">Ship’s log</p>
-                <h3>Six releases in November. The seventh has a heart of gold.</h3>
+                <h3>Six releases in November. Then the gate grew a heart, and now it spins.</h3>
                 <ol>
                   <li class="now">
+                    <time>Thu Dec 10, 2026</time
+                    ><span
+                      ><b>V45.7 Heart of Gold</b> · The gate turns under a drag, every light on the ring answers a
+                      touch, a world card lands you inside its room and the record is today’s.</span
+                    >
+                  </li>
+                  <li class="">
                     <time>Sun Dec 6, 2026</time
                     ><span
                       ><b>V45.6 Heart of Gold</b> · One look everywhere: the Studios worlds, the workspace and the off
@@ -1205,6 +1270,7 @@
       <canvas width="176" height="176" data-bit-face aria-hidden="true"></canvas>
     </button>
     <p class="bit-say" data-bit-say aria-hidden="true"></p>
+    <p class="light-tag" data-light-tag aria-hidden="true"></p>
     <div class="bit-panel hull" data-bit-panel role="dialog" aria-labelledby="bit-title" hidden>
       <div class="bp-head">
         <canvas width="144" height="144" data-bit-portrait aria-hidden="true"></canvas>
@@ -1260,6 +1326,7 @@
             aria-label="Text size: Standard. Press for Large."
           >
             Text size</button
+          ><button type="button" class="chip-btn gold" data-improb>Improbability drive</button
           ><button type="button" class="chip-btn solid" data-close-dialog>Close</button>
         </p>
       </div>

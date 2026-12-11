@@ -2,6 +2,7 @@
 // The browser half is tests/v45-runtime.test.mjs (npm run test:v45).
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { access, readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -54,8 +55,8 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.6.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.6.0-20261206");
+  assert.equal(pkg.version, "45.7.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.7.0-20261210");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -431,4 +432,66 @@ test("the workspace page, the off chart page and the scenes over a room wear the
   assert.match(faces, /font-family: Oxanium;[^}]*oxanium-latin-variable\.woff2/);
   assert.match(faces, /font-family: Exo;[^}]*exo2-500\.woff2/);
   assert.match(await read("src/v40/room-scenes.ts"), /link\.href = "\/v45\/room-faces\.css\?v=1"/);
+});
+
+test("45.7: the ring answers a touch, a world card lands in its room, and the profile is described for machines", async () => {
+  const [sky, main, css, page] = await Promise.all([
+    read("src/v45/sky.js"),
+    read("src/v45/main.js"),
+    read("src/v45/heart-of-gold.css"),
+    read("dist/index.html"),
+  ]);
+  // The hoop turns under a drag and always comes back to rest, so the record's lights keep their places.
+  for (const name of ["pickLight", "angleAt", "spinBy", "spinHold", "spinning"])
+    assert.match(sky, new RegExp(`\\b${name}\\b`), `the sky offers ${name}`);
+  assert.match(sky, /Math\.round\(spinAngle \/ TAU\) \* TAU/, "a turned hoop settles on a whole turn");
+  assert.match(sky, /RING_LABELS\.has\(id\)/, "labels fixed to the ring hide while it is turned");
+  // A light names a slot and a state, never a guest.
+  assert.match(main, /bays: \["Bay", "container running", "container stopped"\]/);
+  const doc = new JSDOM(page).window.document;
+  assert.equal(doc.querySelectorAll("[data-light-tag][aria-hidden='true']").length, 1);
+  assert.equal(doc.querySelectorAll('.anchor[data-a="bays-hero"]').length, 1);
+  assert.equal(
+    doc.querySelector("[data-roll]").textContent,
+    String(JSON.parse(await read("status.json")).containers.running),
+  );
+  // The flight ends in the room only where the page can leave itself; the arrival card remains otherwise.
+  assert.match(
+    main,
+    /const CAN_BOARD = location\.protocol\.startsWith\("http"\) && !root\.hasAttribute\("data-preview"\)/,
+  );
+  assert.match(main, /location\.assign\(`\/rooms\/\$\{id\}\/interactive\/`\)/);
+  assert.match(main, /addEventListener\("pageshow"/, "the back button finds the page as it was left");
+  assert.match(
+    main,
+    /if \(!e\.persisted \|\| room\.open\) return;/,
+    "a visitor who left from the arrival card comes back to that card",
+  );
+  // The route card is drawn on a canvas and shared as a file; the page still carries no data image.
+  assert.match(main, /toBlob\(done, "image\/png"\)/);
+  assert.doesNotMatch(main, /toDataURL|data:image/);
+  // The live page's own JavaScript has a type check of its own (npm run check:v45:types).
+  assert.equal(JSON.parse(await read("package.json")).scripts["check:v45:types"], "tsc -p tsconfig.v45.json");
+  assert.deepEqual(JSON.parse(await read("tsconfig.v45.json")).include, ["src/v45", "src/vite-env.d.ts"]);
+  // Wide only header chips keep the chip's own centring.
+  assert.match(css, /\.chip-btn\.only-wide \{\s*display: inline-flex;/);
+  // Person structured data, with the public profiles as sameAs.
+  const person = doc.querySelector('[itemscope][itemtype="https://schema.org/Person"]');
+  assert.ok(person, "the profile is a schema.org Person");
+  assert.equal(person.querySelector('meta[itemprop="name"]').getAttribute("content"), "Doug Cashio");
+  assert.equal(person.querySelectorAll('a[itemprop="sameAs"]').length, 3);
+  assert.equal(person.querySelector('[itemprop="jobTitle"]').textContent, "Principal Solutions Consultant");
+});
+
+test("45.7: the front door's own JavaScript passes its type check", async () => {
+  // The build script is pinned by the release gates, so the check runs here, inside the gate chain, instead.
+  const result = await new Promise((resolve) =>
+    execFile(
+      process.execPath,
+      [path.join(root, "node_modules/typescript/bin/tsc"), "-p", "tsconfig.v45.json"],
+      { cwd: root },
+      (error, stdout, stderr) => resolve({ code: error ? (error.code ?? 1) : 0, out: `${stdout}${stderr}` }),
+    ),
+  );
+  assert.equal(result.code, 0, result.out);
 });
