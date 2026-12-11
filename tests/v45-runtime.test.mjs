@@ -629,6 +629,37 @@ test("the ring answers the keyboard: the heart can be pressed, and every light c
   await expect(name).toHaveText(new RegExp(`^Hatch 01 of ${status.virtualMachines.documented} · virtual machine `));
   await expect(page.locator("[data-light-story]")).toBeHidden();
 });
+test("a record with no story for its dark bay still lets every light be read", async (t) => {
+  // The story belongs to one dated record, and the record refresh takes it off the page when the record changes. The
+  // card used to assume it was there. Here it is taken out before the page's own scripts run, as a refresh leaves it.
+  const page = await visit(t, {
+    motion: "reduce",
+    init: () =>
+      document.addEventListener("readystatechange", () => {
+        if (document.readyState === "interactive") document.querySelector("[data-light-story]")?.remove();
+      }),
+  });
+  await expect(page.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
+  await expect(page.locator("[data-light-story]")).toHaveCount(0);
+  const name = page.locator("[data-light-name]");
+  await page.locator('[data-light-step="1"]').focus();
+  for (let i = 1; i <= status.containers.documented; i++) {
+    await page.keyboard.press("ArrowRight");
+    await expect(name).toHaveText(
+      new RegExp(
+        `^Bay ${String(i).padStart(2, "0")} of ${status.containers.documented} · container (running|stopped)$`,
+      ),
+    );
+  }
+  if (status.containers.stopped > 0) {
+    await page.locator("[data-light-dark]").click();
+    await expect(name).toHaveText(/· container stopped$/);
+    // With no story to tell, the card says the plain state, and says nothing more aloud.
+    await expect(page.locator("[data-light-about]")).toHaveText("Stopped when the record was taken.");
+    await expect(page.locator("[data-light-say]")).toHaveText("");
+  }
+});
+
 test("the lights can be read with no sky at all: the card is the record's, not the picture's", async (t) => {
   // Without WebGL the still picture stands in for the sky. What each light is must still be there to read.
   const page = await visit(t, {

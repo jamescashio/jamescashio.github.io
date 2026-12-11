@@ -64,7 +64,8 @@ export function dropHover() {
 /*
  * The same lights, one at a time, for the keys and for anyone who wants to read them in order: a card in the record
  * steps through a set, says the slot and the state aloud, and flares the light on the ring when it is in view. The
- * dark bay tells its story here, and only while the story still belongs to the record on the page.
+ * dark bay tells its story here, and only while the story still belongs to the record on the page. A record refresh
+ * takes a story that no longer belongs off the page, so there may be none: the card says the plain state instead.
  */
 const card = $("[data-light-card]"),
   cardName = $("[data-light-name]"),
@@ -84,8 +85,8 @@ export function dockLight(found) {
   const [noun, lit, dark] = LIGHTS[found.set];
   docked = { set: found.set, i: found.i };
   cardName.textContent = `${noun} ${String(found.i + 1).padStart(2, "0")} of ${found.of} · ${found.lit ? lit : dark}`;
-  const told = found.set === "bays" && !found.lit && story.dataset.forRecord === REC.iso;
-  story.hidden = !told;
+  const told = !!story && found.set === "bays" && !found.lit && story.dataset.forRecord === REC.iso;
+  if (story) story.hidden = !told;
   // A paragraph that appears is seen and not heard. The story is said once from the card, then the copy is cleared
   // so that it is not read twice by someone reading down the page.
   clearTimeout(sayTimer);
