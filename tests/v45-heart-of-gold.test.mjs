@@ -462,6 +462,11 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
   );
   assert.match(main, /location\.assign\(`\/rooms\/\$\{id\}\/interactive\/`\)/);
   assert.match(main, /addEventListener\("pageshow"/, "the back button finds the page as it was left");
+  assert.match(
+    main,
+    /if \(!e\.persisted \|\| room\.open\) return;/,
+    "a visitor who left from the arrival card comes back to that card",
+  );
   // The route card is drawn on a canvas and shared as a file; the page still carries no data image.
   assert.match(main, /toBlob\(done, "image\/png"\)/);
   assert.doesNotMatch(main, /toDataURL|data:image/);

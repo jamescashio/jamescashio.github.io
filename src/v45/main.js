@@ -1651,8 +1651,9 @@ async function boot() {
   addEventListener("pointerup", drop);
   addEventListener("pointercancel", drop);
   // Coming back from a room with the back button finds the page as it was left, not half way through the gate.
+  // A visitor who left from the arrival card comes back to that card, so an open card keeps its state.
   addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
+    if (!e.persisted || room.open) return;
     state.jump = 0;
     state.jumping = false;
     state.world = null;
