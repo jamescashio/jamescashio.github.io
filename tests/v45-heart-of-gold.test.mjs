@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { access, readFile, stat } from "node:fs/promises";
+import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { JSDOM } from "jsdom";
@@ -18,6 +18,22 @@ const exists = (p) =>
     () => false,
   );
 const page = async () => new JSDOM(await read("dist/index.html")).window.document;
+/** The front door's stylesheet as one text: heart-of-gold.css names its parts in order, and this reads them in. */
+async function readCss() {
+  const index = await read("src/v45/heart-of-gold.css");
+  const parts = [...index.matchAll(/@import "\.\/(css\/[\w.-]+\.css)";/g)].map((m) => m[1]);
+  assert.ok(parts.length > 10, "the stylesheet names its parts");
+  assert.deepEqual(
+    parts,
+    (await readdir(path.join(root, "src/v45/css"))).sort().map((name) => `css/${name}`),
+  );
+  return (await Promise.all(parts.map((part) => read(`src/v45/${part}`)))).join("\n");
+}
+/** Every script of the front door, by name, so a new module is checked the day it is added. */
+async function readScripts() {
+  const names = (await readdir(path.join(root, "src/v45"))).filter((name) => name.endsWith(".js")).sort();
+  return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await read(`src/v45/${name}`)])));
+}
 const record = (document) => JSON.parse(document.querySelector("#rec").dataset.record);
 
 test("Heart of Gold is the front door: its own title, indexed at the root, seven stations in order", async () => {
@@ -155,8 +171,12 @@ test("the page keeps the strict policy: its own files only, no inline script, st
 });
 
 test("the source fetches only its own sound files and loads its libraries from the build, not a CDN", async () => {
-  const sources = await Promise.all(["main.js", "sky.js", "util.js"].map((f) => read(`src/v45/${f}`)));
-  const all = sources.join("\n");
+  // Every script of the front door is read, not a list of them: a module added later is held to the same rule.
+  const scripts = await readScripts();
+  for (const name of ["main.js", "sky.js", "util.js", "sound.js", "pace.js", "ride.js"])
+    assert.ok(name in scripts, `${name} is one of the front door's scripts`);
+  const sources = [scripts["main.js"], scripts["sky.js"]];
+  const all = Object.values(scripts).join("\n");
   const targets = [...all.matchAll(/fetch\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
   assert.deepEqual(targets.sort(), [
     "/sfx/fold.wav",
@@ -385,12 +405,9 @@ test("one text size setting serves the front door, the rooms, the workspace page
     await read("src/branding/cashio-tokens.css"),
     /\[data-text-size="larger"\][^}]*--cashio-text-scale: 1\.25/,
   );
+  assert.match(await readCss(), /font-size: calc\(clamp\([^;]*\* var\(--cashio-text-scale, 1\)\)/);
   assert.match(
-    await read("src/v45/heart-of-gold.css"),
-    /font-size: calc\(clamp\([^;]*\* var\(--cashio-text-scale, 1\)\)/,
-  );
-  assert.match(
-    await read("src/v45/heart-of-gold.css"),
+    await readCss(),
     /:root\[data-text-size\] :is\(\.hud, \.room-bar\) \{[^}]*zoom:/,
     "the header keeps its size",
   );
@@ -456,7 +473,7 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
   const [sky, main, css, page] = await Promise.all([
     read("src/v45/sky.js"),
     read("src/v45/main.js"),
-    read("src/v45/heart-of-gold.css"),
+    readCss(),
     read("dist/index.html"),
   ]);
   // The hoop turns under a drag and always comes back to rest, so the record's lights keep their places.
@@ -504,9 +521,16 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
   // The route card is drawn on a canvas and shared as a file; the page still carries no data image.
   assert.match(main, /toBlob\(done, "image\/png"\)/);
   assert.doesNotMatch(main, /toDataURL|data:image/);
-  // The live page's own JavaScript has a type check of its own (npm run check:v45:types).
-  assert.equal(JSON.parse(await read("package.json")).scripts["check:v45:types"], "tsc -p tsconfig.v45.json");
+  // The live page's own JavaScript has a type check of its own (npm run check:v45:types), and the modules written
+  // since are held to the strict one as well.
+  assert.equal(
+    JSON.parse(await read("package.json")).scripts["check:v45:types"],
+    "tsc -p tsconfig.v45.json && tsc -p tsconfig.v45.strict.json",
+  );
   assert.deepEqual(JSON.parse(await read("tsconfig.v45.json")).include, ["src/v45", "src/vite-env.d.ts"]);
+  const strict = JSON.parse(await read("tsconfig.v45.strict.json"));
+  assert.equal(strict.compilerOptions.strict, true);
+  assert.deepEqual(strict.include, ["src/v45/pace.js", "src/v45/ride.js", "src/v45/sound.js"]);
   // Wide only header chips keep the chip's own centring.
   assert.match(css, /\.chip-btn\.only-wide \{\s*display: inline-flex;/);
   // Person structured data, with the public profiles as sameAs.
@@ -564,7 +588,7 @@ test("45.7: a frame reads no layout, and writes each moving value on the one ele
   assert.match(main, /if \(e\.persisted\) measure\(\)/);
   assert.doesNotMatch(main, /setInterval\(\(\) => \{\s*if \([^)]*\) measure\(\)/);
   // The three rules still take their values from the elements that now carry them.
-  const css = await read("src/v45/heart-of-gold.css");
+  const css = await readCss();
   assert.match(css, /\.progress \{[^}]*scaleX\(var\(--p, 0\)\)/);
   assert.match(css, /\.rail \.ship \{[^}]*var\(--rail, 0\)/);
   assert.match(css, /#scrim::after \{[^}]*opacity: var\(--veil, 0\)/);

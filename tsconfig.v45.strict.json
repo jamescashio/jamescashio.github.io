@@ -6,5 +6,5 @@
     "strict": true,
     "types": ["vite/client"]
   },
-  "include": ["src/v45/pace.js"]
+  "include": ["src/v45/pace.js", "src/v45/ride.js", "src/v45/sound.js"]
 }

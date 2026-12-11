@@ -4,6 +4,7 @@
    ============================================================ */
 import { $, $$, root, clamp, mix, smooth, state, darkSlots, sendLeg, BAY_ORDER, HATCH_ORDER } from "./util.js";
 import { STEPS, createPace } from "./pace.js";
+import { windowOfSky } from "./ride.js";
 
 export function webglAvailable() {
   try {
@@ -1235,10 +1236,9 @@ void main(){
       .addScaledVector(b, t * t * t);
   }
   /*
-   * On a stacked page each station opens with a window of sky for its model, and the model lives in that window: it
-   * comes up the screen with it, rests while the heading is at the top, and leaves with it when the page moves on. It
-   * never waits behind the words. `ride` is how far down the screen the sky sits, in screens, read from the scroll.
-   * `winTop` and `winTall` are the window that is on the screen now, in pixels: labels and worlds keep inside it.
+   * On a stacked page a station's model lives in its window of sky; ride.js works out where that window is. `ride` is
+   * how far down the screen the sky sits, in screens. `winTop` and `winTall` are the window on the screen now, in
+   * pixels: labels and worlds keep inside it.
    */
   let ride = 0,
     viewH = 1,
@@ -1248,27 +1248,10 @@ void main(){
     winH = [];
   function rideAt() {
     if (!stacked) return 0;
-    const tops = state.tops,
-      y = state.y,
-      n = tops.length - 1;
-    let i = 0;
-    while (i < n && y >= tops[i + 1]) i++;
-    // The next station's window counts from the moment it comes into view; until then the window is this station's.
-    const k = i < n && tops[i + 1] - y < viewH * 1.05 ? i + 1 : i;
-    winTop = tops[k] - y;
-    winTall = k ? (winH[k] || viewH * 0.33) + viewH * 0.04 : Math.min(viewH * 0.37, heroDocTop - 14);
-    // The flight out through the gate has the whole first screen: the gate does not ride.
-    if (!i) return 0;
-    const gone = (winH[i] || viewH * 0.33) / viewH + 0.05,
-      leave = Math.max((tops[i] - y) / viewH, -gone);
-    if (i === n) return leave;
-    const arrive = Math.min((tops[i + 1] - y) / viewH, 1.05);
-    // Between the two, with neither window on the screen, the sky crosses from one to the other unseen.
-    const a = tops[i] + gone * viewH,
-      b = tops[i + 1] - 1.05 * viewH,
-      lo = Math.min(a, b),
-      hi = Math.max(a, b) + 1;
-    return mix(leave, arrive, smooth(clamp((y - lo) / (hi - lo), 0, 1)));
+    const now = windowOfSky({ tops: state.tops, y: state.y, tall: viewH, windows: winH, gateTall: heroDocTop });
+    winTop = now.top;
+    winTall = now.tall;
+    return now.ride;
   }
   /* On a stacked page a world shows only while it stands inside the window, clear of the heading below it. */
   const outsideWindow = (y, rpx) => y + rpx * 0.8 > winTop + winTall - viewH * 0.03 || y + rpx < winTop;

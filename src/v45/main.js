@@ -10,6 +10,7 @@ import { decodeRoute, route, shareHref } from "../v44/route.ts";
 import { $, $$, root, clamp, mix, state, darkSlots, sendLeg, BAY_ORDER } from "./util.js";
 import { createSky } from "./sky.js";
 import { drawBit } from "./bit-draw.js";
+import { audio, loadBuffers, playBuf, sfx, tone } from "./sound.js";
 import "./heart-of-gold.css";
 
 root.classList.add("js");
@@ -130,131 +131,7 @@ function setMotion(on, save = true) {
   if (sky) sky.dirty();
 }
 
-/* ---------- sound: effects only, by invitation, never a hum ---------- */
-const audio = { ctx: null, out: null, on: false, buf: {}, loaded: false, welcomed: false };
-// One bus for every cue: a gentle limiter, so a voice line and its tones together never clip.
-function bus() {
-  if (audio.out || !audio.ctx) return audio.out || audio.ctx?.destination;
-  try {
-    const c = audio.ctx.createDynamicsCompressor();
-    c.threshold.value = -12;
-    c.knee.value = 8;
-    c.ratio.value = 6;
-    c.attack.value = 0.003;
-    c.release.value = 0.22;
-    c.connect(audio.ctx.destination);
-    audio.out = c;
-  } catch {
-    audio.out = audio.ctx.destination;
-  }
-  return audio.out;
-}
-async function loadBuffers() {
-  if (audio.loaded) return;
-  audio.loaded = true;
-  /** @type {[string, () => Promise<Response>][]} */
-  const files = [
-    ["fold", () => fetch("/sfx/fold.wav")],
-    ["warp", () => fetch("/sfx/warp.wav")],
-    ["welcome", () => fetch("/sfx/v45/welcome.mp3")],
-    ["improb", () => fetch("/sfx/v45/improbable.mp3")],
-    ["normal", () => fetch("/sfx/v45/normal.mp3")],
-    ["meow", () => fetch("/sfx/v45/meow.mp3")],
-    ["console-lock", () => fetch("/sfx/v45/console-lock.mp3")],
-    ["console-route", () => fetch("/sfx/v45/console-route.mp3")],
-  ];
-  for (const [name, load] of files) {
-    try {
-      const data = await (await load()).arrayBuffer();
-      audio.buf[name] = await audio.ctx.decodeAudioData(data);
-    } catch {
-      /* the synth covers a missing file */
-    }
-  }
-}
-function tone(freq, dur = 0.09, type = "sine", gain = 0.05, slide = 0, delay = 0) {
-  if (!audio.on || !audio.ctx) return;
-  try {
-    const t = audio.ctx.currentTime + delay;
-    const o = audio.ctx.createOscillator(),
-      g = audio.ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(bus());
-    o.start(t);
-    o.stop(t + dur + 0.03);
-  } catch {
-    /* sound is a nicety; a refusal changes nothing else */
-  }
-}
-function playBuf(name, gain = 0.5) {
-  const b = audio.buf[name];
-  if (!audio.on || !audio.ctx || !b) return false;
-  try {
-    const s = audio.ctx.createBufferSource(),
-      g = audio.ctx.createGain();
-    s.buffer = b;
-    g.gain.value = gain;
-    s.connect(g).connect(bus());
-    s.start();
-  } catch {
-    return false;
-  }
-  return true;
-}
-const sfx = {
-  lock() {
-    if (playBuf("console-lock", 0.7)) return;
-    tone(660, 0.07, "sine", 0.04);
-    tone(990, 0.1, "sine", 0.035, 0, 0.07);
-  },
-  tap() {
-    tone(520, 0.05, "triangle", 0.035);
-  },
-  route() {
-    if (playBuf("console-route", 0.7)) return;
-    tone(740, 0.06, "sine", 0.04);
-    tone(1110, 0.08, "sine", 0.03, 0, 0.05);
-  },
-  hold() {
-    tone(196, 0.28, "square", 0.022, 0.8);
-  },
-  knock() {
-    tone(392, 0.7, "sine", 0.07, 0.5);
-    tone(784, 0.5, "triangle", 0.025, 0.5, 0.01);
-  },
-  jump() {
-    if (!playBuf("fold", 0.78)) tone(120, 1.6, "sawtooth", 0.03, 6);
-  },
-  land() {
-    if (!playBuf("warp", 0.4)) tone(880, 0.5, "sine", 0.04, 0.4);
-  },
-  tick(i = 0) {
-    tone(1180 + i * 22, 0.035, "triangle", 0.018);
-  },
-  meow() {
-    if (!playBuf("meow", 0.8)) {
-      tone(700, 0.18, "triangle", 0.04, 0.5);
-      tone(520, 0.3, "triangle", 0.035, -0.4, 0.16);
-    }
-  },
-  improb() {
-    const voiced = playBuf("improb", 0.95);
-    [262, 294, 330, 370, 415, 466, 523, 587, 659, 740, 831, 932, 1047].forEach((f, i) =>
-      tone(f, 0.24, i % 2 ? "triangle" : "sine", voiced ? 0.011 : 0.03, 1.03, 0.9 + i * 0.3),
-    );
-  },
-  normal() {
-    tone(523, 0.12, "sine", 0.045);
-    tone(784, 0.2, "sine", 0.04, 0, 0.1);
-    tone(1047, 0.4, "sine", 0.035, 0, 0.22);
-    playBuf("normal", 0.95);
-  },
-};
+/* ---------- sound: the engine is sound.js; this is the switch, and the one time it is offered ---------- */
 /*
  * Sound is offered once, the first time someone touches the gate with it off: Bit asks, and takes the answer for good.
  * The switch in the header stays the way to change one's mind. A visitor who has already used it is never asked.
