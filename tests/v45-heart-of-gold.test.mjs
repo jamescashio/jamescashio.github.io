@@ -34,6 +34,39 @@ async function readScripts() {
   const names = (await readdir(path.join(root, "src/v45"))).filter((name) => name.endsWith(".js")).sort();
   return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await read(`src/v45/${name}`)])));
 }
+/**
+ * The page's own code as one text, in the order main.js loads it. main.js is the frame and the boot, and each part of
+ * the page has a file beside it, so a rule about the page is a rule about all of them. The list is checked against
+ * main.js itself: a part added later cannot be left out, and the order cannot drift.
+ */
+const PAGE = [
+  "shell",
+  "record",
+  "bit",
+  "motion",
+  "eve",
+  "helm",
+  "evidence",
+  "send",
+  "cinema",
+  "rooms",
+  "gate",
+  "nav",
+  "palette",
+  "input",
+];
+async function readPage() {
+  const main = await read("src/v45/main.js");
+  const loaded = [...main.matchAll(/^(?:import|\} from|import \{[^}]*\} from) "\.\/([\w-]+)\.js";$/gm)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual(
+    loaded.filter((name) => !["util", "sky", "sound"].includes(name)),
+    PAGE,
+    "main.js loads every part of the page, in this order",
+  );
+  return [...(await Promise.all(PAGE.map((part) => read(`src/v45/${part}.js`)))), main].join("\n");
+}
 const record = (document) => JSON.parse(document.querySelector("#rec").dataset.record);
 
 test("Heart of Gold is the front door: its own title, indexed at the root, seven stations in order", async () => {
@@ -173,9 +206,17 @@ test("the page keeps the strict policy: its own files only, no inline script, st
 test("the source fetches only its own sound files and loads its libraries from the build, not a CDN", async () => {
   // Every script of the front door is read, not a list of them: a module added later is held to the same rule.
   const scripts = await readScripts();
-  for (const name of ["main.js", "sky.js", "util.js", "sound.js", "pace.js", "ride.js"])
+  for (const name of [
+    "main.js",
+    "sky.js",
+    "util.js",
+    "sound.js",
+    "pace.js",
+    "ride.js",
+    ...PAGE.map((part) => `${part}.js`),
+  ])
     assert.ok(name in scripts, `${name} is one of the front door's scripts`);
-  const sources = [scripts["main.js"], scripts["sky.js"]];
+  const sources = [await readPage(), scripts["sky.js"]];
   const all = Object.values(scripts).join("\n");
   const targets = [...all.matchAll(/fetch\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
   assert.deepEqual(targets.sort(), [
@@ -358,7 +399,7 @@ test("the four rooms wear the front door's look, and Bit keeps each interactive 
   assert.match(main, /setupRoomBit\(id, motion\);/);
   assert.match(bit, /import \{ drawBit \} from "\.\/bit-draw\.js";/, "the rooms draw the front door's Bit");
   assert.match(
-    await read("src/v45/main.js"),
+    await read("src/v45/bit.js"),
     /import \{ drawBit \} from "\.\/bit-draw\.js";/,
     "the front door draws the same Bit",
   );
@@ -472,7 +513,7 @@ test("the workspace page, the off chart page and the scenes over a room wear the
 test("45.7: the ring answers a touch, a world card lands in its room, and the profile is described for machines", async () => {
   const [sky, main, css, page] = await Promise.all([
     read("src/v45/sky.js"),
-    read("src/v45/main.js"),
+    readPage(),
     readCss(),
     read("dist/index.html"),
   ]);
@@ -555,7 +596,7 @@ test("45.7: the front door's own JavaScript passes its type check", async () => 
 });
 
 test("45.7: a frame reads no layout, and writes each moving value on the one element that uses it", async () => {
-  const main = await read("src/v45/main.js");
+  const main = await readPage();
   const between = (from, to) => main.slice(main.indexOf(from), main.indexOf(to, main.indexOf(from)));
   const frame = between("function frame(dtRaw) {", "async function boot() {");
   const bitTick = between("function bitTick(dt, t) {", "function bitPanel(");
