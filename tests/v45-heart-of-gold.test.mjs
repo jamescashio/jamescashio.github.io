@@ -495,3 +495,43 @@ test("45.7: the front door's own JavaScript passes its type check", async () => 
   );
   assert.equal(result.code, 0, result.out);
 });
+
+test("45.7: a frame reads no layout, and writes each moving value on the one element that uses it", async () => {
+  const main = await read("src/v45/main.js");
+  const between = (from, to) => main.slice(main.indexOf(from), main.indexOf(to, main.indexOf(from)));
+  const frame = between("function frame(dtRaw) {", "async function boot() {");
+  const bitTick = between("function bitTick(dt, t) {", "function bitPanel(");
+  assert.ok(frame.length > 400 && bitTick.length > 400, "both functions were found");
+  // A layout read inside a frame, after that frame has written a style, makes the browser restyle the page on the spot.
+  for (const [name, body] of [
+    ["frame", frame],
+    ["bitTick", bitTick],
+  ])
+    assert.doesNotMatch(
+      body,
+      /getBoundingClientRect|scrollHeight|offsetWidth|offsetHeight|offsetTop|getComputedStyle|matchMedia\(/,
+      `${name} reads no layout`,
+    );
+  // A custom property on the root restyles every element of the page, so none is written there per frame.
+  assert.doesNotMatch(main, /root\.style\.setProperty\("--(p|rail|veil)"/);
+  assert.match(frame, /progressBar\.style\.setProperty\("--p"/);
+  assert.match(frame, /railShip\.style\.setProperty\("--rail"/);
+  assert.match(frame, /scrim\.style\.setProperty\("--veil"/);
+  // The reads the frame needs are taken in measure(), when the page's size can have changed.
+  const measure = between("function measure() {", "function progressAt(");
+  assert.match(measure, /root\.scrollHeight - innerHeight/);
+  assert.match(measure, /bit\.btn\.getBoundingClientRect\(\)/);
+  // The page is measured when something that can move a measurement changes, on every kind of device, never on a timer.
+  assert.match(
+    main,
+    /for \(const el of \[document\.body, \$\("main"\), bit\.btn, \.\.\.sections\]\) if \(el\) sized\.observe\(el\)/,
+  );
+  assert.match(main, /visualViewport\.addEventListener\("resize", \(\) => measure\(\)\)/);
+  assert.match(main, /if \(e\.persisted\) measure\(\)/);
+  assert.doesNotMatch(main, /setInterval\(\(\) => \{\s*if \([^)]*\) measure\(\)/);
+  // The three rules still take their values from the elements that now carry them.
+  const css = await read("src/v45/heart-of-gold.css");
+  assert.match(css, /\.progress \{[^}]*scaleX\(var\(--p, 0\)\)/);
+  assert.match(css, /\.rail \.ship \{[^}]*var\(--rail, 0\)/);
+  assert.match(css, /#scrim::after \{[^}]*opacity: var\(--veil, 0\)/);
+});
