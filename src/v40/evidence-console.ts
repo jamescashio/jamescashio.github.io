@@ -1,5 +1,13 @@
 import type { PageHost } from "./page-model.ts";
-import { snapshot, observedDate, fleetSummary, backupSummary } from "./evidence.ts";
+import {
+  snapshot,
+  observedDate,
+  fleetSummary,
+  backupSummary,
+  restoreSaid,
+  localModelHeadline,
+  localModelSaid,
+} from "./evidence.ts";
 
 export function eve(this: PageHost, raw: string) {
   const cmd = raw.trim().toLowerCase();
@@ -21,11 +29,11 @@ export function eve(this: PageHost, raw: string) {
     ],
     backups: [
       ["ok", backupSummary],
-      ["d", snapshot.withheldReasons["backup.restoredFiles"]],
+      ["d", restoreSaid],
     ],
     atlas: [
-      ["ok", "Model configuration withheld"],
-      ["d", snapshot.withheldReasons["modelConfiguration.contextWindow"]],
+      ["ok", localModelHeadline],
+      ["d", localModelSaid],
     ],
     routes: [
       ["warn", "Public lanes: not verified"],

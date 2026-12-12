@@ -87,7 +87,13 @@ test("the compact phone journey keeps projects and professional context visible"
     `the existing journey retains its 11,500px budget; the new Roadster feature contributes ${roadsterHeight}px to ${pageHeight}px total`,
   );
   await expect(page.locator("#workshop")).toContainText("Principal Solutions Consultant");
-  await expect(page.locator("#workshop")).toContainText("No new restore rehearsal");
+  // The workshop says what the record says about a practice restore, and nothing it does not.
+  const { backup } = await (await page.request.get(new URL("/status.json", url).href)).json();
+  await expect(page.locator("#workshop")).toContainText(
+    Number.isSafeInteger(backup.restoredFiles)
+      ? `restored and verified ${backup.restoredFiles} files; full recovery remains unproven`
+      : "No new restore rehearsal",
+  );
   await expect(page.locator("#ai-worm-title")).toHaveText("The Sovereign");
   await expect(page.locator("#roadster-studio-title")).toHaveText("Roadster Studio");
 });

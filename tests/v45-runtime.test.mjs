@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { openedList } from "../scripts/v44-status.mjs";
 
 const url = process.env.V45_URL;
 const status = JSON.parse(await readFile(new URL("../public/status.json", import.meta.url), "utf8"));
@@ -157,6 +158,71 @@ test("E.V.E. answers from the published record", async (t) => {
     await expect
       .poll(async () => (await page.locator("[data-eve-log]").textContent()).slice(before.length))
       .toContain(`: ${firstReason}`);
+  }
+  // open prints every line the record opens, in the record's own words, and backups never contradicts one.
+  const opened = openedList(status);
+  for (const cmd of ["open", "opened"]) {
+    const before = await page.locator("[data-eve-log]").textContent();
+    await input.fill(cmd);
+    await input.press("Enter");
+    const said = () =>
+      page
+        .locator("[data-eve-log]")
+        .textContent()
+        .then((text) => text.slice(before.length));
+    if (!opened.length) await expect.poll(said).toContain("Nothing is open on this record.");
+    for (const { label, said: sentence } of opened) await expect.poll(said).toContain(`· ${label}: ${sentence}`);
+  }
+  const restore = opened.find(({ key }) => key === "backup.restoredFiles");
+  const before = await page.locator("[data-eve-log]").textContent();
+  await page.locator('[data-eve-cmd="backups"]').click();
+  const answer = () =>
+    page
+      .locator("[data-eve-log]")
+      .textContent()
+      .then((text) => text.slice(before.length));
+  await expect.poll(answer).toContain(restore ? restore.said : "No new restore rehearsal was run");
+  if (restore) assert.doesNotMatch(await answer(), /No new restore rehearsal/);
+});
+
+test("an opened line shows its value at rest and opens on what it does not prove", async (t) => {
+  const opened = openedList(status);
+  if (!opened.length) return t.skip("this record opens no line");
+  for (const [width, height, mobile] of [
+    [1440, 900, false],
+    [390, 844, true],
+  ]) {
+    const page = await visit(t, { width, height, mobile, at: "#evidence", motion: "reduce" });
+    const lines = page.locator(".wall-open .seals.opened > li > details");
+    await expect(lines).toHaveCount(opened.length);
+    for (const [i, { label, short, said }] of opened.entries()) {
+      const line = lines.nth(i);
+      await line.scrollIntoViewIfNeeded();
+      // The value is on the page before anything is pressed, and nothing in the row is cut off.
+      await expect(line.locator("summary b")).toBeVisible();
+      await expect(line.locator("summary b")).toHaveText(short);
+      await expect(line.locator("summary strong")).toHaveText(label);
+      assert.equal(
+        await line.locator("summary").evaluate((row) => {
+          const box = row.getBoundingClientRect();
+          return [...row.children].every((part) => {
+            const r = part.getBoundingClientRect();
+            return r.width === 0 || (r.left >= box.left - 1 && r.right <= box.right + 1);
+          });
+        }),
+        true,
+        `${label} keeps every part of its row inside the row at ${width} wide`,
+      );
+      await expect(line.locator("p")).toBeHidden();
+      await line.locator("summary").press("Enter");
+      await expect(line.locator("p")).toBeVisible();
+      await expect(line.locator("p")).toHaveText(said);
+    }
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      0,
+      `nothing scrolls sideways at ${width} wide`,
+    );
   }
 });
 

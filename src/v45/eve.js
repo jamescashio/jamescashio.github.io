@@ -111,7 +111,7 @@ export const eve = (() => {
     }
     if (cmd === "help") {
       say(
-        "Commands: status, backups, limits, sources, law, version, whoami, helm, fleet, knock, zoom, improbability, clear.",
+        "Commands: status, backups, open, limits, sources, law, version, whoami, helm, fleet, knock, zoom, improbability, clear.",
       );
       say("There are other words I answer to. Curiosity is encouraged.");
       return;
@@ -159,7 +159,9 @@ export const eve = (() => {
     if (egg) return say(egg);
     if (cmd === "opening")
       return say(
-        `Record of ${REC.day} loaded. ${REC.withheld.length} items are withheld, each with its reason. Ask me for status, backups or limits.`,
+        REC.opened.length
+          ? `Record of ${REC.day} loaded. ${REC.opened.length} ${REC.opened.length === 1 ? "line is" : "lines are"} open and ${REC.withheld.length} are withheld, each with its reason. Ask me for status, backups, open or limits.`
+          : `Record of ${REC.day} loaded. ${REC.withheld.length} items are withheld, each with its reason. Ask me for status, backups or limits.`,
       );
     if (cmd === "status")
       return say(
@@ -167,8 +169,21 @@ export const eve = (() => {
       );
     if (cmd === "backups")
       return say(
-        `${REC.snaps[0]} of ${REC.snaps[1]} latest reported snapshots passed their integrity check, from ${REC.snaps[2]} listed. No new restore rehearsal was run, so full recovery is unproven.`,
+        `${REC.snaps[0]} of ${REC.snaps[1]} latest reported snapshots passed their integrity check, from ${REC.snaps[2]} listed. ${
+          // The record says whether a practice restore was read; the terminal never claims one on its own.
+          REC.opened.find(({ key }) => key === "backup.restoredFiles")?.said ??
+          "No new restore rehearsal was run, so full recovery is unproven."
+        }`,
       );
+    if (cmd === "open" || cmd === "opened") {
+      if (!REC.opened.length)
+        return say("Nothing is open on this record. Every limit is listed under What is withheld, and why.");
+      say(
+        `Open on this record: ${REC.opened.length} ${REC.opened.length === 1 ? "line" : "lines"}, listed under What is open.`,
+      );
+      REC.opened.forEach(({ label, said }) => say(`· ${label}: ${said}`));
+      return;
+    }
     if (cmd === "law") return say(REC.law);
     if (cmd === "limits" || cmd === "withheld") {
       say(

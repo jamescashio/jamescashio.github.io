@@ -58,6 +58,21 @@
   }
 }
 @media (max-width: 759px) {
+  /* On a narrow screen an opened line stacks: the question on its own row, the answer and its tag beneath. */
+  .seals.opened summary {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+    padding: 0.45rem 0;
+  }
+  .seals.opened summary strong {
+    flex: 1 1 calc(100% - 1.2rem);
+  }
+  .seals.opened summary i {
+    display: none;
+  }
+  .seals.opened summary b {
+    margin-left: 1.1rem;
+  }
   .archive-link {
     display: inline-flex;
     min-height: 44px;

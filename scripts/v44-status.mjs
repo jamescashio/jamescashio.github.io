@@ -21,6 +21,65 @@ const LABELS = {
   "backup.fullSystemRecovery": "Full recovery",
 };
 
+const whole = (value) => Number.isSafeInteger(value) && value >= 0;
+
+// Each line a record can open, in plain words. `short` stands beside the label and `said` is the whole sentence,
+// its limit included. Every figure in them is read from the record, so the page never types one.
+const OPENED = [
+  {
+    key: "scheduler.enabled",
+    label: "Whether the job scheduler is on",
+    read: ({ scheduler }) =>
+      typeof scheduler?.enabled === "boolean" && {
+        short: scheduler.enabled ? "On" : "Off",
+        said: scheduler.enabled
+          ? "Yes. The scheduler was running when it was read."
+          : "No. The scheduler was stopped when it was read.",
+      },
+  },
+  {
+    key: "scheduler.definitions",
+    label: "How many jobs are scheduled",
+    read: ({ scheduler }) => {
+      if (!whole(scheduler?.definitions)) return false;
+      const on = whole(scheduler.enabledJobs) ? scheduler.enabledJobs : null;
+      return {
+        short: on === null ? `${scheduler.definitions} kept` : `${scheduler.definitions} kept · ${on} on`,
+        said:
+          (on === null
+            ? `${scheduler.definitions} job definitions are kept.`
+            : `${scheduler.definitions} job definitions are kept and ${on} are switched on.`) +
+          " A job that is switched on is not proof that it ran. The jobs themselves stay private.",
+      };
+    },
+  },
+  {
+    key: "modelConfiguration.contextWindow",
+    label: "Local model settings",
+    read: ({ modelConfiguration }) => {
+      if (!whole(modelConfiguration?.contextWindow)) return false;
+      const tokens = modelConfiguration.contextWindow.toLocaleString("en-US");
+      return {
+        short: `${tokens} tokens`,
+        said: `The main local model is set to keep ${tokens} tokens in view at once. A settings read: nothing was run.`,
+      };
+    },
+  },
+  {
+    key: "backup.restoredFiles",
+    label: "A practice restore",
+    read: ({ backup }) => {
+      if (!whole(backup?.restoredFiles)) return false;
+      const files = `${backup.restoredFiles} file${backup.restoredFiles === 1 ? "" : "s"}`;
+      const when = backup.restoreReceiptDate ? ` on ${houseDate(backup.restoreReceiptDate)}` : "";
+      return {
+        short: files,
+        said: `A scheduled check restored ${files} and verified them${when}. It proves those files came back, not a whole system.`,
+      };
+    },
+  },
+];
+
 const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -35,6 +94,14 @@ export function withheldList(status) {
   return Object.entries(status.withheldReasons || {})
     .filter(([key]) => LABELS[key] !== null)
     .map(([key, reason]) => ({ label: LABELS[key] || key, reason }));
+}
+
+/** The lines this record opens, in order: measured, and with no reason given to withhold them. */
+export function openedList(status) {
+  const reasons = status.withheldReasons || {};
+  return OPENED.filter(({ key }) => !(key in reasons))
+    .map(({ key, label, read }) => ({ key, label, ...read(status) }))
+    .filter(({ short, said }) => short && said);
 }
 
 /** The trailer's spoken words, read from its caption file so the transcript and the captions cannot drift. */
@@ -76,6 +143,25 @@ export function checkStatus(status) {
   atMost("backup.latestVerified", "backup.latestChecked");
   atMost("backup.latestChecked", "backup.snapshotsListed");
   longDate(status.verified);
+  // A line the record opens holds a real value, and the dates beside it are not after the record's own.
+  const maybe = (key, test, what) => {
+    const value = at(key);
+    if (value !== null && value !== undefined && !test(value)) throw new Error(`status.json ${key} must be ${what}`);
+    return value;
+  };
+  maybe("scheduler.enabled", (value) => typeof value === "boolean", "true, false or null");
+  const kept = maybe("scheduler.definitions", whole, "a whole count or null");
+  const on = maybe("scheduler.enabledJobs", whole, "a whole count or null");
+  if (whole(on) && (!whole(kept) || on > kept))
+    throw new Error("status.json scheduler.enabledJobs cannot exceed scheduler.definitions");
+  maybe("modelConfiguration.contextWindow", (value) => whole(value) && value > 0, "a whole count above zero or null");
+  maybe("backup.restoredFiles", whole, "a whole count or null");
+  for (const key of ["backup.restoreReceiptDate", "backup.guestRecoveryDrill"]) {
+    const day = at(key);
+    if (day === null || day === undefined) continue;
+    longDate(day);
+    if (day > status.verified) throw new Error(`status.json ${key} cannot be after the record's own date`);
+  }
   // Every withheld field carries its reason, so the page never prints a limit without saying why.
   const reasons = status.withheldReasons;
   if (!reasons || typeof reasons !== "object" || Array.isArray(reasons) || !Object.keys(reasons).length)
@@ -83,6 +169,12 @@ export function checkStatus(status) {
   for (const [key, reason] of Object.entries(reasons))
     if (typeof reason !== "string" || !reason.trim())
       throw new Error(`status.json withheldReasons.${key} has no reason`);
+  // A line is open or sealed, never both, and never neither.
+  for (const { key, read } of OPENED) {
+    const measured = !!read(status);
+    if (measured && key in reasons) throw new Error(`status.json ${key} is measured, so it cannot also be withheld`);
+    if (!measured && !(key in reasons)) throw new Error(`status.json ${key} has neither a value nor a reason`);
+  }
   return status;
 }
 
@@ -126,6 +218,7 @@ export function statusTokens(root, receipt = "public/v40/site-release.json") {
       latestVerified: status.backup.latestVerified,
     },
     withheld: withheldList(status),
+    opened: openedList(status),
   };
   tokens.set("{{status.record}}", escapeHtml(JSON.stringify(record)));
   const withheld = record.withheld.map(
@@ -146,6 +239,34 @@ export function statusTokens(root, receipt = "public/v40/site-release.json") {
   );
   tokens.set("{{status.withheldWall}}", wall.join("\n"));
   tokens.set("{{status.withheldCount}}", String(withheld.length));
+  // The lines this record opens stand above the sealed ones, each with its value in view and its limit one press away.
+  const open = record.opened.map(
+    ({ label, short, said }) =>
+      `                    <li>
+                      <details>
+                        <summary>
+                          <strong>${escapeHtml(label)}</strong><i aria-hidden="true"></i><b>${escapeHtml(short)}</b
+                          ><small>Open</small>
+                        </summary>
+                        <p>${escapeHtml(said)}</p>
+                      </details>
+                    </li>`,
+  );
+  tokens.set("{{status.openedCount}}", String(open.length));
+  tokens.set(
+    "{{status.openedSection}}",
+    open.length
+      ? `<section class="wall wall-open" aria-labelledby="open-title">
+                  <h3 id="open-title">What is open</h3>
+                  <p class="fine">
+                    ${open.length === 1 ? "1 line a record can seal is" : `${open.length} lines a record can seal are`} open on this one. Each shows what was read. Open it for what that does not prove.
+                  </p>
+                  <ul class="seals opened">
+${open.join("\n")}
+                  </ul>
+                </section>`
+      : "",
+  );
   const records = readdirSync(path.join(root, "public/evidence"))
     .map((name) => name.match(/^status-(\d{4}-\d{2}-\d{2})\.json$/))
     .filter(Boolean)

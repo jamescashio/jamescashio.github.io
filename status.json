@@ -1,9 +1,9 @@
 {
   "release": "V41 Eagle",
-  "revised": "2026-12-10",
+  "revised": "2026-12-11",
   "status": "dated-export",
-  "verified": "2026-12-10",
-  "verifiedLong": "December 10, 2026",
+  "verified": "2026-12-11",
+  "verifiedLong": "December 11, 2026",
   "expires": null,
   "containers": {
     "running": 20,
@@ -28,46 +28,50 @@
   },
   "routingVerified": null,
   "scheduler": {
-    "enabled": null,
-    "definitions": null
+    "enabled": true,
+    "definitions": 57,
+    "enabledJobs": 49
   },
   "modelConfiguration": {
-    "contextWindow": null
+    "contextWindow": 32768
   },
   "backup": {
-    "observedAtUtc": "2026-12-10T23:02:49+00:00",
+    "observedAtUtc": "2026-12-12T02:36:49+00:00",
     "snapshotsListed": 301,
     "latestChecked": 23,
     "latestVerified": 23,
-    "restoredFiles": null,
-    "fullSystemRecovery": null
+    "restoredFiles": 12,
+    "restoreReceiptDate": "2026-12-11",
+    "fullSystemRecovery": null,
+    "guestRecoveryDrill": "2026-12-06"
   },
   "law": "Quality picks the model. Cost only breaks a tie.",
   "schemaVersion": 2,
-  "note": "Read only observation of December 10, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. It does not prove a restore, complete backup coverage or independent offsite recovery.",
+  "note": "Read only observation of December 11, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. The practice restore covers the files one scheduled check restored, and the recovery drill covers one guest. Neither proves complete backup coverage, recovery of the whole fleet or independent offsite recovery.",
   "withheldReasons": {
-    "lanes.public": "No fresh inventory and execution record for public capability lanes was measured.",
+    "lanes.public": "The lanes were counted on Fri Dec 11, 2026. The count is held until every lane passes its routing test.",
     "lanes.privateCatalog": "The private model catalog is withheld and is never added to public capability lanes.",
-    "routingVerified": "No new end to end routing test was run.",
+    "routingVerified": "A test on Fri Dec 11, 2026 sent one request down each public lane. Not every lane answered from its own route, so routing is not marked verified.",
     "cluster.version": "Hypervisor identity and version are private.",
     "containers.zeus": "Per host guest counts are private.",
     "containers.apollo": "Per host guest counts are private.",
-    "scheduler.enabled": "The scheduler was not measured in this probe.",
-    "scheduler.definitions": "No fresh scheduler definition inventory was returned.",
-    "modelConfiguration.contextWindow": "No fresh model configuration measurement was made.",
-    "backup.restoredFiles": "No new restore rehearsal was run. Historical receipts retain their original dates in the archive.",
-    "backup.fullSystemRecovery": "Snapshot presence and integrity are not proof of recovery."
+    "backup.fullSystemRecovery": "A drill on Sun Dec 6, 2026 restored one whole guest from backup, started it in quarantine, checked it and removed it. Recovering the whole fleet at once has not been rehearsed."
   },
   "provenance": {
-    "observedAtUtc": "2026-12-10T23:02:49+00:00",
-    "observedAtAmericaChicago": "2026-12-10T17:02:49-06:00",
-    "auditCollectedAtUtc": "2026-12-10T23:02:59+00:00",
-    "sourceProposalSha256": "b5a3cc46d86b2de20893209a31274e7efb4b7200ef860c5eb4814066679c9107",
+    "observedAtUtc": "2026-12-12T02:36:49+00:00",
+    "observedAtAmericaChicago": "2026-12-11T20:36:49-06:00",
+    "auditCollectedAtUtc": "2026-12-12T02:37:06+00:00",
+    "fleetAgentObservedAtUtc": "2026-12-12T02:31:16+00:00",
+    "sourceProposalSha256": "9f1941e8d121a0a8f29452b7fef26faee7cfe1727cc6e6fdf6320fc0c4164b99",
     "methods": {
       "containers": "Counted running, stopped and documented container guests, templates excluded, from the cluster guest API.",
       "virtualMachines": "Counted running, stopped and documented virtual machine guests, templates excluded, from the cluster guest API.",
       "cluster": "Counted the cluster hosts that answered and read the cluster quorum flag from the cluster status API.",
       "backups": "Read the total snapshot count and the latest snapshot verification state for each guest from the backup storage content API.",
+      "scheduler": "Read the live scheduler registry: whether the scheduler was running, how many job definitions it keeps and how many are switched on. Enabled jobs are not a count of successful runs.",
+      "modelConfiguration": "Read the configured context window of the primary local model from its live configuration. No inference was run.",
+      "restore": "Read the newest receipt written by the scheduled restore check, and the log of the scheduled recovery drill. No restore was run for this record.",
+      "routing": "One smallest possible request was sent down each public lane through the router. A lane passed only if its own route answered. Not every lane passed.",
       "publication": "Public aggregates refreshed from read only observations. No fleet service was changed.",
       "lanes": "Both counts remain withheld."
     }

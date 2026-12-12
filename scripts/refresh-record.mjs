@@ -52,13 +52,14 @@ function clock(local) {
 
 /** The checks the build makes on a record, and the ones that matter before it replaces another. */
 export function checkObservation(next, current, today) {
-  checkStatus(next);
-  if (next.schemaVersion !== 2 || next.status !== "dated-export")
-    throw new Error("the observation is not a dated export in the current schema");
+  // Its date comes first, so an old or a future observation is refused for what it is and not for a date inside it.
   longDate(next.verified);
   if (next.verified > today) throw new Error(`the observation is dated ${next.verified}, after today, ${today}`);
   if (next.verified < current.verified)
     throw new Error(`the observation of ${next.verified} is older than the record of ${current.verified}`);
+  checkStatus(next);
+  if (next.schemaVersion !== 2 || next.status !== "dated-export")
+    throw new Error("the observation is not a dated export in the current schema");
   const made = next.provenance?.observedAtAmericaChicago;
   if (typeof made !== "string" || made.slice(0, 10) !== next.verified)
     throw new Error("the observation's Central time does not fall on its verified date");

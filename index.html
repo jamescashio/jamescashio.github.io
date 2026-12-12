@@ -779,14 +779,16 @@
                   <p class="sr" aria-live="polite" data-light-say></p>
                 </div>
                 <!-- This story belongs to one dated record. It is typed, not filled in, so a new record cannot inherit it. -->
-                <p class="light-story" data-light-story data-for-record="2026-12-10" hidden>
+                <p class="light-story" data-light-story data-for-record="2026-12-11" hidden>
                   The dark bay is parked, not broken. It is an idle spare that repeats another server’s job, so it was
                   switched off on purpose and kept in case it is needed.
                 </p>
                 <p class="limits">
-                  Counts and integrity checks only. They do not show application health, full recovery or current AI
-                  routing. Private details stay private, and the browser experiments are simulations.
+                  Counts, settings and integrity checks only. They do not show application health, recovery of the whole
+                  fleet or current AI routing. Private details stay private, and the browser experiments are
+                  simulations.
                 </p>
+                {{status.openedSection}}
                 <section class="wall" aria-labelledby="wall-title">
                   <h3 id="wall-title">What is withheld, and why</h3>
                   <p class="fine">
@@ -822,7 +824,10 @@
                   tabindex="0"
                 >
                   <p>E.V.E. online. I explain the dated record and its limits.</p>
-                  <p>Type <kbd>help</kbd>, or try <kbd>status</kbd>, <kbd>backups</kbd> or <kbd>limits</kbd>.</p>
+                  <p>
+                    Type <kbd>help</kbd>, or try <kbd>status</kbd>, <kbd>backups</kbd>, <kbd>open</kbd> or
+                    <kbd>limits</kbd>.
+                  </p>
                 </div>
                 <form data-eve-form autocomplete="off">
                   <label for="eve-in">eve&gt;</label
@@ -839,6 +844,7 @@
                 <p class="quick">
                   <button type="button" class="chip-btn" data-eve-cmd="status">status</button
                   ><button type="button" class="chip-btn" data-eve-cmd="backups">backups</button
+                  ><button type="button" class="chip-btn" data-eve-cmd="open">open</button
                   ><button type="button" class="chip-btn" data-eve-cmd="limits">limits</button
                   ><button type="button" class="chip-btn" data-eve-cmd="help">help</button>
                 </p>
@@ -1059,6 +1065,14 @@
                 <h3>The gate grew a heart in December. Now every light on it has something to say.</h3>
                 <ol>
                   <li class="now">
+                    <time>Fri Dec 11, 2026</time
+                    ><span
+                      ><b>V45.9 Heart of Gold</b> · Four lines of the record that were sealed are open: the scheduler,
+                      its jobs, the local model’s settings and a practice restore, each with what it does not
+                      prove.</span
+                    >
+                  </li>
+                  <li class="">
                     <time>Fri Dec 11, 2026</time
                     ><span
                       ><b>V45.8 Heart of Gold</b> · Every light can be read with the keys, the dark bay tells its story,

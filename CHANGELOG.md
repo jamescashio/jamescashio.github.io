@@ -1,5 +1,23 @@
 # Changelog
 
+## V45.9.0 · Heart of Gold · 12-11-2026
+
+Four lines of the record that were sealed are open, and the record is a new one: the read only observation of December 11, 2026. The look is the same.
+
+What opened. Whether the job scheduler is on, how many jobs are scheduled, the main local model's context window, and a practice restore. Each line shows its value beside its name and opens on a sentence that says what was read and what that does not prove. The values were read by the fleet's own agent under a written order that allowed counts, dates, yes or no and kinds only. Its answer was checked for arithmetic, dates and private details before any of it was used, and `sourceProposalSha256` is the SHA-256 of that answer as it was written. The base counts and the quorum flag were read again the same evening with the fleet's public observation tool.
+
+What stayed sealed. Six lines. Public lane counts and routing stay sealed by the release gate that has always held them: a routing test ran, not every lane answered from its own route, and an unverified route withholds both lane counts. Their reasons now say that a test ran. Full recovery stays sealed too: a drill restored one whole guest, started it in quarantine, checked it and removed it, and one guest is not the fleet. The record carries the drill's date as `backup.guestRecoveryDrill` and leaves `backup.fullSystemRecovery` null. The private model catalog, the software versions and what runs on each server stay private as before.
+
+How the page says it. `scripts/v44-status.mjs` knows which lines a record can open (`OPENED`) and builds each sentence from the record's own values, so no figure is typed. A line is open or sealed, never both and never neither, and the build stops on a record that breaks that. `openedList()` feeds the page, the record the page carries and E.V.E., which answers `open` with the same lines and no longer says that no restore rehearsal was run when the record holds one. The first time the Evidence station comes up, the hatching on each opened line wipes off and leaves the line; with motion off the lines simply stand open.
+
+The earlier editions follow the record. The V44 edition's terminal and the V43 reading edition said in fixed words that the scheduler, the local model and a restore were not measured. They now say the record's value when it has one and the old sentence when it does not (`src/v40/evidence.ts`, `src/v44/eve.ts`).
+
+The dark bay's story is told again for this record, after a check that the one stopped container is still the idle spare.
+
+Gates, named because they changed. `checkStatus()` gained the rules above. The pinned expectations that follow the record moved with it: the receipt and record dates, the scheduler, local model and restore values in `tests/flight-experience.test.mjs`, the V43 edition's scheduler line in `tests/release-gates.test.mjs` and its restore sentence in `tests/preview-runtime.test.mjs`. `checkObservation()` in `scripts/refresh-record.mjs` now looks at an observation's date before anything inside it, so an old one is still refused as old. The rule that an unverified route withholds both lane counts was not touched.
+
+Rollback is the previous production commit `2f572ff44e3d02432cfed5552087634e2e5c327a`.
+
 ## V45.8.0 · Heart of Gold · 12-11-2026
 
 Every recommendation of the nine category rating of Fri Dec 11, 2026: nine fixes and six new moves. The look is the same and the record is the one of December 10, 2026.

@@ -1,7 +1,7 @@
 {
   "name": "cashio-us",
   "private": true,
-  "version": "45.8.0",
+  "version": "45.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -16,14 +16,14 @@ const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
 test("Heart of Gold identity advances the current release and preserves the exact V44, V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "45.8.0");
+  assert.equal(currentRelease.experienceVersion, "45.9.0");
   assert.equal(currentRelease.releaseName, "HEART OF GOLD");
   assert.equal(currentRelease.visualEdition, "Heart of Gold");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "heart-of-gold-45.8.0-20261211");
+  assert.equal(currentRelease.releaseId, "heart-of-gold-45.9.0-20261211");
   assert.equal(currentRelease.updatedDate, "2026-12-11");
-  // 45.8 keeps the read only observation 45.7 carried; it was prepared the day after.
-  assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-10");
+  // 45.9 carries the observation made the evening it was prepared.
+  assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-11");
   assert.equal(currentRelease.presentation.preparedDate, "2026-12-11");
   // Doug approved publication; approval sets the release date and published flag together.
   assert.equal(currentRelease.published, currentRelease.status === "released");
@@ -102,7 +102,17 @@ test("V43 Centauri keeps its real reading edition at /v43/ under the strict prod
     root.querySelector('#snapshot-story a[href="/status.json"]').textContent,
     "Read the " + observedMonth + " observation",
   );
-  assert.ok(root.textContent.includes(observedMonth + " · Scheduler and routing not measured"));
+  // The reading edition takes the scheduler's state from the record: read when the record holds it, and the old
+  // sentence when it does not. It never says both.
+  const schedulerRead =
+    typeof observation.scheduler.enabled === "boolean" && Number.isSafeInteger(observation.scheduler.definitions);
+  assert.ok(
+    root.textContent.includes(
+      observedMonth +
+        (schedulerRead ? " · Scheduler read · Routing not verified" : " · Scheduler and routing not measured"),
+    ),
+  );
+  assert.equal(root.textContent.includes("Scheduler counts are withheld"), !schedulerRead);
   assert.equal(receipt.presentation.name, currentRelease.presentation.name);
   assert.equal(
     root.querySelector("#top .continuum-arrival > span:first-child").textContent,
@@ -391,7 +401,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
   assert.equal(archive.expires, "2026-09-27");
   assert.deepEqual(archive.containers, { running: 18, documented: 19, stopped: 1, zeus: null, apollo: null });
   assert.equal(archive.routingVerified, "2026-08-21");
-  assert.equal(status.verified, "2026-12-10");
+  assert.equal(status.verified, "2026-12-11");
   assert.equal(status.routingVerified, null);
   assert.deepEqual(status.lanes, { public: null, privateCatalog: null });
   assert.equal(await read("dist/status.json"), await read("public/status.json"));

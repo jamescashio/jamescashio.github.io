@@ -1,5 +1,5 @@
 import type { GeneratedView, GeneratedValue } from "../generated-view.ts";
-import { snapshot, observedMonth, fleetSummary, backupResult } from "../evidence.ts";
+import { snapshot, observedMonth, fleetSummary, backupResult, localModelLine } from "../evidence.ts";
 import React from "react";
 import { classFor } from "../style-variants.ts";
 import designSystem from "../design-system.ts";
@@ -81,11 +81,7 @@ export function renderEvidencePart1(v: GeneratedView) {
               },
               h(React.Fragment, { key: 1529 }, "LOCAL MODEL · ATLAS"),
             ),
-            h(
-              "span",
-              { key: 1530, className: "v41-ee9c986f14" },
-              h(React.Fragment, { key: 1531 }, snapshot.withheldReasons["modelConfiguration.contextWindow"]),
-            ),
+            h("span", { key: 1530, className: "v41-ee9c986f14" }, h(React.Fragment, { key: 1531 }, localModelLine)),
           ),
           " ",
         ),

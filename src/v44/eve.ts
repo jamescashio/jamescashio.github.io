@@ -11,6 +11,8 @@ type Status = {
   backup: { snapshotsListed: number; latestChecked: number; latestVerified: number };
   /** The same labelled list the page prints under "What is withheld, and why". */
   withheld?: { label: string; reason: string }[];
+  /** The lines the record opens. The edition prints no list of them; its terminal still must not contradict one. */
+  opened?: { key: string; said: string }[];
 };
 
 export type EveHooks = { warp: () => void; go: (id: string) => void; typing: () => boolean };
@@ -160,7 +162,10 @@ export function mountEve(root: HTMLElement, hooks: EveHooks) {
       );
     else if (cmd === "backups")
       say(
-        `${s.backup.latestVerified} of ${s.backup.latestChecked} latest reported snapshots passed their integrity check, from ${s.backup.snapshotsListed} listed. No new restore rehearsal was run, so full recovery is unproven.`,
+        `${s.backup.latestVerified} of ${s.backup.latestChecked} latest reported snapshots passed their integrity check, from ${s.backup.snapshotsListed} listed. ${
+          (s.opened || []).find(({ key }) => key === "backup.restoredFiles")?.said ??
+          "No new restore rehearsal was run, so full recovery is unproven."
+        }`,
       );
     else if (cmd === "law") say(s.law || "Quality picks the model. Cost only breaks a tie.");
     else {

@@ -10,6 +10,7 @@ export const REC = {
   iso: recEl.dataset.verified,
   law: RECORD.law,
   withheld: RECORD.withheld,
+  opened: RECORD.opened,
   release: RECORD.release,
   containers: [RECORD.containers.running, RECORD.containers.documented],
   vms: [RECORD.virtualMachines.running, RECORD.virtualMachines.documented],

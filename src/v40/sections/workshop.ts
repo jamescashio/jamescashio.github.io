@@ -3,6 +3,7 @@ import type { GeneratedProps, GeneratedValue } from "../generated-view.ts";
 import { exampleBrief } from "../decision-brief.ts";
 import { BuildStory } from "../build-stories";
 import { h } from "../generated-view.ts";
+import { recoverySaid } from "../evidence.ts";
 
 const glossary = [
   ["Bit", "The gold copilot. It marks where a person holds authority."],
@@ -63,7 +64,7 @@ export function WorkshopSection({ v }: GeneratedProps) {
           h("span", null, "latest reported snapshots passed their integrity check"),
         ),
         h("p", { className: "workshop-date" }, "Observed " + v.observedDate),
-        h("p", null, "No new restore rehearsal was performed; full recovery remains unproven."),
+        h("p", null, recoverySaid),
         h("a", { className: "visitor-link", href: "#evidence" }, "Read the dated receipt →"),
         h(BuildStory, { kind: "evidence" }),
       ),
