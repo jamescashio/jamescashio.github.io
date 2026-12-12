@@ -6,6 +6,7 @@ import React from "react";
 import { classFor } from "../style-variants.ts";
 import designSystem from "../design-system.ts";
 import { h } from "../generated-view.ts";
+import { schedulerNote } from "../evidence.ts";
 
 export function MachinesSection({ v }: GeneratedProps) {
   return h(
@@ -92,7 +93,9 @@ export function MachinesSection({ v }: GeneratedProps) {
                   v.fleetSummary +
                     ". Observed " +
                     v.observedDate +
-                    ". Scheduler counts are withheld. This is a deterministic model, not a trace of production traffic.",
+                    ". " +
+                    schedulerNote +
+                    " This is a deterministic model, not a trace of production traffic.",
                 ),
               ),
               " ",

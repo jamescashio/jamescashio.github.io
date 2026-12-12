@@ -8,7 +8,7 @@ import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { transcript, withheldList, longDate } from "../scripts/v44-status.mjs";
+import { transcript, withheldList, openedList, checkStatus, longDate } from "../scripts/v44-status.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => readFile(path.join(root, p), "utf8");
@@ -124,12 +124,91 @@ test("Heart of Gold is the front door: its own title, indexed at the root, seven
   assert.doesNotMatch(document.body.textContent, /\bin preview\b/i, "the release no longer calls itself a preview");
 });
 
+test("a line of the record is open or sealed, never both and never neither", async () => {
+  const status = JSON.parse(await read("dist/status.json"));
+  const change = (edit) => {
+    const copy = structuredClone(status);
+    edit(copy);
+    return copy;
+  };
+  const seal = (copy) => {
+    copy.scheduler = { enabled: null, definitions: null, enabledJobs: null };
+    copy.modelConfiguration.contextWindow = null;
+    copy.backup.restoredFiles = null;
+    copy.backup.restoreReceiptDate = null;
+    for (const key of [
+      "scheduler.enabled",
+      "scheduler.definitions",
+      "modelConfiguration.contextWindow",
+      "backup.restoredFiles",
+    ])
+      copy.withheldReasons[key] = "Not measured in this probe.";
+  };
+  const open = (copy) => {
+    copy.scheduler = { enabled: true, definitions: 61, enabledJobs: 50 };
+    copy.modelConfiguration.contextWindow = 8192;
+    copy.backup.restoredFiles = 1;
+    copy.backup.restoreReceiptDate = copy.verified;
+    for (const key of [
+      "scheduler.enabled",
+      "scheduler.definitions",
+      "modelConfiguration.contextWindow",
+      "backup.restoredFiles",
+    ])
+      delete copy.withheldReasons[key];
+  };
+  assert.doesNotThrow(() => checkStatus(status), "the published record passes its own rules");
+  // A record that seals all four lines is whole, and opens nothing.
+  assert.doesNotThrow(() => checkStatus(change(seal)));
+  assert.deepEqual(openedList(change(seal)), []);
+  // A record that opens all four says each value in its own words; nothing is carried from another record.
+  const opened = openedList(checkStatus(change(open)));
+  assert.deepEqual(
+    opened.map(({ key, short }) => [key, short]),
+    [
+      ["scheduler.enabled", "On"],
+      ["scheduler.definitions", "61 kept · 50 on"],
+      ["modelConfiguration.contextWindow", "8,192 tokens"],
+      ["backup.restoredFiles", "1 file"],
+    ],
+  );
+  assert.match(opened[3].said, new RegExp(`restored 1 file and verified them on ${longDate(status.verified)}\\.`));
+  assert.equal(
+    openedList(
+      change((copy) => {
+        open(copy);
+        copy.scheduler.enabled = false;
+      }),
+    )[0].short,
+    "Off",
+  );
+  const refuses = (edit, why) =>
+    assert.throws(
+      () =>
+        checkStatus(
+          change((copy) => {
+            open(copy);
+            edit(copy);
+          }),
+        ),
+      why,
+    );
+  refuses((copy) => (copy.withheldReasons["scheduler.enabled"] = "Held."), /measured, so it cannot also be withheld/);
+  refuses((copy) => (copy.backup.restoredFiles = null), /backup\.restoredFiles has neither a value nor a reason/);
+  refuses((copy) => (copy.scheduler.enabledJobs = 62), /enabledJobs cannot exceed scheduler\.definitions/);
+  refuses((copy) => (copy.scheduler.enabled = "yes"), /scheduler\.enabled must be true, false or null/);
+  refuses((copy) => (copy.modelConfiguration.contextWindow = 0), /contextWindow must be a whole count above zero/);
+  refuses((copy) => (copy.backup.restoredFiles = 1.5), /restoredFiles must be a whole count/);
+  refuses((copy) => (copy.backup.restoreReceiptDate = "2999-01-01"), /cannot be after the record's own date/);
+  refuses((copy) => (copy.backup.guestRecoveryDrill = "last week"), /not an ISO calendar date/);
+});
+
 test("the release receipt advances to V45 and preserves V44 Navigator's exactly", async () => {
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.8.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.8.0-20261211");
+  assert.equal(pkg.version, "45.9.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.9.0-20261211");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",
@@ -160,6 +239,7 @@ test("every figure on the page is the published record, and the page says what i
   assert.equal(rec.backup.latestVerified, status.backup.latestVerified);
   assert.equal(rec.backup.snapshotsListed, status.backup.snapshotsListed);
   assert.deepEqual(rec.withheld, withheldList(status));
+  assert.deepEqual(rec.opened, openedList(status));
   const tiles = [...document.querySelectorAll(".tiles .tile b")].map((b) => b.textContent.replace(/\s+/g, " ").trim());
   assert.deepEqual(tiles, [
     `${status.containers.running}of ${status.containers.documented}`,
@@ -168,7 +248,7 @@ test("every figure on the page is the published record, and the page says what i
     `${status.backup.latestVerified}of ${status.backup.latestChecked}`,
   ]);
   // The withheld wall: one sealed line for each item, each a native control that opens on its reason.
-  const seals = [...document.querySelectorAll(".wall .seals > li > details")];
+  const seals = [...document.querySelectorAll(".wall:not(.wall-open) .seals > li > details")];
   assert.equal(seals.length, withheldList(status).length);
   for (const [i, { label, reason }] of withheldList(status).entries()) {
     assert.equal(seals[i].querySelector("summary strong").textContent, label);
@@ -176,9 +256,44 @@ test("every figure on the page is the published record, and the page says what i
     assert.ok(!seals[i].hasAttribute("open"), "a seal starts closed");
   }
   assert.match(
-    document.querySelector(".wall .fine").textContent,
+    document.querySelector(".wall:not(.wall-open) .fine").textContent,
     new RegExp(`\\b${withheldList(status).length} lines stay sealed`),
   );
+  // The opened lines: one for each value the record gives, with the value in view and its limit one press away.
+  const opened = openedList(status);
+  const lines = [...document.querySelectorAll(".wall-open .seals.opened > li > details")];
+  assert.equal(lines.length, opened.length);
+  assert.equal(document.querySelectorAll(".wall-open").length, opened.length ? 1 : 0);
+  for (const [i, { label, short, said }] of opened.entries()) {
+    assert.equal(lines[i].querySelector("summary strong").textContent, label);
+    assert.equal(lines[i].querySelector("summary b").textContent, short);
+    assert.equal(lines[i].querySelector("summary small").textContent, "Open");
+    assert.equal(lines[i].querySelector("p").textContent, said);
+    assert.ok(!lines[i].hasAttribute("open"), "an opened line starts closed, with its value already in view");
+  }
+  if (opened.length)
+    assert.match(
+      document.querySelector(".wall-open .fine").textContent.replace(/\s+/g, " "),
+      new RegExp(`^\\s*${opened.length} lines? a record can seal (?:is|are) open on this one\\.`),
+    );
+  // No line is both open and sealed, and none says a figure the record does not hold.
+  const sealedLabels = new Set(withheldList(status).map(({ label }) => label));
+  for (const { key, label } of opened) {
+    assert.ok(!sealedLabels.has(label), `${label} cannot be open and sealed`);
+    assert.ok(!(key in status.withheldReasons), `${key} is open, so the record gives no reason to withhold it`);
+  }
+  for (const { said, short } of opened)
+    for (const figure of `${short} ${said}`.match(/\d[\d,]*/g) || []) {
+      const n = Number(figure.replace(/,/g, ""));
+      const held = [
+        status.scheduler.definitions,
+        status.scheduler.enabledJobs,
+        status.modelConfiguration.contextWindow,
+        status.backup.restoredFiles,
+        ...(status.backup.restoreReceiptDate || "").split("-").map(Number),
+      ];
+      assert.ok(held.includes(n), `${figure} is printed on an opened line and is not in the record`);
+    }
   for (const day of document.querySelectorAll("[data-rec-day]"))
     assert.equal(day.textContent, longDate(status.verified));
   // No age is typed into the markup; the page computes it from the date.

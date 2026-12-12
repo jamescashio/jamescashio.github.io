@@ -314,11 +314,23 @@ test("current status and release surfaces omit raw route identifiers and unprobe
   assert.deepEqual(status.cluster, { version: null, hostsOnline: 2, quorate: true });
   assert.deepEqual(status.containers, { running: 20, documented: 21, stopped: 1, zeus: null, apollo: null });
   assert.deepEqual(status.virtualMachines, { running: 2, documented: 3, stopped: 1 });
-  assert.deepEqual(status.scheduler, { enabled: null, definitions: null });
-  assert.deepEqual(status.modelConfiguration, { contextWindow: null });
+  // The scheduler, the local model's settings and a practice restore were read on December 11, 2026, so the record
+  // holds their values and no reason to withhold them.
+  assert.deepEqual(status.scheduler, { enabled: true, definitions: 57, enabledJobs: 49 });
+  assert.deepEqual(status.modelConfiguration, { contextWindow: 32768 });
   assert.equal(status.backup.latestChecked, 23);
   assert.equal(status.backup.latestVerified, 23);
-  assert.equal(status.backup.restoredFiles, null);
+  assert.equal(status.backup.restoredFiles, 12);
+  for (const key of [
+    "scheduler.enabled",
+    "scheduler.definitions",
+    "modelConfiguration.contextWindow",
+    "backup.restoredFiles",
+  ])
+    assert.equal(status.withheldReasons[key], undefined, `${key} is measured, so it carries no reason`);
+  // One guest restored in a drill is not the fleet: full recovery stays null, with its reason.
+  assert.equal(status.backup.fullSystemRecovery, null);
+  assert.ok(status.withheldReasons["backup.fullSystemRecovery"]);
   // Quorum was measured again on December 10, 2026, so it carries no withheld reason any more.
   assert.equal(status.withheldReasons["cluster.quorate"], undefined);
   assert.deepEqual(status.lanes, { public: null, privateCatalog: null });

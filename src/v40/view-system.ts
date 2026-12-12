@@ -1,5 +1,13 @@
 import type { PageHost, PageState } from "./page-model.ts";
-import { snapshot, observedDate, observedMonth, fleetSummary } from "./evidence.ts";
+import {
+  snapshot,
+  observedDate,
+  fleetSummary,
+  schedulerValue,
+  schedulerUnit,
+  schedulerBody,
+  schedulerEvidence,
+} from "./evidence.ts";
 
 export function systemValues(this: PageHost, s: Readonly<PageState>, pill: (on: boolean, gold: boolean) => string) {
   const nodeInfo: Record<
@@ -18,11 +26,11 @@ export function systemValues(this: PageHost, s: Readonly<PageState>, pill: (on: 
     hermes: {
       title: "HERMES",
       role: "Job scheduler",
-      value: "Withheld",
-      unit: "scheduler counts await a fresh probe",
+      value: schedulerValue,
+      unit: schedulerUnit,
       summary: "The scheduler turns a task into a job.",
-      body: snapshot.withheldReasons["scheduler.enabled"],
-      evidence: observedMonth + " · Scheduler and routing not measured",
+      body: schedulerBody,
+      evidence: schedulerEvidence,
       color: "accent",
     },
     operator: {
