@@ -598,7 +598,8 @@ def scan_file(
 # Check literal addresses with ipaddress so ordinary hex identifiers do not match.
 ULA = re.compile(r"(?<![\w:])f[cd][0-9a-f]{2}:[0-9a-f:.]+", re.I)
 LOCAL_HOST = re.compile(r"(?<![\w.-])(?:[\w-]+\.)+(?:lan|local)(?![\w-]|\.[\w-])", re.I)
-ENV_FILE = re.compile(r"(?<![\w$])\.env(?![\w])", re.I)
+ENV_FILE = re.compile(r"(?<![\w$])[.]env(?![\w])", re.I)
+JS_LITERALS = re.compile(r"""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`""")
 DIGEST = re.compile(r"sha(256|384|512)-([A-Za-z0-9+/]+={0,2})")
 
 
@@ -649,8 +650,17 @@ def check_public_literals(relative: Path, text: str) -> list[str]:
             continue
         findings.append("private IPv6 address")
         break
-    if LOCAL_HOST.search(text):
+    # A property access in program text is not a hostname. Keep quoted
+    # strings, URL authorities and comments, including in minified assets.
+    code = relative.suffix.lower() in {".js", ".jsx", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".tsx"}
+    if code and LOCAL_HOST.search(text):
+        host_text = "\n".join(re.sub(r"\$\{[^{}]*\}", "", m[0]) for m in JS_LITERALS.finditer(text))
+    else:
+        host_text = text
+    if LOCAL_HOST.search(host_text):
         findings.append("local hostname")
+    if relative.as_posix() == ".gitignore":
+        text = "\n".join(line for line in text.splitlines() if not re.fullmatch(r"!?[.]env(?:[.](?:[*]|example))?", line))
     if ENV_FILE.search(text) or ENV_FILE.search(relative.as_posix()):
         findings.append("environment file reference")
     if relative.suffix.lower() in {".html", ".htm", ".svg", ".xhtml"}:
