@@ -25,6 +25,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: Resolve patched Rollup-compatible Vite metadata
+        run: |
+          npm view vite@6.4.6 dist.integrity dist.tarball dependencies peerDependencies --json
       - run: npm audit --audit-level=high
       - name: Check repository before building
         run: python3 scripts/public_repo_guard.py
