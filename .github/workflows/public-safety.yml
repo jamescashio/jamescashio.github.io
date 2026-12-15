@@ -99,25 +99,6 @@ jobs:
         continue-on-error: true
         run: npm run test:artifact
 
-      - name: Run release artifact tests
-        id: release_tests
-        continue-on-error: true
-        run: npm run test:release
-
-      - name: Scan for PII, secrets, private topology, and backups
-        id: safety_scan
-        continue-on-error: true
-        run: python scripts/public_repo_guard.py
-
-      - name: Verify release consistency
-        id: release_consistency
-        continue-on-error: true
-        run: python scripts/check_release_consistency.py
-
-      - name: Stop before browser previews if artifact checks failed
-        if: steps.build.outcome != 'success' || steps.artifact_tests.outcome != 'success' || steps.release_tests.outcome != 'success' || steps.safety_scan.outcome != 'success' || steps.release_consistency.outcome != 'success'
-        run: exit 1
-
       - name: Audit desktop and phone previews
         id: preview_audit
         if: steps.build.outcome == 'success'
@@ -181,6 +162,21 @@ jobs:
         env:
           CHROME_PATH: ${{ steps.setup_chrome.outputs.chrome-path }}
           CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
+
+      - name: Run release artifact tests
+        id: release_tests
+        continue-on-error: true
+        run: npm run test:release
+
+      - name: Scan for PII, secrets, private topology, and backups
+        id: safety_scan
+        continue-on-error: true
+        run: python scripts/public_repo_guard.py
+
+      - name: Verify release consistency
+        id: release_consistency
+        continue-on-error: true
+        run: python scripts/check_release_consistency.py
 
       - name: Check Python syntax
         id: python_syntax
