@@ -3,7 +3,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -35,6 +36,7 @@ jobs:
           sudo chmod 4755 /opt/google/chrome/chrome-sandbox
           test "$(stat -c '%U:%G %a' /opt/google/chrome/chrome-sandbox)" = "root:root 4755"
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:node

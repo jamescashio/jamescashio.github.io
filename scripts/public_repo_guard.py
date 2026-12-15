@@ -3,6 +3,10 @@
 
 from __future__ import annotations
 
+from base64 import b64decode
+from html.parser import HTMLParser
+from ipaddress import IPv6Address
+from urllib.parse import urlsplit
 import json
 import os
 import re
@@ -21,7 +25,7 @@ IO_REPARSE_TAG_MOUNT_POINT = getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000
 IO_REPARSE_TAG_SYMLINK = getattr(stat, "IO_REPARSE_TAG_SYMLINK", 0xA000000C)
 IO_REPARSE_TAG_NAME_SURROGATE = getattr(stat, "IO_REPARSE_TAG_NAME_SURROGATE", 0x20000000)
 TEXT_SUFFIXES = {
-    ".html", ".htm", ".js", ".mjs", ".css", ".json", ".md", ".txt",
+    ".html", ".htm", ".xhtml", ".js", ".mjs", ".css", ".json", ".md", ".txt",
     ".py", ".sh", ".yml", ".yaml", ".xml", ".svg", ".toml", ".ini",
     ".ts", ".tsx", ".jsx", ".mts", ".cts", ".cjs", ".jsonc",
 }
@@ -447,7 +451,7 @@ def walk_dist_paths(
 
 
 def _is_textual_path(path: Path) -> bool:
-    return path.suffix.lower() in TEXT_SUFFIXES or path.name in {"CNAME", ".gitignore"}
+    return bool(ENV_FILE.search(path.as_posix())) or path.name == "_headers" or path.suffix.lower() in TEXT_SUFFIXES or path.name in {"CNAME", ".gitignore"}
 
 
 def _tracked_index_entries(root: Path) -> dict[Path, tuple[str, str]]:
@@ -591,8 +595,75 @@ def scan_file(
     return list(dict.fromkeys(findings))
 
 
+# Check literal addresses with ipaddress so ordinary hex identifiers do not match.
+ULA = re.compile(r"(?<![\w:])f[cd][0-9a-f]{2}:[0-9a-f:.]+", re.I)
+LOCAL_HOST = re.compile(r"(?<![\w.-])(?:[\w-]+\.)+(?:lan|local)(?![\w-]|\.[\w-])", re.I)
+ENV_FILE = re.compile(r"(?<![\w$])\.env(?![\w])", re.I)
+DIGEST = re.compile(r"sha(256|384|512)-([A-Za-z0-9+/]+={0,2})")
+
+
+def valid_integrity(value: str) -> bool:
+    for token in value.split():
+        match = DIGEST.fullmatch(token)
+        if match:
+            try:
+                if len(b64decode(match[2], validate=True)) * 8 == int(match[1]):
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
+class ResourceGuard(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.unsafe = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in {"script", "link"}:
+            return
+        # Browsers keep the first duplicate attribute.
+        fields = dict(reversed(attrs))
+        raw = fields.get("src" if tag == "script" else "href") or ""
+        url = re.sub(r"[\t\r\n]", "", raw.strip()).replace("\\", "/")
+        if not re.match(r"^(?:https?:|//)", url, re.I):
+            return
+        try:
+            parsed = urlsplit(url)
+            if (parsed.scheme == "https" and parsed.hostname == "cashio.us"
+                    and parsed.port in (443, None) and parsed.username is None):
+                return
+        except ValueError:
+            self.unsafe = True
+            return
+        if not valid_integrity(fields.get("integrity") or ""):
+            self.unsafe = True
+
+
+def check_public_literals(relative: Path, text: str) -> list[str]:
+    findings = []
+    for candidate in ULA.findall(text):
+        try:
+            IPv6Address(candidate.rstrip("."))
+        except ValueError:
+            continue
+        findings.append("private IPv6 address")
+        break
+    if LOCAL_HOST.search(text):
+        findings.append("local hostname")
+    if ENV_FILE.search(text) or ENV_FILE.search(relative.as_posix()):
+        findings.append("environment file reference")
+    if relative.suffix.lower() in {".html", ".htm", ".svg", ".xhtml"}:
+        parser = ResourceGuard()
+        parser.feed(text)
+        parser.close()
+        if parser.unsafe:
+            findings.append("external script or link without valid integrity metadata")
+    return findings
+
+
 def scan_text(relative: Path, text: str) -> list[str]:
-    findings: list[str] = []
+    findings = check_public_literals(relative, text)
 
     if relative.suffix.lower() == ".md" and PRIVATE_OPERATIONAL_CLAIMS.search(text):
         findings.append("private operational metadata")

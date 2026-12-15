@@ -3,7 +3,7 @@ name: Public Site Safety
 on:
   pull_request:
   push:
-    branches: [main, sec/chronos-hardening]
+    branches: [main, "sec/**"]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 22
       - run: npm audit --audit-level=high
+      - name: Check repository before building
+        run: python3 scripts/public_repo_guard.py
 
   public-safety:
     runs-on: ubuntu-latest

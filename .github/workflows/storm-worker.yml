@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - public/storm/**
+      - public/_headers
+      - public/.well-known/security.txt
       - public/favicon.svg
       - public/brand/celestial-420.webp
       - public/brand/celestial-840.webp
@@ -36,6 +38,7 @@ jobs:
       - name: Check storm rendering and public content
         run: |
           npm ci --ignore-scripts
+          npm audit --audit-level=high
           node --test tests/storm-security.test.mjs
           python scripts/public_repo_guard.py
       - name: Assemble the static asset bundle
@@ -47,6 +50,19 @@ jobs:
           cp public/favicon.svg dist-storm/favicon.svg
           cp public/brand/celestial-420.webp public/brand/celestial-840.webp dist-storm/brand/
           cp dist-storm/storm/index.html dist-storm/404.html
+          mkdir -p dist-storm/.well-known
+          cp public/.well-known/security.txt dist-storm/.well-known/
+          # Use the exact inline script hashes generated for this build.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("dist-storm/index.html").read_text()
+          policy = re.search(r'data-cashio-storm-csp [^>]*content="([^"]+)"', html)[1]
+          policy = policy.replace("img-src 'self' data: blob: https:", "img-src 'self' data: blob: https://unpkg.com https://*.noaa.gov https://*.arcgisonline.com https://*.arcgis.com https://*.nationalmap.gov https://hazards.fema.gov")
+          headers = Path("public/_headers").read_text()
+          policy += "; frame-ancestors 'none'; upgrade-insecure-requests"
+          Path("dist-storm/_headers").write_text(re.sub(r"Content-Security-Policy: .*", lambda _: "Content-Security-Policy: " + policy, headers))
+          PY
           find dist-storm -type f | sort
       - name: Require Cloudflare credentials
         env:
