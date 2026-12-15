@@ -24,6 +24,8 @@ const passageLast: Plugin = {
 };
 
 export default defineConfig({
+  server: { host: "127.0.0.1" },
+  preview: { host: "127.0.0.1" },
   plugins: [
     v44Status(__dirname),
     v44Status(__dirname, { page: "v44/index.html", receipt: "public/v44/site-release.json" }),
