@@ -88,7 +88,7 @@ sfx.knock = () => {
 /**
  * @param {import("./sky-kit.js").Kit} kit
  * @param {ReturnType<typeof import("./sky-fleet.js").buildFleet>["dress"]} fleetDress
- * @returns {(dt: number, live: boolean, t: number) => void}
+ * @returns {(dt: number, live: boolean, t: number) => boolean}
  */
 function dressSky(kit, fleetDress) {
   const { THREE, rnd, camera, renderer, small } = kit;
@@ -145,12 +145,16 @@ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.93,.96,1.,smooth
   let show = 0,
     clock = 0;
   return (dt, live) => {
-    const want = on ? 1 : 0;
-    lampK += (want - lampK) * (live ? Math.min(1, dt * 4) : 1);
+    const want = on ? 1 : 0,
+      was = lampK;
+    lampK = live ? lampK + (want - lampK) * Math.min(1, dt * 4) : want;
     fleetDress.bay = lampK > 0.01 ? lamp : null;
+    // The fleet is painted before a guest is, so a change made here reaches the ring a frame late. Saying so has the
+    // sky draw once more, and a still sky (motion paused or reduced) is not left holding the old colours.
+    const late = lampK !== was;
     show += (want - show) * (live ? Math.min(1, dt * 2.5) : 1);
     snow.visible = show > 0.01;
-    if (!snow.visible) return;
+    if (!snow.visible) return late;
     if (live) {
       // A fast scroll, or a word at the terminal, turns the drift into a flurry.
       clock += dt * (1 + clamp(Math.abs(state.vel) * 1.4, 0, 2.5) + flurry * 3);
@@ -160,6 +164,7 @@ void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.93,.96,1.,smooth
     // The flakes stand down while the page jumps through the gate, and the house lights dim them with the sky.
     mat.uniforms.uShow.value = show * 0.9 * (1 - clamp(state.jump * 3, 0, 1));
     mat.uniforms.uPx.value = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    return late;
   };
 }
 

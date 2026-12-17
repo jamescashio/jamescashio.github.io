@@ -132,8 +132,10 @@ export async function createSky(opts) {
   let touchIdle = 9;
   /**
    * Guest layers: something built with the sky's own kit and painted once a frame, after everything else, for an
-   * occasion. A guest is handed the kit and the fleet's dressing, and answers with its painter.
-   * @type {((dt: number, live: boolean, t: number) => void)[]}
+   * occasion. A guest is handed the kit and the fleet's dressing, and answers with its painter. A painter answers true
+   * when it has changed something painted earlier in the frame, such as the fleet's dressing, and the sky draws once
+   * more: a still sky is drawn only when asked, and would otherwise be left a frame behind.
+   * @type {((dt: number, live: boolean, t: number) => boolean)[]}
    */
   const guests = [];
 
@@ -394,7 +396,7 @@ export async function createSky(opts) {
       }
     }
     paintAnchors(live ? dt : 0);
-    for (const paintGuest of guests) paintGuest(live ? dt : 0, live, t);
+    for (const paintGuest of guests) if (paintGuest(live ? dt : 0, live, t)) view.dirty = true;
     renderer.render(scene, camera);
     if (!shown) {
       shown = true;
@@ -468,7 +470,7 @@ export async function createSky(opts) {
     },
     /**
      * Take in a guest layer (see guests, above).
-     * @param {(theKit: import("./sky-kit.js").Kit, bays: ReturnType<typeof buildFleet>["dress"]) => (dt: number, live: boolean, t: number) => void} build
+     * @param {(theKit: import("./sky-kit.js").Kit, bays: ReturnType<typeof buildFleet>["dress"]) => (dt: number, live: boolean, t: number) => boolean} build
      */
     dress(build) {
       guests.push(build(kit, fleet.dress));

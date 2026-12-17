@@ -29,6 +29,8 @@ Paused or reduced motion holds the colours and the flakes where they are. With n
 
 The seams are general and cost nothing when unused, so they may stay for the next occasion.
 
+One rule for a guest in the sky: the fleet is painted before a guest is, so a painter that changes `dress.bay` answers true and the sky draws once more. Without that a still sky, with motion paused or reduced, is left a frame behind.
+
 ## Taking it down, on or after Sat Dec 26, 2026
 
 Nothing is urgent on the day: the page stops fetching the layer by itself. The cleanup removes code that can no longer run.
@@ -37,6 +39,6 @@ Nothing is urgent on the day: the page stops fetching the layer by itself. The c
 2. In `src/v45/main.js`, remove the `holiday-season` import and the `inSeason()` block at the end of `boot()`.
 3. In `index.html`, remove the two `data-holiday-toggle` buttons.
 4. Delete `tests/v45-holiday.test.mjs` and take it out of `test:node` in `package.json`.
-5. In `tests/v45-heart-of-gold.test.mjs`, remove `holiday-season` from `PAGE` and the test named for Deck the Hulls. In `tests/v45-runtime.test.mjs`, remove the holiday test.
+5. In `tests/v45-heart-of-gold.test.mjs`, remove `holiday-season` from `PAGE` and the test named for Deck the Hulls. In `tests/v45-runtime.test.mjs`, remove the two holiday tests and the `calendar` they share.
 6. In `PRIVACY.md`, remove the `cashio-holiday` line.
 7. Run the gates. The built page should be byte for byte the page of the release before, apart from that release's own changes.
