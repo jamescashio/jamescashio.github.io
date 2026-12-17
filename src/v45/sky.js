@@ -130,6 +130,12 @@ export async function createSky(opts) {
   let farShow = 1;
   let lastZ = null;
   let touchIdle = 9;
+  /**
+   * Guest layers: something built with the sky's own kit and painted once a frame, after everything else, for an
+   * occasion. A guest is handed the kit and the fleet's dressing, and answers with its painter.
+   * @type {((dt: number, live: boolean, t: number) => void)[]}
+   */
+  const guests = [];
 
   /* ---- one frame ---- */
   let resting = false,
@@ -388,6 +394,7 @@ export async function createSky(opts) {
       }
     }
     paintAnchors(live ? dt : 0);
+    for (const paintGuest of guests) paintGuest(live ? dt : 0, live, t);
     renderer.render(scene, camera);
     if (!shown) {
       shown = true;
@@ -457,6 +464,14 @@ export async function createSky(opts) {
     },
     spinning: () => Math.abs(spinOff()) > 0.03 || Math.abs(view.spinVel) > 0.05,
     dirty() {
+      view.dirty = true;
+    },
+    /**
+     * Take in a guest layer (see guests, above).
+     * @param {(theKit: import("./sky-kit.js").Kit, bays: ReturnType<typeof buildFleet>["dress"]) => (dt: number, live: boolean, t: number) => void} build
+     */
+    dress(build) {
+      guests.push(build(kit, fleet.dress));
       view.dirty = true;
     },
     info: () => renderer.info.render.calls,

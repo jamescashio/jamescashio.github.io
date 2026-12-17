@@ -934,3 +934,56 @@ test("the sky reports its sharpness, and on a phone it rests between windows", a
   );
   await expect.poll(resting, { timeout: 8000 }).toBe(false);
 });
+
+// Deck the Hulls is temporary: docs/v45/deck-the-hulls.md says how it comes down, and this test goes with it.
+test("the holiday lights are up in season, step aside when asked, and are gone on Sat Dec 26, 2026", async (t) => {
+  // The page's calendar is moved, and time still runs: only what Date reports is shifted.
+  const calendar = (y, m, d, h) => `(() => {
+    const Real = Date, shift = new Real(${y}, ${m}, ${d}, ${h}).getTime() - Real.now();
+    class Moved extends Real {
+      constructor(...a) { if (a.length) super(...a); else super(Real.now() + shift); }
+      static now() { return Real.now() + shift; }
+    }
+    window.Date = Moved;
+  })()`;
+  const page = await visit(t, { init: calendar(2026, 11, 20, 10) });
+  await expect(page.locator("html")).toHaveClass(/\bholiday\b/, { timeout: 30000 });
+  await expect(page.locator("[data-bit-line]")).toHaveText(/eggnog is mostly harmless/);
+  await expect(page.locator(".fleet-chip .bays i.off")).toHaveCount(status.containers.stopped);
+  // The switch is with Bit. Off is kept for the next visit, and the usual line comes back with it.
+  await page.locator("[data-bit-open]").click();
+  const lights = page.locator("[data-bit-panel] [data-holiday-toggle]");
+  await expect(lights).toHaveText("Holiday lights: on");
+  await expect(lights).toHaveAttribute("aria-pressed", "true");
+  await lights.click();
+  await expect(page.locator("html")).not.toHaveClass(/\bholiday\b/);
+  await expect(lights).toHaveText("Holiday lights: off");
+  assert.equal(await page.evaluate(() => localStorage.getItem("cashio-holiday")), "off");
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("[data-holiday-toggle]").first()).toBeAttached();
+  await expect
+    .poll(() => page.locator("[data-bit-panel] [data-holiday-toggle]").getAttribute("aria-pressed"), { timeout: 30000 })
+    .toBe("false");
+  await expect(page.locator("html")).not.toHaveClass(/\bholiday\b/);
+  // E.V.E. can put them back.
+  await page.locator("#eve-in").fill("lights");
+  await page.locator("#eve-in").press("Enter");
+  await expect(page.locator("html")).toHaveClass(/\bholiday\b/);
+  await expect(page.locator("[data-eve-log]")).toContainText("one per running container", { timeout: 15000 });
+
+  // Past the season the page never asks for the layer, and the switch stays hidden.
+  const asked = [];
+  const later = await visit(t, { init: calendar(2026, 11, 26, 0) });
+  later.on("request", (request) => /holiday/.test(request.url()) && asked.push(request.url()));
+  await expect(later.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
+  await later.waitForTimeout(1500);
+  await expect(later.locator("html")).not.toHaveClass(/\bholiday\b/);
+  await expect(later.locator("[data-bit-line]")).toHaveText(/coffee is mostly harmless/);
+  assert.equal(await later.locator("[data-holiday-toggle]:not([hidden])").count(), 0);
+  assert.deepEqual(
+    await later.evaluate(() => performance.getEntriesByType("resource").filter((r) => /holiday/.test(r.name)).length),
+    0,
+    "nothing of the layer is fetched after the season",
+  );
+  assert.deepEqual(asked, []);
+});

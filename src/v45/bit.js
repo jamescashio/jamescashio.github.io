@@ -69,7 +69,21 @@ export async function setSound(on) {
 
 /* ---------- Bit: the site's own glass icosahedron (drawn by bit-draw.js, shared with the rooms) ---------- */
 export const bit = {
-  look: { angle: 0.6, glow: 0, open: 0, held: 0, gazeX: 0, gazeY: 0, think: 0, pop: 0, blink: 0, moon: 0, gold: 0 },
+  look: {
+    angle: 0.6,
+    glow: 0,
+    open: 0,
+    held: 0,
+    gazeX: 0,
+    gazeY: 0,
+    think: 0,
+    pop: 0,
+    blink: 0,
+    moon: 0,
+    gold: 0,
+    // Something for Bit to wear, drawn over him by bit-draw.js. Nothing, most of the year.
+    wear: null,
+  },
   sparks: [],
   speak: 0,
   nextBlink: 3,

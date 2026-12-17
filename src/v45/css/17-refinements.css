@@ -183,3 +183,110 @@ html.js[data-motion="on"] .anchor.hint b {
     }
   }
 }
+/*
+ * A floor under the small type. Every label below was set under three quarters of a rem, which is under 12px on a
+ * phone at the Standard text size and still under it at Large. On a stacked page (a phone, or a tablet held upright)
+ * each now takes three quarters of a rem: 12px at Standard, 13.5px at Large, 15px at Larger. On a wider screen each
+ * keeps the size it was designed at and only stops at 12px, so a wide screen, where the root is larger, does not change.
+ */
+@media (max-width: 1099px) {
+  .mono,
+  .kicker,
+  .label,
+  .anchor,
+  .anchor small,
+  .marks p,
+  .alt small,
+  .fleet-chip small,
+  .words ol.cast b,
+  .marquee span,
+  .reel .th b,
+  .hangar .th b,
+  .world .kicker,
+  .diagram figcaption,
+  .brief dt,
+  legend,
+  .result .code,
+  .steps li::before,
+  .tile u,
+  .seals summary small,
+  .badges .grp p,
+  .log li time,
+  #palette li button small,
+  .preview-tag,
+  .odds,
+  .light-tag,
+  .bit-say::before,
+  .chip-btn.text-size small {
+    font-size: 0.75rem;
+  }
+}
+@media (min-width: 1100px) {
+  .reel .th b {
+    font-size: max(12px, 0.56rem);
+  }
+  .hangar .th b,
+  .seals summary small,
+  .tele div > span,
+  .bit-say::before {
+    font-size: max(12px, 0.6rem);
+  }
+  .anchor small,
+  .preview-tag {
+    font-size: max(12px, 0.62rem);
+  }
+  .marks p,
+  .words ol.cast b,
+  .marquee span,
+  .rail a span,
+  #bridge h2,
+  .plan li small,
+  #palette li button small,
+  .light-tag {
+    font-size: max(12px, 0.66rem);
+  }
+  .anchor,
+  .badges .grp p {
+    font-size: max(12px, 0.68rem);
+  }
+  .alt small,
+  .steps li::before,
+  .tile u {
+    font-size: max(12px, 0.7rem);
+  }
+  .fleet-chip small,
+  .world .kicker,
+  .diagram figcaption,
+  .brief dt,
+  legend,
+  .result .code,
+  .log li time,
+  .keys kbd {
+    font-size: max(12px, 0.72rem);
+  }
+}
+/*
+ * Bit's lane. On a stacked page Bit sits over the page, and copy used to run under him: a sentence would end behind
+ * his glass. A soft edge along the bottom of the screen now takes the copy first, so it sinks out of sight before it
+ * reaches him. It takes no clicks, the clean view puts it away with the rest of the page, and it waits until the
+ * page has left the gate: at the arrival there is open sky beside Bit and nothing for him to stand on.
+ */
+@media (max-width: 1099px) {
+  html.js body:not([data-here="arrival"])::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    height: calc(max(0.7rem, env(safe-area-inset-bottom)) + 5.6rem);
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(5, 7, 12, 0.97) 0, rgba(5, 7, 12, 0.92) 62%, rgba(5, 7, 12, 0) 100%);
+  }
+  html.js.clean body::after {
+    display: none;
+  }
+  footer {
+    padding-bottom: 6.6rem;
+  }
+}

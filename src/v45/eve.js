@@ -51,6 +51,9 @@ const EGGS = new Map(
     gold: "The heart at the center of the gate. It beats twice, rests, and is up to something.",
   }),
 );
+/** Words a guest layer teaches the terminal for as long as it stays: a word, and what to say back. */
+/** @type {Map<string, () => string>} */
+export const EVE_MORE = new Map();
 export const eve = (() => {
   const box = $("[data-eve]"),
     log = $("[data-eve-log]"),
@@ -155,6 +158,8 @@ export const eve = (() => {
       sfx.meow();
       return say("The cat was not consulted. Again.");
     }
+    const more = EVE_MORE.get(cmd);
+    if (more) return say(more());
     const egg = EGGS.get(cmd);
     if (egg) return say(egg);
     if (cmd === "opening")

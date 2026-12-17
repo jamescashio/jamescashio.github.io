@@ -1,0 +1,34 @@
+/*
+ * Deck the Hulls: the holiday layer's styles. Fetched with holiday.js, only in season, and gone with it on
+ * Sat Dec 26, 2026. The lit bays on the page take the three colours the ring wears; a dark bay stays as the record
+ * drew it.
+ */
+html.holiday .bays i:not(.off):nth-child(3n + 1) {
+  background: #ff7566;
+  box-shadow: 0 0 6px rgba(255, 110, 96, 0.85);
+}
+html.holiday .bays i:not(.off):nth-child(3n + 2) {
+  background: #63e496;
+  box-shadow: 0 0 6px rgba(99, 228, 150, 0.8);
+}
+html.holiday .bays i:not(.off):nth-child(3n) {
+  background: #ffd070;
+  box-shadow: 0 0 6px rgba(255, 208, 112, 0.85);
+}
+html.holiday[data-motion="on"] .fleet-chip.called .bays i:not(.off),
+html.holiday[data-motion="on"] #bridge .bays i:not(.off) {
+  animation: holiday-twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.37s);
+}
+@keyframes holiday-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+[data-holiday-toggle][aria-pressed="true"] {
+  border-color: var(--gold, #ffb454);
+}
