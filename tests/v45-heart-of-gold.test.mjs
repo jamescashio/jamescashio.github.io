@@ -55,6 +55,8 @@ const PAGE = [
   "palette",
   "input",
   "lights",
+  // Deck the Hulls: only the season's dates load with the page. The layer itself is fetched in season (holiday.js).
+  "holiday-season",
 ];
 async function readPage() {
   const main = await read("src/v45/main.js");
@@ -203,12 +205,32 @@ test("a line of the record is open or sealed, never both and never neither", asy
   refuses((copy) => (copy.backup.guestRecoveryDrill = "last week"), /not an ISO calendar date/);
 });
 
+test("Deck the Hulls is a guest: built as its own two small files and absent from the page's first load", async () => {
+  const assets = await readdir(path.join(root, "dist/assets"));
+  const script = assets.filter((name) => /^holiday-[\w-]+\.js$/.test(name)),
+    sheet = assets.filter((name) => /^holiday-[\w-]+\.css$/.test(name));
+  assert.equal(script.length, 1, "the layer is one script");
+  assert.equal(sheet.length, 1, "and one stylesheet");
+  const bytes =
+    (await stat(path.join(root, "dist/assets", script[0]))).size +
+    (await stat(path.join(root, "dist/assets", sheet[0]))).size;
+  assert.ok(bytes < 15000, `the layer weighs ${bytes} bytes before compression, under its 15 KB budget`);
+  const html = await read("dist/index.html");
+  assert.doesNotMatch(html, /assets\/holiday-/, "the page does not ask for the layer up front");
+  const entry = assets.find((name) => /^heartOfGold-[\w-]+\.js$/.test(name));
+  assert.match(
+    await read(`dist/assets/${entry}`),
+    /holiday-[\w-]+\.js/,
+    "the page's own script knows where to fetch it",
+  );
+});
+
 test("the release receipt advances to V45 and preserves V44 Navigator's exactly", async () => {
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.9.0");
-  assert.equal(receipt.releaseId, "heart-of-gold-45.9.0-20261211");
+  assert.equal(pkg.version, "45.10.0");
+  assert.equal(receipt.releaseId, "heart-of-gold-45.10.0-20261217");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "44.5.0",

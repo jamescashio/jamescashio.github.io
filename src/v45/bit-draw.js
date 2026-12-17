@@ -196,6 +196,8 @@ export function drawBit(ctx, size, t, look, sparks = []) {
   second(0, Math.PI, 0.6);
   ring(0, Math.PI, 0.82);
   moon(true);
+  // Bit can wear something: whoever dresses him hands over the drawing, and it goes on over the glass.
+  if (look.wear) look.wear(ctx, size, c, r, t, look);
   for (const s of sparks) {
     const x = c + s.x * size,
       y = c + s.y * size;

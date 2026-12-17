@@ -60,8 +60,15 @@ export function buildFleet(opts, kit, paint, ring) {
   const DARK_BAYS = darkSlots(REC.containers[1], REC.containers[0], BAY_ORDER),
     DARK_HATCHES = darkSlots(REC.vms[1], REC.vms[0], HATCH_ORDER),
     DARK_BEACONS = darkSlots(REC.snaps[1], REC.snaps[0], BAY_ORDER);
+  /*
+   * What the lit bays wear. Empty, they are the record's own warm white. A guest layer (sky.js, dress) may hand over
+   * a colour for each lit bay; a dark bay is never dressed, so the record stays readable under any dressing.
+   */
+  /** @type {{ bay: null | ((into: import("three").Color, i: number, t: number) => import("three").Color) }} */
+  const dress = { bay: null };
   const colA = new THREE.Color(),
     colB = new THREE.Color(),
+    colC = new THREE.Color(),
     WARM = new THREE.Color(1, 0.84, 0.58),
     COOL = new THREE.Color(0.72, 0.86, 1),
     GREEN = new THREE.Color(0.5, 1, 0.78),
@@ -91,12 +98,13 @@ export function buildFleet(opts, kit, paint, ring) {
         bays.halo.setColorAt(i, colA.setRGB(0, 0, 0));
         continue;
       }
-      bays.core.setColorAt(i, party(colA.copy(lit ? WARM : DARK).multiplyScalar(lit ? boost * on : 1), i, bays.count));
+      const lamp = lit && dress.bay ? dress.bay(colC, i, t) : WARM;
+      bays.core.setColorAt(i, party(colA.copy(lit ? lamp : DARK).multiplyScalar(lit ? boost * on : 1), i, bays.count));
       bays.halo.setColorAt(
         i,
         party(
           colA
-            .copy(lit ? WARM : REDGLOW)
+            .copy(lit ? lamp : REDGLOW)
             .multiplyScalar(
               lit ? (0.4 * boost + ev * 0.2) * on : 0.4 + (find === "bays" ? pulse : 0) + (isHot("bays", i) ? 1.5 : 0),
             ),
@@ -144,5 +152,5 @@ export function buildFleet(opts, kit, paint, ring) {
     }
     matOuter.emissiveIntensity = mix(0.8, 0.2, ev) * (0.35 + 0.65 * clamp(boot * 3, 0, 1));
   }
-  return { TH0, onWall, bays, hatches, beacons, DARK_BAYS, DARK_HATCHES, DARK_BEACONS, hot, paintFleet };
+  return { TH0, onWall, bays, hatches, beacons, DARK_BAYS, DARK_HATCHES, DARK_BEACONS, hot, dress, paintFleet };
 }

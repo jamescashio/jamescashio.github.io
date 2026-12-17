@@ -146,5 +146,9 @@ export const palette = (() => {
       open();
     }),
   );
-  return { open };
+  return {
+    open,
+    /** One more command, from a part of the page that arrives later. @param {{ label: string, hint: string, run: () => void }} item */
+    add: (item) => items.push(item),
+  };
 })();

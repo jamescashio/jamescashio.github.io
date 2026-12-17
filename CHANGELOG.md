@@ -1,5 +1,25 @@
 # Changelog
 
+## V45.10.0 · Heart of Gold · 12-17-2026
+
+Deck the Hulls: a holiday layer that takes itself down, and three small fixes from a nine category rating made on December 17, 2026. The record stays the read only observation of December 11, 2026. The look is the same.
+
+The holiday layer. From now through Fri Dec 25, 2026 the lit bays on the ring take turns at red, green and gold, snow drifts past the gate, Bit wears a cap and has five seasonal lines, and E.V.E. answers `holiday`, `snow`, `list` and `lights`. A knock on the gate adds one bell for a visitor who has turned sound on. The record is never dressed up: a dark bay stays dark on the ring and on the page, and every count is the record's.
+
+How it comes down. `src/v45/holiday-season.js` holds two dates and one function. `main.js` asks it once, after the sky is made, and fetches `holiday.js` only in season, by the visitor's own calendar. On Sat Dec 26, 2026 nothing is fetched and the page is exactly the page without the layer, with no release needed. A visitor can switch the lights off sooner from Bit's panel, the stations sheet on a phone, the command palette or E.V.E.; the choice is kept in this browser under `cashio-holiday`. Paused or reduced motion holds the colours and the flakes still. `docs/v45/deck-the-hulls.md` lists every file and seam for the cleanup.
+
+What it costs. The layer is one script and one stylesheet fetched after the first frame, under 7 KB before compression together, and one more draw in the sky. The link preview image is unchanged, because other sites keep it long past the 26th.
+
+Small type has a floor. On a phone 109 labels were set under 12px at the Standard text size, the smallest at 9.6px, and 63 were still under it at Large. On a stacked page each is now three quarters of a rem: 12px at Standard, 13.5px at Large, 15px at Larger. On a wider screen each keeps its designed size and stops at 12px.
+
+Bit has a lane. On a stacked page copy ran under Bit, and a sentence could end behind his glass. A soft edge along the bottom of the screen now takes the copy before it reaches him. It waits until the page has left the gate, takes no clicks, and goes away in the clean view.
+
+The paperwork. `PRIVACY.md` described a film that left the homepage and named a storage key the homepage no longer uses. It now names the current film, says it plays with sound once Play is pressed, and lists every preference the homepage keeps in the browser. The receipt link under the record reads Earlier recovery receipt, since the record beside it cites a later drill.
+
+Gates, named because they changed. `tests/v45-holiday.test.mjs` is new: the season's two edges, the lazy fetch, the rule that a dark bay is never dressed, and the copy rule for the layer's words. `tests/v45-runtime.test.mjs` gained a browser test that moves the page's calendar into the season and past it. The page's module list in `tests/v45-heart-of-gold.test.mjs` gained `holiday-season`, with a budget for the layer's two files. The pinned receipt version and dates moved to this release.
+
+Rollback is the previous production commit `b39e2e6dc41f4008004bdd119c754e7314aba7db`.
+
 ## V45.9.0 · Heart of Gold · 12-11-2026
 
 Four lines of the record that were sealed are open, and the record is a new one: the read only observation of December 11, 2026. The look is the same.

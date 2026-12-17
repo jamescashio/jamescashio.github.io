@@ -127,3 +127,13 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - V43 reading edition: `src/v40/evidence.ts` derives the scheduler, local model and restore sentences from the record, and the four places that typed them now read those.
 - Story: `[data-light-story]` carries `data-for-record="2026-12-11"`. The refresh tool took the earlier one out; it was typed again after the stopped container was checked against the inventory.
 - Rollback for this round is `2f572ff44e3d02432cfed5552087634e2e5c327a`.
+
+## 45.10 · Deck the Hulls (Thu Dec 17, 2026)
+
+- Record: unchanged, the observation of December 11, 2026. A fresh one needs a dated export from the fleet.
+- Holiday layer: see `docs/v45/deck-the-hulls.md` for what it is, the seams it uses and the list for taking it down. It is fetched only in season and the season ends by itself on Sat Dec 26, 2026.
+- Type floor: the last block of `src/v45/css/17-refinements.css`. On a stacked page the listed labels take `0.75rem`; from 1100px each takes `max(12px, its designed size)`, so a wide screen, where the root is larger, does not change. Measured before on a 390px phone: 109 pieces of text under 12px, smallest 9.6px.
+- Bit's lane: `html.js body:not([data-here="arrival"])::after` in the same file, on a stacked page only. `footer` gained bottom padding there so the last links clear it.
+- Privacy note: rewritten for the current film and the current storage keys. The receipt link reads Earlier recovery receipt.
+- Left alone on purpose: the Arms Atlas card (its Argus line was added in 45.5), the room greeting bubble (a timed hello that clears by itself), and the cache rule for films and posters (a change on the zone, not in the repo).
+- Rollback for this round is `b39e2e6dc41f4008004bdd119c754e7314aba7db`.
