@@ -23,7 +23,10 @@
   },
   "thumbnails": {
     "/v45/thumb-arms-atlas.webp": "The drawings of the Cashio Arms Atlas, cropped from Doug's own screenshot of the atlas on Sat Dec 5, 2026",
-    "/images/arms-atlas-960.webp": "The drawings of the Cashio Arms Atlas at one scale, cropped from the same screenshot",
+    "/images/arms-atlas-carrier-1600.webp": "The front hall of the Cashio Arms Atlas with six models at one scale, rendered in the browser with the words hidden; a 960 pixel copy sits beside it",
+    "/images/arms-atlas-raptor-1600.webp": "The F-22A in the same hall, rendered the same way; a 960 pixel copy sits beside it",
+    "/images/arms-atlas-quesst-1600.webp": "The X-59 in the same hall, rendered the same way; a 960 pixel copy sits beside it",
+    "/images/arms-atlas-raider-1600.webp": "The B-21 in the same hall, rendered the same way; a 960 pixel copy sits beside it",
     "/v45/thumb-so-long.webp": "A frame of House Cashio: So Long, and Thanks for All the RAM",
     "/v45/thumb-heart-of-gold.webp": "A frame of House Cashio: Heart of Gold",
     "/v45/thumb-first-trailer.webp": "The poster of House Cashio: The Trailer, from /v40/posters/",

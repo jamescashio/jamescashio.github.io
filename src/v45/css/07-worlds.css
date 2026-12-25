@@ -121,3 +121,87 @@
   font-size: 0.95rem;
   line-height: 1.45;
 }
+
+/* the featured bay: the Arms Atlas opens the station with one wide picture and four doors into a demo */
+.bay {
+  margin-bottom: 0.8rem;
+}
+.hangar.feature {
+  grid-template-columns: 1fr;
+  margin-top: 0;
+  border-color: var(--line-strong);
+}
+.hangar.feature .th {
+  aspect-ratio: 1600/704;
+}
+.hangar.feature .th img + img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+html[data-motion="on"] .hangar.feature .th img + img {
+  animation: bay-turn 28s linear infinite backwards;
+}
+html[data-motion="on"] .hangar.feature .th img:nth-of-type(2) {
+  animation-delay: 7s;
+}
+html[data-motion="on"] .hangar.feature .th img:nth-of-type(3) {
+  animation-delay: 14s;
+}
+html[data-motion="on"] .hangar.feature .th img:nth-of-type(4) {
+  animation-delay: 21s;
+}
+@keyframes bay-turn {
+  0%,
+  29%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  25% {
+    opacity: 1;
+  }
+}
+.hangar.feature .th b {
+  top: 0.6rem;
+  bottom: auto;
+  font-size: 0.75rem;
+}
+.hangar.feature div {
+  padding: 1rem 1.1rem 1.1rem;
+}
+.hangar.feature .kicker {
+  color: var(--amber);
+}
+.hangar.feature h3 {
+  font-size: 1.7rem;
+}
+.hangar.feature p:last-child {
+  font-size: 1.05rem;
+}
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.doors span {
+  font: 500 0.8rem var(--mono);
+  color: var(--blue-text);
+  margin-right: 0.3rem;
+}
+.doors a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  font: 400 0.9rem var(--mono);
+  color: var(--platinum);
+  text-decoration: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(5, 7, 12, 0.5);
+}
+.doors a:hover {
+  border-color: var(--blue-text);
+}

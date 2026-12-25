@@ -458,7 +458,7 @@ test("the screening room opens on the new film and keeps the first one, with eve
   assert.ok(reel.has("https://www.youtube.com/watch?v=QyvmhInRoDw"), "The Sovereign");
   // The Roadster and the Atlas each have one home, the hangar at Worlds.
   const roadster = "https://roadster-studio.hotsaucecashio.chatgpt.site/";
-  const atlas = "https://claude.ai/artifact/Du721AjwtPnc3VdfPkzoqg";
+  const atlas = "/atlas/";
   assert.ok(!reel.has(roadster) && !reel.has(atlas), "the reel lists films only");
   assert.ok(
     [...document.querySelectorAll("a.hangar")].some((a) => a.getAttribute("href") === roadster),
@@ -495,7 +495,14 @@ test("every image is sized and described, and every local link resolves in the b
       const v = el.getAttribute(attr);
       if (v && v.startsWith("/") && !v.startsWith("//")) local.add(v.split("#")[0].split("?")[0]);
     }
+  // The Atlas is published at the same address by its own repository (jamescashio/atlas), so it is never in this
+  // build. Only these doors into it are allowed, and each one is a sheet the Atlas publishes.
+  const atlasDoors = new Set(["/atlas/", "/atlas/a-01/", "/atlas/a-02/", "/atlas/a-23/", "/atlas/s-05/"]);
   for (const url of local) {
+    if (url.startsWith("/atlas/")) {
+      assert.ok(atlasDoors.has(url), `unknown Atlas address ${url}`);
+      continue;
+    }
     const file = url.endsWith("/") ? `${url}index.html` : url;
     assert.ok(await exists(path.join("dist", file)), `missing ${url}`);
   }
