@@ -498,9 +498,16 @@ test("every image is sized and described, and every local link resolves in the b
   // The Atlas is published at the same address by its own repository (jamescashio/atlas), so it is never in this
   // build. Only these doors into it are allowed, and each one is a sheet the Atlas publishes.
   const atlasDoors = new Set(["/atlas/", "/atlas/a-01/", "/atlas/a-02/", "/atlas/a-23/", "/atlas/s-05/"]);
+  // The NX Aeronautics Lab is published at the same address by its own repository (jamescashio/nx), so it is never in
+  // this build either. Only its front door is allowed.
+  const labDoors = new Set(["/nx/"]);
   for (const url of local) {
     if (url.startsWith("/atlas/")) {
       assert.ok(atlasDoors.has(url), `unknown Atlas address ${url}`);
+      continue;
+    }
+    if (url.startsWith("/nx/")) {
+      assert.ok(labDoors.has(url), `unknown NX Aeronautics Lab address ${url}`);
       continue;
     }
     const file = url.endsWith("/") ? `${url}index.html` : url;
