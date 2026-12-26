@@ -1,5 +1,7 @@
 # Deck the Hulls
 
+Taken down on Sat Dec 26, 2026, in 45.11, by the list at the end of this page: every piece marked no in the table is gone and every seam marked may stay was kept. The page is kept as the record of the layer and as the pattern for the next occasion.
+
 The holiday layer of V45 Heart of Gold. Temporary by design: it shows from Tue Dec 1, 2026 through Fri Dec 25, 2026 and is gone on Sat Dec 26, 2026, by the visitor's own calendar, with no release needed.
 
 ## What a visitor sees

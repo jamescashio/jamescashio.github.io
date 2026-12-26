@@ -37,7 +37,6 @@ import { pageMax, measure, progressAt, goTo, onStation } from "./nav.js";
 import "./palette.js";
 import "./input.js";
 import { showLight, dockLight, dropHover } from "./lights.js";
-import { inSeason } from "./holiday-season.js";
 
 /* ============================================================
    Boot. Lenis advances the scroll, then the page reads it, then the sky draws.
@@ -300,12 +299,6 @@ async function boot() {
     measure();
     sky.layout();
   }
-  // Deck the Hulls, the holiday layer: fetched only in season, and the season ends itself on Sat Dec 26, 2026.
-  if (inSeason())
-    import("./holiday.js").then(
-      (layer) => layer.startHoliday(),
-      () => {},
-    );
   /** @type {any} */ (window).__cashio = { state, sky: () => sky, calls: () => (sky ? sky.info() : 0) };
 }
 boot();
