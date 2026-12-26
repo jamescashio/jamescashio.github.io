@@ -1,6 +1,6 @@
 # Privacy Notice for cashio.us
 
-**Last updated:** Thu Dec 17, 2026
+**Last updated:** Sat Dec 26, 2026
 
 cashio.us is a public professional portfolio operated by Doug Cashio.
 
@@ -42,7 +42,6 @@ The current homepage keeps your own choices in this browser's local storage so t
 - `cashio-sound` and `cashio-sound-asked`: whether you turned sound on, and that the one time question about sound has been asked. Sound is off until you turn it on.
 - `cashio-text-size`: the text size you chose. The interactive rooms and the workspace page read the same choice.
 - `cashio-keys`: whether single key shortcuts are on.
-- `cashio-holiday`: whether you switched the holiday lights off. The holiday layer and this key are in use only through Fri Dec 25, 2026.
 
 The interactive rooms store your manual motion preference under `cashio-v40-motion`, and the jump from the homepage into a room leaves a marker in session storage, `cashio-jump`, that lasts only for that tab. Preserved earlier editions keep preferences of their own; the Helios edition uses `cashio.helios.motion`. If browser storage is unavailable, every control still works for the current visit.
 

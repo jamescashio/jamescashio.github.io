@@ -137,3 +137,12 @@ Prepared Wed Dec 2, 2026 over three preview rounds. Doug approved it for publica
 - Privacy note: rewritten for the current film and the current storage keys. The receipt link reads Earlier recovery receipt.
 - Left alone on purpose: the Arms Atlas card (its Argus line was added in 45.5), the room greeting bubble (a timed hello that clears by itself), and the cache rule for films and posters (a change on the zone, not in the repo).
 - Rollback for this round is `b39e2e6dc41f4008004bdd119c754e7314aba7db`.
+
+## 45.11 · the lights come down (Sat Dec 26, 2026)
+
+- Record: unchanged, the observation of December 11, 2026. A fresh one needs a dated export from the fleet.
+- Holiday layer: removed by the list in `docs/v45/deck-the-hulls.md`. The layer had stopped being fetched by itself that morning, so the page a visitor sees did not change. `src/v45/main.js` and `tests/v45-runtime.test.mjs` are again the files of 45.9.
+- Kept from 45.10: the type floor and Bit's lane in `src/v45/css/17-refinements.css`, the rewritten privacy note and the Earlier recovery receipt label.
+- Kept seams: the guest layer in `sky.js`, `dress.bay` in `sky-fleet.js`, `look.wear` in `bit.js` and `bit-draw.js`, `EVE_MORE` in `eve.js` and `add()` in `palette.js`. Each is empty until a guest uses it.
+- Left in a browser: a visitor who switched the lights off keeps an unused `cashio-holiday` entry in local storage until the site data is cleared. Nothing reads it.
+- Rollback for this round is `59e46a95988677106190ce2a2188e965bcea8ce4`.

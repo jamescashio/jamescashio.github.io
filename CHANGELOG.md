@@ -1,5 +1,17 @@
 # Changelog
 
+## V45.11.0 · Heart of Gold · 12-26-2026
+
+The lights are down. The code of Deck the Hulls, the holiday layer of 45.10, is out. Nothing a visitor sees changes with this release: the layer stopped being fetched by itself on Sat Dec 26, 2026, by the visitor's own calendar, and this removes code that can no longer run. The record stays the read only observation of December 11, 2026. The look is the same.
+
+What came out, by the list in `docs/v45/deck-the-hulls.md`. `src/v45/holiday.js`, `src/v45/holiday.css` and `src/v45/holiday-season.js` are deleted. `src/v45/main.js` loses the `holiday-season` import and the `inSeason()` block at the end of `boot()`, and is again the file of 45.9. `index.html` loses the two `data-holiday-toggle` buttons. `PRIVACY.md` no longer lists `cashio-holiday`. The homepage neither reads nor writes that key now; a browser where the lights were switched off keeps the unused entry until its site data is cleared.
+
+What stayed. The three small fixes that shipped beside the layer in 45.10 are not holiday flair and are untouched: the 12px floor for small type and Bit's lane, both in `src/v45/css/17-refinements.css`, and the paperwork, which is the rewritten `PRIVACY.md` and the receipt link that reads Earlier recovery receipt. The general seams the layer used also stay, as the takedown list allows, because each is empty until a guest uses it: the guest layer in `sky.js`, `dress.bay` in `sky-fleet.js`, `look.wear` for Bit, `EVE_MORE` in `eve.js` and `add()` in `palette.js`.
+
+Gates, named because they changed. `tests/v45-holiday.test.mjs` is deleted and leaves `test:node`. `tests/v45-heart-of-gold.test.mjs` loses `holiday-season` from the page's module list and the test that the layer builds as its own two small files. `tests/v45-runtime.test.mjs` loses the two browser tests that moved the page's calendar and the `calendar` they shared, and is again the file of 45.9. The pinned release identity moved to 45.11.0 and Sat Dec 26, 2026.
+
+Rollback is the previous production commit `59e46a95988677106190ce2a2188e965bcea8ce4`.
+
 ## V45.10.0 · Heart of Gold · 12-17-2026
 
 Deck the Hulls: a holiday layer that takes itself down, and three small fixes from a nine category rating made on December 17, 2026. The record stays the read only observation of December 11, 2026. The look is the same.
