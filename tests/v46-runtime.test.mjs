@@ -942,21 +942,23 @@ test("a request can be sent on its round trip through the workshop, shown with m
     status = page.locator("[data-send-status]"),
     send = page.locator("[data-send]");
   await expect(says).toHaveText("An illustration of the design. Nothing leaves your browser.");
-  // The trip's stages last about a second each, and the host's turn half a second. They are written down as they
-  // happen, not polled for: a poll can fall either side of a stage, and on the release runner one did.
+  // The trip's stages last about a second each, the host's turn half a second and the choosing a quarter. They are
+  // written down as they happen, not polled for: a poll can fall either side of a stage, and on the release runner one
+  // did. One long frame can also pass two stages at once, so every change is read, not only the last of the frame.
   await page.evaluate(() => {
     const w = /** @type {any} */ (window);
     const trip = (w.__trip = { said: [], busy: false, shown: false, inSky: false });
     const says = document.querySelector("[data-send-says]"),
       host = document.querySelector('.diagram [data-host="zeus"]'),
       packet = document.querySelector("[data-send-pk]");
-    new MutationObserver(() => {
-      trip.said.push(says.textContent);
+    new MutationObserver((changes) => {
+      for (const change of changes) for (const line of change.addedNodes) trip.said.push(line.textContent);
       if (w.__cashio.state.send > 0) trip.inSky = true;
     }).observe(says, { childList: true, characterData: true, subtree: true });
-    new MutationObserver(() => {
-      if (host.classList.contains("busy")) trip.busy = true;
-    }).observe(host, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver((changes) => {
+      const was = changes.some((change) => /\bbusy\b/.test(change.oldValue || ""));
+      if (was || host.classList.contains("busy")) trip.busy = true;
+    }).observe(host, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
     new MutationObserver(() => {
       if (packet.classList.contains("on")) trip.shown = true;
     }).observe(packet, { attributes: true, attributeFilter: ["class"] });
@@ -979,11 +981,28 @@ test("a request can be sent on its round trip through the workshop, shown with m
   assert.ok(trip.inSky, "the sky carried the same request");
   await expect(page.locator("[data-send-pk]")).not.toHaveClass(/\bon\b/);
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).__cashio.state.send), 0);
-  // The next one lands on the other host.
+  // The next one lands on the other host, on a page that stalls for over half a second at a time: no stage goes untold.
+  await page.evaluate(() => {
+    const w = /** @type {any} */ (window);
+    w.__trip.said.length = 0;
+    w.__stall = setInterval(() => {
+      const until = performance.now() + 600;
+      while (performance.now() < until);
+    }, 650);
+  });
   await send.click();
   await expect(status).toHaveText("Request sent to Hermes, placed on Apollo, and back with you for review.", {
     timeout: 30000,
   });
+  const slow = await page.evaluate(() => {
+    clearInterval(/** @type {any} */ (window).__stall);
+    return /** @type {any} */ (window).__trip.said;
+  });
+  assert.deepEqual(
+    slow,
+    trip.said.map((line) => line.replace("Zeus", "Apollo")),
+    "a slow page tells the same story",
+  );
   // With motion off the trip is told at once, and nothing moves.
   const still = await visit(t, { at: "#workshop", motion: "reduce" });
   await still.locator("[data-send]").click();

@@ -50,8 +50,11 @@ function paintSend(k) {
     home = host === "zeus" ? "p-back-z" : "p-back";
   const at = leg === 0 ? along(sendPts["p-in"], e) : leg === 2 ? along(sendPts[out], e) : along(sendPts[home], e);
   sendPk.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`);
-  if (leg === sendAt) return;
-  sendAt = leg;
+  // The choosing lasts about a quarter of a second, so one long frame on a slow machine can step right over it. Every
+  // stage passed is still told, in order, and only the last one is left standing.
+  while (sendAt < leg) tellSend(++sendAt, host, name);
+}
+function tellSend(leg, host, name) {
   // Inside Hermes and inside the host the packet is out of sight, and the box it is in lights up.
   sendPk.classList.toggle("on", leg === 0 || leg === 2 || leg === 4);
   sendBusy(leg === 1 ? "hermes" : leg === 3 ? host : "");
