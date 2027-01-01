@@ -8,11 +8,40 @@ export function buildBackdrop(kit, paint) {
   const { THREE, V3, rnd, renderer, scene, small } = kit;
   const { dotTex, cloudTex, flareTex } = paint;
   /* ---- shader pieces shared by the nebula and the worlds ---- */
+  // The lattice behind the noise is worked out here, once, and read by the graphics card as a texture. Worked out inside
+  // the program, as it used to be, the same noise took Windows graphics drivers seconds to prepare on a first visit,
+  // and the page stood still while they did. The first octaves land on the same lattice, so the sky looks the same.
+  const LATTICE = 64;
+  const noiseTex = (() => {
+    const f = Math.fround,
+      data = new Uint8Array(LATTICE ** 3),
+      ax = [0.1, 0.2, 0.3].map((add) =>
+        Float32Array.from({ length: LATTICE }, (_, n) => {
+          const i = n < LATTICE - 8 ? n : n - LATTICE,
+            v = f(f(i * f(0.3183099)) + f(add));
+          return f(f(v - Math.floor(v)) * 17);
+        }),
+      );
+    for (let z = 0, n = 0; z < LATTICE; z++)
+      for (let y = 0; y < LATTICE; y++)
+        for (let x = 0; x < LATTICE; x++, n++) {
+          const a = ax[0][x],
+            b = ax[1][y],
+            c = ax[2][z],
+            v = f(f(f(a * b) * c) * f(f(a + b) + c));
+          data[n] = Math.round((v - Math.floor(v)) * 255);
+        }
+    const tex = new THREE.Data3DTexture(data, LATTICE, LATTICE, LATTICE);
+    tex.format = THREE.RedFormat;
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.wrapS = tex.wrapT = tex.wrapR = THREE.RepeatWrapping;
+    tex.unpackAlignment = 1;
+    tex.needsUpdate = true;
+    return tex;
+  })();
   const NOISE3 = `
-float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
-  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
-             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+uniform highp sampler3D uNoise;
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture(uNoise,(i+f+.5)/${LATTICE}.).r;}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<OCT;i++){s+=a*noise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}`;
   const DIR_VERT =
     "varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
@@ -35,7 +64,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<OCT;i++){s+=a*noise(p);p=p*2.03+
           depthTest: false,
           depthWrite: false,
           toneMapped: false,
-          uniforms: { uPole: { value: BAND } },
+          uniforms: { uPole: { value: BAND }, uNoise: { value: noiseTex } },
           vertexShader: DIR_VERT,
           fragmentShader: `#define OCT 6
 uniform vec3 uPole;varying vec3 vDir;${NOISE3}
@@ -194,5 +223,5 @@ void main(){
   const fill = new THREE.DirectionalLight(0xd4dcf2, 1.5);
   fill.position.set(-200, -420, 380);
   scene.add(fill);
-  return { NOISE3, domeMat, dome, starsFar, starsBright, starsBand, sprite, neb, NEB_BASE, TINT, DOME_TINT };
+  return { NOISE3, noiseTex, domeMat, dome, starsFar, starsBright, starsBand, sprite, neb, NEB_BASE, TINT, DOME_TINT };
 }

@@ -11,7 +11,7 @@ export function buildPlanets(opts, kit, paint, backdrop, ring) {
   const { WORLDS } = opts;
   const { THREE, V3, rad, scene, small } = kit;
   const { glowTex } = paint;
-  const { NOISE3, sprite } = backdrop;
+  const { NOISE3, noiseTex, sprite } = backdrop;
   const { membraneMat } = ring;
   /* ---- four worlds, the far gate ---- */
   const FG = new V3(41, 2.9, -180),
@@ -44,6 +44,7 @@ export function buildPlanets(opts, kit, paint, backdrop, ring) {
         uRock: { value: def.rock },
         uHot: { value: 0 },
         uShow: { value: 1 },
+        uNoise: { value: noiseTex },
       },
       transparent: true,
       vertexShader: PLANET_VERT,

@@ -45,7 +45,7 @@
       hidden
       data-verified="{{status.verified}}"
       data-record="{{status.record}}"
-      data-worlds='{"roadster": {"n": "01", "name": "Roadster Studio", "color": "#ff5c52", "kicker": "Now with doors", "headline": "Ten thrusters.&lt;br&gt;&lt;em&gt;One unreasonable car.&lt;/em&gt;", "lede": "Take the tour, sit in the cabin, look under the skin, or try to rebuild it from its parts.", "list": ["Launch simulator: watch speed and distance build", "Under the skin: every part, named", "Rebuild challenge: harder than it looks"], "bit": "I am not allowed to drive it. Again.", "img": "/v46/roadster-doors.webp", "enter": "https://roadster-studio.hotsaucecashio.chatgpt.site/", "text": "https://roadster-studio.hotsaucecashio.chatgpt.site/#drawings", "enterLabel": "Open the full studio"}, "atlas": {"n": "02", "name": "Cashio Arms Atlas", "color": "#ad80ff", "kicker": "General arrangement", "headline": "114 machines.&lt;br&gt;&lt;em&gt;One scale.&lt;/em&gt;", "lede": "Aircraft, ships, missiles and vehicles from 20 countries, drawn from public sources with every estimate marked.", "list": ["Raptor, Raider, Quesst and Ford fly themselves in a guided demo", "Turn one, or open it up", "Every estimate is marked as one"], "bit": "I counted them twice. It was a slow afternoon.", "img": "/images/arms-atlas-raider-960.webp", "enter": "/atlas/", "text": "/atlas/", "enterLabel": "Open the Atlas"}, "nx": {"n": "03", "name": "NX Aeronautics Lab", "color": "#ffb454", "kicker": "Launching with this release", "headline": "Seven aircraft.&lt;br&gt;&lt;em&gt;None of them real. Yet.&lt;/em&gt;", "lede": "Walk around each one, take it apart, fly it, then check the math. Every number is an estimate and says so. Each lab is up to about 4 MB and takes a few seconds to build itself, longer on a phone.", "list": ["Pegasus: seven seats under one long window", "Chiron: an ambulance that lets go of its own rotor", "Bronte: one seat, all electric, faster than sound on paper"], "bit": "I asked for a window seat. They are all window seats.", "img": "/v46/nx-ramp-phone.webp", "enter": "/nx/", "text": "/nx/#compare", "enterLabel": "Walk out to the ramp"}, "starship": {"n": "04", "name": "Starship lab", "color": "#4da3ff", "kicker": "Systems you can fly", "headline": "Your ship.&lt;br&gt;&lt;em&gt;Your intelligence.&lt;/em&gt;", "lede": "Step aboard. Open the hull. Trace twelve AI requests. Cut the cloud link. See what stays with you.", "list": ["Routine flight: six private requests and six public ones", "Deep space blackout: the same work with the cloud link offline", "Classified mission: twelve private requests, cloud permission off"], "bit": "I recommend this one. I am biased; I live here.", "img": "/v40/thumbs/room-starship-640.webp", "enter": "/rooms/starship/interactive/", "text": "/rooms/starship/", "enterLabel": "Enter the full room"}}'
+      data-worlds='{"roadster": {"n": "01", "name": "Roadster Studio", "color": "#ff5c52", "kicker": "Now with doors", "headline": "Ten thrusters.&lt;br&gt;&lt;em&gt;One unreasonable car.&lt;/em&gt;", "lede": "Take the tour, sit in the cabin, look under the skin, or try to rebuild it from its parts.", "list": ["Launch simulator: watch speed and distance build", "Under the skin: every part, named", "Rebuild challenge: harder than it looks"], "bit": "I am not allowed to drive it. Again.", "img": "/v46/roadster-doors.webp", "enter": "https://roadster-studio.hotsaucecashio.chatgpt.site/", "text": "https://roadster-studio.hotsaucecashio.chatgpt.site/#drawings", "enterLabel": "Open the full studio"}, "atlas": {"n": "02", "name": "Cashio Arms Atlas", "color": "#ad80ff", "kicker": "General arrangement", "headline": "114 machines.&lt;br&gt;&lt;em&gt;One scale.&lt;/em&gt;", "lede": "Aircraft, ships, missiles and vehicles from 20 countries, drawn from public sources with every estimate marked.", "list": ["Raptor, Raider, Quesst and Ford fly themselves in a guided demo", "Turn one, or open it up", "Every estimate is marked as one"], "bit": "I counted them twice. It was a slow afternoon.", "img": "/images/arms-atlas-raider-960.webp", "enter": "/atlas/", "text": "/atlas/", "enterLabel": "Open the Atlas"}, "nx": {"n": "03", "name": "NX Aeronautics Lab", "color": "#ffb454", "kicker": "Open now", "headline": "Seven aircraft.&lt;br&gt;&lt;em&gt;None of them real. Yet.&lt;/em&gt;", "lede": "Walk around each one, take it apart, fly it, then check the math. Every number is an estimate and says so. Each lab is up to about 4 MB and takes a few seconds to build itself, longer on a phone.", "list": ["Pegasus: seven seats under one long window", "Chiron: an ambulance that lets go of its own rotor", "Bronte: one seat, all electric, faster than sound on paper"], "bit": "I asked for a window seat. They are all window seats.", "img": "/v46/nx-ramp-phone.webp", "enter": "/nx/", "text": "/nx/#compare", "enterLabel": "Walk out to the ramp"}, "starship": {"n": "04", "name": "Starship lab", "color": "#4da3ff", "kicker": "Systems you can fly", "headline": "Your ship.&lt;br&gt;&lt;em&gt;Your intelligence.&lt;/em&gt;", "lede": "Step aboard. Open the hull. Trace twelve AI requests. Cut the cloud link. See what stays with you.", "list": ["Routine flight: six private requests and six public ones", "Deep space blackout: the same work with the cloud link offline", "Classified mission: twelve private requests, cloud permission off"], "bit": "I recommend this one. I am biased; I live here.", "img": "/v40/thumbs/room-starship-640.webp", "enter": "/rooms/starship/interactive/", "text": "/rooms/starship/", "enterLabel": "Enter the full room"}}'
     ></div>
     <a class="skip" href="#main">Skip to content</a>
 
@@ -496,10 +496,12 @@
             <article class="show show-atlas hull" data-world="atlas">
               <div class="turns">
                 <img
-                  src="/images/arms-atlas-carrier-1600.webp"
+                  src="/v46/atlas-lineup-1050.webp"
+                  srcset="/v46/atlas-lineup-1050.webp 1050w, /v46/atlas-lineup-2100.webp 2100w"
+                  sizes="(min-width: 1100px) 44vw, 94vw"
                   alt="A carrier, a stealth bomber, two jets, a spaceplane and a tank side by side at one scale on a drafting floor"
-                  width="1600"
-                  height="704"
+                  width="2100"
+                  height="1050"
                   loading="lazy"
                   decoding="async"
                 /><img
@@ -592,7 +594,7 @@
               </div>
               <div class="cap">
                 <div>
-                  <p class="kicker">Launching with this release</p>
+                  <p class="kicker">Open now</p>
                   <h3>NX Aeronautics Lab</h3>
                 </div>
                 <p>

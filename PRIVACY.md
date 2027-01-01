@@ -44,6 +44,7 @@ The current homepage keeps your own choices in this browser's local storage so t
 - `cashio-keys`: whether single key shortcuts are on.
 - `cashio-holiday`: whether you switched the holiday lights off. The holiday layer and this key are in use only through Fri Dec 25, 2026.
 - `cashio-newyear`: whether you switched the New Year fireworks off. The fireworks and this key are in use only through Wed Jan 6, 2027.
+- `cashio-traffic` and `cashio-contacts`: whether you switched the passing ships off, and which of the twelve you have recognized, so the count holds.
 
 The interactive rooms store your manual motion preference under `cashio-v40-motion`, and the jump from the homepage into a room leaves a marker in session storage, `cashio-jump`, that lasts only for that tab. Preserved earlier editions keep preferences of their own; the Helios edition uses `cashio.helios.motion`. If browser storage is unavailable, every control still works for the current visit.
 

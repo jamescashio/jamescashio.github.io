@@ -314,8 +314,11 @@ async function boot() {
     measure();
     sky.layout();
   }
-  // A few days of fireworks (newyear.js). The page asks the calendar first and fetches the layer only in season.
-  if (inSeason()) import("./newyear.js").then((layer) => layer.startNewYear()).catch(() => {});
+  // A few days of fireworks (newyear.js), and passing traffic on every other day (flyby.js). The page asks the calendar
+  // first and fetches only the one it needs. A private preview can ask to see the traffic early.
+  if (inSeason() && root.dataset.preview !== "traffic")
+    import("./newyear.js").then((layer) => layer.startNewYear()).catch(() => {});
+  else import("./flyby.js").then((layer) => layer.startTraffic()).catch(() => {});
   /** @type {any} */ (window).__cashio = { state, sky: () => sky, calls: () => (sky ? sky.info() : 0) };
 }
 boot();

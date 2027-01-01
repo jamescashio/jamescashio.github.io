@@ -1,0 +1,150 @@
+/* Passing traffic: the mark around a ship, the tag that hangs from it, and the button beside the kicker. */
+#arrival .kicker {
+  position: relative;
+}
+.hail-go {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: -0.45rem 0 -0.45rem 1.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  background: none;
+  color: var(--blue-text);
+  font: inherit;
+  letter-spacing: 0.1em;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.hail-go[hidden] {
+  display: none;
+}
+.hail-go i {
+  font-style: normal;
+}
+.hail-go b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.hail-go span {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(154, 190, 255, 0.7);
+  text-underline-offset: 0.3em;
+}
+.hail-go:hover span,
+.hail-go:focus-visible span {
+  color: var(--blue-text);
+}
+.contact {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.contact.on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+.contact > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  border: solid #9abeff;
+  border-width: 1.5px 0 0 1.5px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.contact-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 24px));
+  padding: 0.55rem 0.8rem 0.65rem;
+  background: rgba(6, 9, 17, 0.74);
+  border-left: 2px solid #9abeff;
+  will-change: transform;
+}
+.contact-no {
+  margin: 0;
+  font: 500 0.76rem/1.5 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue-text);
+}
+.contact-go {
+  min-height: 44px;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 700 1.05rem/1.3 var(--display);
+  text-decoration: underline;
+  text-decoration-color: var(--blue-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.contact-go:hover {
+  color: var(--blue-text);
+}
+.contact-who {
+  margin: 0.15rem 0 0;
+}
+.contact-who b {
+  display: block;
+  font: 700 1.15rem/1.3 var(--display);
+  color: #fff;
+}
+.contact-who span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--platinum);
+}
+.contact [hidden] {
+  display: none;
+}
+@media (max-width: 759px) {
+  /* On a phone it stands at the end of the kicker's line and grows up into the sky, so nothing under it moves. */
+  .hail-go {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid rgba(154, 190, 255, 0.55);
+    background: rgba(8, 11, 20, 0.78);
+  }
+  .hail-go b {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .hail-go {
+    right: auto;
+    left: 0;
+    bottom: calc(100% + 0.4rem);
+  }
+}
+/* While a ship is marked, the heart's label steps aside. */
+.anchor[data-a="heart"] {
+  transition: opacity 0.35s;
+}
+html.contact-up .anchor[data-a="heart"]:not(:focus-visible) {
+  opacity: 0;
+}

@@ -265,9 +265,20 @@ gl_FragColor=vec4(c,1.);
     }
   }
   const tmp = V(0, 0, 0);
+  // The still picture stays up until every program is ready, so nothing on the page waits for the ship.
+  let ready = !(renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile"));
+  const prepared = ready
+    ? Promise.resolve()
+    : renderer
+        .compileAsync(scene, camera)
+        .catch(() => {})
+        .then(() => {
+          ready = true;
+          wake();
+        });
   function frame(now) {
     raf = 0;
-    if (!near || document.hidden) return;
+    if (!near || !ready || document.hidden) return;
     const live = motionOn(),
       dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
@@ -355,6 +366,7 @@ gl_FragColor=vec4(c,1.);
   // A paused frame books no other, so the motion switch has to wake the ship itself, in either direction.
   new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
   return {
+    prepared,
     near(on) {
       near = on;
       if (on) wake();

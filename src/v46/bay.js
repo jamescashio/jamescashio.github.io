@@ -93,7 +93,7 @@ new IntersectionObserver(
         scene = createBay(canvas, { motionOn });
         if (!scene) return;
         apply(true);
-        card.classList.add("live");
+        scene.prepared.then(() => card.classList.add("live"));
       } catch {
         /* the still picture stays, and every switch still works */
       }

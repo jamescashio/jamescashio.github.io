@@ -30,6 +30,8 @@ export const state = {
   jump: 0,
   // how hidden the gate is, from 0 to 1 (v46/sky-cloak.js)
   cloak: 0,
+  // whether a visitor is crossing the sky (v46/flyby-sky.js), so the gate's own small traffic waits for it
+  contact: false,
   jumping: false,
   /** @type {string | null} */
   world: null,

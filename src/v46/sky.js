@@ -379,7 +379,7 @@ export async function createSky(opts) {
     if (live) {
       if (shipU < 0) {
         shipWait -= dt;
-        if (shipWait < 0 && boot >= 1 && state.jump === 0 && im === 0 && (state.p < 0.55 || state.p > 4.7)) {
+        if (shipWait < 0 && boot >= 1 && !state.contact && state.jump === 0 && im === 0 && (state.p < 0.55 || state.p > 4.7)) {
           shipU = 0;
           shipCrossed = false;
         }
@@ -426,10 +426,21 @@ export async function createSky(opts) {
     onLost();
   });
   layout();
-  // Where the browser can compile in parallel, every material is compiled once, off the first frames, so a station's
-  // objects do not stall the scroll the first time they draw.
-  if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile"))
-    renderer.compileAsync(scene, camera).catch(() => {});
+  /*
+   * Every program is prepared before the sky is first drawn. Drawing with one that is not ready makes the browser stop
+   * and wait for it, and on a first visit, with nothing kept from last time, that held the whole page still for many
+   * seconds on Windows. Prepared this way the page answers throughout, and the sky arrives when it is ready.
+   */
+  const inParallel = !!renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile");
+  /** Prepare what stands in these scenes now, and give up waiting after `limit` seconds. */
+  const prepare = (scenes, limit = 20) =>
+    inParallel
+      ? Promise.race([
+          Promise.all(scenes.map((s) => renderer.compileAsync(s, camera))).catch(() => {}),
+          new Promise((done) => setTimeout(done, limit * 1000)),
+        ])
+      : Promise.resolve();
+  await prepare([scene, veil.scene]);
   return {
     update,
     layout,
@@ -495,8 +506,11 @@ export async function createSky(opts) {
      * Take in a guest layer (see guests, above).
      * @param {(theKit: import("./sky-kit.js").Kit, bays: ReturnType<typeof buildFleet>["dress"]) => (dt: number, live: boolean, t: number) => boolean} build
      */
-    dress(build) {
-      guests.push(build(kit, fleet.dress));
+    async dress(build) {
+      const paintGuest = build(kit, fleet.dress);
+      // A guest comes in hidden, and is painted from the moment its own programs are ready.
+      await prepare([scene]);
+      guests.push(paintGuest);
       view.dirty = true;
     },
     info: () => renderer.info.render.calls,

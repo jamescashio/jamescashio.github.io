@@ -25,7 +25,9 @@ export function buildCloak(kit, ring) {
   /** @type {any[]} */
   const parts = gate.children;
   const hulls = parts.filter((m) => m.isMesh && m.material.isMeshStandardMaterial);
-  const rest = parts.filter((m) => !hulls.includes(m) && m !== ring.proxy);
+  // The gate's light is dimmed and never hidden: a light that comes or goes changes every lit program in the sky, and
+  // the browser would stop to prepare them all again in the middle of the reveal.
+  const rest = parts.filter((m) => !hulls.includes(m) && m !== ring.proxy && !m.isLight);
   const uCloak = { value: 0 },
     uTime = { value: 0 },
     uRes = { value: new THREE.Vector2(1, 1) };
@@ -91,6 +93,8 @@ void main(){
   const glows = rest.filter((m) => m.isSprite && m !== ring.knockA && m !== ring.knockB);
   const glowBase = glows.map((m) => m.material.opacity);
   return {
+    /** The bent redraw's own scene, so its programs can be prepared with the rest. */
+    scene: veil,
     go,
     /** Start hidden, for an arrival at the gate. */
     hide() {

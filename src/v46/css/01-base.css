@@ -62,7 +62,7 @@
 html {
   background: var(--bg);
   /* The visitor's text size scales every rem on the page. */
-  font-size: calc(clamp(16px, calc(11px + 0.42vw), 23px) * var(--cashio-text-scale, 1));
+  font-size: calc(clamp(16px, calc(11.4px + 0.33vw), 20.5px) * var(--cashio-text-scale, 1));
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--hud-h) + 0.5rem);
   scroll-behavior: auto;

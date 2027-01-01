@@ -29,7 +29,7 @@ test("the countdown runs to midnight where the visitor is, and stays at zero", (
 test("the page asks the calendar first and fetches the layer only in season", async () => {
   const main = await read("src/v46/main.js");
   assert.match(main, /^import \{ inSeason \} from "\.\/newyear-season\.js";$/m);
-  assert.match(main, /if \(inSeason\(\)\)\s+import\("\.\/newyear\.js"\)\s*\.then\(/);
+  assert.match(main, /if \(inSeason\(\) && [^\n]+\)\s+import\("\.\/newyear\.js"\)\s*\.then\(/);
   assert.equal([...main.matchAll(/"\.\/newyear\.js"/g)].length, 1, "one fetch, and no static import of the layer");
   assert.doesNotMatch(await read("src/v46/newyear-season.js"), /\bimport\b/, "the dates bring nothing with them");
   for (const part of ["sky", "bit", "bit-draw", "eve", "palette", "shell", "util", "nav", "gate", "sound"])
