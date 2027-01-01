@@ -352,6 +352,8 @@ gl_FragColor=vec4(c,1.);
       wake();
     });
   document.addEventListener("visibilitychange", wake);
+  // A paused frame books no other, so the motion switch has to wake the ship itself, in either direction.
+  new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
   return {
     near(on) {
       near = on;

@@ -1058,6 +1058,38 @@ test("the starship keeps the full room's rules, and its tally adds up to twelve"
   );
 });
 
+test("the starship stops with the motion switch and starts again with it", async (t) => {
+  const page = await visit(t);
+  const card = page.locator(".show-ship");
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).toHaveClass(/\blive\b/, { timeout: 20000 });
+  const canvas = card.locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  // Count the frames the ship draws: every one of them clears or draws through this canvas's own context.
+  await canvas.evaluate((c) => {
+    const gl = c.getContext("webgl2");
+    const draw = gl.drawElements;
+    window.__drawn = 0;
+    gl.drawElements = function (...args) {
+      window.__drawn++;
+      return draw.apply(this, args);
+    };
+  });
+  const drawnIn = async (ms) => {
+    const before = await page.evaluate(() => window.__drawn);
+    await page.waitForTimeout(ms);
+    return (await page.evaluate(() => window.__drawn)) - before;
+  };
+  const press = () => page.evaluate(() => document.querySelector("[data-motion-toggle]").click());
+  await press();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await page.waitForTimeout(2500);
+  assert.equal(await drawnIn(1500), 0, "paused, the ship holds still");
+  await press();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
+  await expect.poll(() => drawnIn(1000), { timeout: 15000 }).toBeGreaterThan(0);
+});
+
 test("the Roadster turns from the keyboard, and E.V.E. knows whose ship the release is named for", async (t) => {
   const page = await visit(t);
   const view = page.locator("[data-spin-view]");
