@@ -1,4 +1,4 @@
-// Fills the front door's evidence placeholders (V45 at /, and the preserved V44 edition at /v44/) from status.json
+// Fills the front door's evidence placeholders (V46 at /, and the preserved V45 and V44 editions at /v45/ and /v44/) from status.json
 // at build and dev time, so the published pages and the published record can never disagree.
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";

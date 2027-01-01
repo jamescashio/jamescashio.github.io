@@ -1,4 +1,4 @@
-// V45 Heart of Gold, the front door at /: what the build ships, read without a browser.
+// V45 Heart of Gold, preserved at /v45/: what the build ships, read without a browser.
 // The browser half is tests/v45-runtime.test.mjs (npm run test:v45).
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ const exists = (p) =>
     () => true,
     () => false,
   );
-const page = async () => new JSDOM(await read("dist/index.html")).window.document;
+const page = async () => new JSDOM(await read("dist/v45/index.html")).window.document;
 /** The front door's stylesheet as one text: heart-of-gold.css names its parts in order, and this reads them in. */
 async function readCss() {
   const index = await read("src/v45/heart-of-gold.css");
@@ -95,13 +95,13 @@ async function readSky() {
 }
 const record = (document) => JSON.parse(document.querySelector("#rec").dataset.record);
 
-test("Heart of Gold is the front door: its own title, indexed at the root, seven stations in order", async () => {
+test("Heart of Gold keeps its place at /v45/: its own title, out of search, seven stations in order", async () => {
   const document = await page();
-  const receipt = JSON.parse(await read("public/v40/site-release.json"));
+  const receipt = JSON.parse(await read("public/v45/site-release.json"));
   assert.equal(receipt.presentation.name, "Heart of Gold");
   assert.equal(document.title, `Doug Cashio · cAshIo · Local AI workshop · V45 ${receipt.presentation.name}`);
-  assert.equal(document.querySelector('meta[name="robots"]').content, "index, follow");
-  assert.equal(document.querySelector('link[rel="canonical"]').href, "https://cashio.us/");
+  assert.equal(document.querySelector('meta[name="robots"]').content, "noindex, follow");
+  assert.equal(document.querySelector('link[rel="canonical"]').href, "https://cashio.us/v45/");
   const stations = [...document.querySelectorAll("main > section[data-station]")].map((s) => s.id);
   assert.deepEqual(stations, ["arrival", "cinema", "worlds", "workshop", "helm", "evidence", "doug"]);
   assert.deepEqual(
@@ -215,7 +215,7 @@ test("Deck the Hulls is a guest: built as its own two small files and absent fro
     (await stat(path.join(root, "dist/assets", script[0]))).size +
     (await stat(path.join(root, "dist/assets", sheet[0]))).size;
   assert.ok(bytes < 15000, `the layer weighs ${bytes} bytes before compression, under its 15 KB budget`);
-  const html = await read("dist/index.html");
+  const html = await read("dist/v45/index.html");
   assert.doesNotMatch(html, /assets\/holiday-/, "the page does not ask for the layer up front");
   const entry = assets.find((name) => /^heartOfGold-[\w-]+\.js$/.test(name));
   assert.match(
@@ -225,11 +225,9 @@ test("Deck the Hulls is a guest: built as its own two small files and absent fro
   );
 });
 
-test("the release receipt advances to V45 and preserves V44 Navigator's exactly", async () => {
-  const receipt = JSON.parse(await read("public/v40/site-release.json"));
-  const pkg = JSON.parse(await read("package.json"));
-  assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "45.10.0");
+test("V45 keeps its receipt, and V44 Navigator's exactly", async () => {
+  const receipt = JSON.parse(await read("public/v45/site-release.json"));
+  assert.equal(receipt.experienceVersion, "45.10.0");
   assert.equal(receipt.releaseId, "heart-of-gold-45.10.0-20261217");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
@@ -239,7 +237,9 @@ test("the release receipt advances to V45 and preserves V44 Navigator's exactly"
     commit: "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b",
   });
   assert.equal(receipt.rollbackCommit, receipt.previousRelease.commit);
-  assert.equal(receipt.evidenceSnapshot.fleetObserved, JSON.parse(await read("public/status.json")).verified);
+  // The receipt names the record the edition shipped with; the page itself prints the newest one.
+  assert.equal(receipt.evidenceSnapshot.fleetObserved, "2026-12-11");
+  assert.ok(await exists("public/evidence/status-2026-12-11.json"));
   const navigator = await readFile(path.join(root, "public/v44/site-release.json"));
   assert.equal(
     createHash("sha256").update(navigator).digest("hex"),
@@ -357,7 +357,7 @@ test("the page keeps the strict policy: its own files only, no inline script, st
   assert.doesNotMatch(css, /url\(\s*["']?(?:data:|https?:)/, "the stylesheet draws only on the site's own files");
   assert.doesNotMatch(document.documentElement.outerHTML, /fonts\.googleapis|cdn\.jsdelivr|unpkg|cdnjs/);
   // The mail link passes the edge's email rewriting untouched, as on the earlier edition.
-  const html = (await read("dist/index.html")).replace(/\s+/g, " ");
+  const html = (await read("dist/v45/index.html")).replace(/\s+/g, " ");
   assert.match(
     html,
     /<!--email_off--><a class="chip-btn solid" href="mailto:doug@cashio\.us[^"]*" ?>doug@cashio\.us<\/a ?><!--\/email_off-->/,
@@ -595,7 +595,7 @@ test("the four rooms wear the front door's look, and Bit keeps each interactive 
 test("one text size setting serves the front door, the rooms, the workspace page and the off chart page", async () => {
   const script = await read("public/v45/text-size.js");
   const pages = {
-    "dist/index.html": "chip-btn",
+    "dist/v45/index.html": "chip-btn",
     "dist/rooms/studios/interactive/index.html": "room-text-size",
     "dist/rooms/heritage/interactive/index.html": "room-text-size",
     "dist/cashio.html": "page-chip",
@@ -605,7 +605,7 @@ test("one text size setting serves the front door, the rooms, the workspace page
     const doc = new JSDOM(await read(file)).window.document;
     const buttons = doc.querySelectorAll("button[data-text-size-toggle]");
     // The front door's phone header has no room for it, so its Stations sheet carries a second one.
-    assert.equal(buttons.length, file === "dist/index.html" ? 2 : 1, `${file} has its text size buttons`);
+    assert.equal(buttons.length, file === "dist/v45/index.html" ? 2 : 1, `${file} has its text size buttons`);
     for (const button of buttons)
       assert.match(button.getAttribute("aria-label"), /^Text size: Standard\. Press for Large\.$/);
     assert.ok(buttons[0].classList.contains(kind), `${file} styles it as its own header control`);
@@ -688,7 +688,7 @@ test("the workspace page, the off chart page and the scenes over a room wear the
 });
 
 test("45.7: the ring answers a touch, a world card lands in its room, and the profile is described for machines", async () => {
-  const [sky, main, css, page] = await Promise.all([readSky(), readPage(), readCss(), read("dist/index.html")]);
+  const [sky, main, css, page] = await Promise.all([readSky(), readPage(), readCss(), read("dist/v45/index.html")]);
   // The hoop turns under a drag and always comes back to rest, so the record's lights keep their places.
   for (const name of ["pickLight", "angleAt", "spinBy", "spinHold", "spinning"])
     assert.match(sky, new RegExp(`\\b${name}\\b`), `the sky offers ${name}`);
@@ -740,19 +740,27 @@ test("45.7: the ring answers a touch, a world card lands in its room, and the pr
     JSON.parse(await read("package.json")).scripts["check:v45:types"],
     "tsc -p tsconfig.v45.json && tsc -p tsconfig.v45.strict.json",
   );
-  assert.deepEqual(JSON.parse(await read("tsconfig.v45.json")).include, ["src/v45", "src/vite-env.d.ts"]);
+  assert.deepEqual(JSON.parse(await read("tsconfig.v45.json")).include, ["src/v45", "src/v46", "src/vite-env.d.ts"]);
   const strict = JSON.parse(await read("tsconfig.v45.strict.json"));
   assert.equal(strict.compilerOptions.strict, true);
   // The list only grows: the three modules that touch nothing on the page, then the shared base files.
   assert.deepEqual(strict.include, [
     "src/v45/pace.js",
+    "src/v46/pace.js",
     "src/v45/ride.js",
+    "src/v46/ride.js",
     "src/v45/sound.js",
+    "src/v46/sound.js",
     "src/v45/util.js",
+    "src/v46/util.js",
     "src/v45/shell.js",
+    "src/v46/shell.js",
     "src/v45/record.js",
+    "src/v46/record.js",
     "src/v45/sky-kit.js",
+    "src/v46/sky-kit.js",
     "src/v45/sky-streaks.js",
+    "src/v46/sky-streaks.js",
     "src/vite-env.d.ts",
   ]);
   // Wide only header chips keep the chip's own centring.

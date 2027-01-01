@@ -976,7 +976,6 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
     await page.waitForFunction(() => window.__passage !== undefined);
     return page.evaluate(() => ({ passage: window.__passage, names: window.__names, arrival: window.__arrival }));
   };
-  const cards = ["world-starship", "world-principles", "world-studios", "world-heritage"];
   const card = (room) => page.locator(`.world[data-world="${room}"] a[href="/rooms/${room}/interactive/"]`).first();
   const enter = async (room) => {
     await card(room).click();
@@ -1012,7 +1011,12 @@ test("a world card jumps to its room, the room folds back, and paused motion mak
     await expect(page.locator(`#${room}`)).toHaveAttribute("data-room-state", "ready");
     await leave();
     assert.equal(new URL(page.url()).pathname, "/");
-    assert.deepEqual(await state(), { passage: false, names: cards.map(() => "none"), arrival: "" });
+    // The room's way out leads to the front door of the day, whose cards are its own: none of them holds a name.
+    const home = await state();
+    assert.deepEqual(
+      { ...home, names: home.names.filter((name) => name !== "none") },
+      { passage: false, names: [], arrival: "" },
+    );
     await expect(root).not.toHaveAttribute("data-jump", /./);
     await expect(page.locator("main")).toHaveCSS("opacity", "1");
   }

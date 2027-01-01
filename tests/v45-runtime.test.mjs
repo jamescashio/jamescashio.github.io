@@ -66,10 +66,10 @@ test("station links travel inside the page and old bookmarks still land", async 
   // On a fresh load and on a page already open, an old alias lands on its station and stays on the front door.
   await page.goto(new URL("?fresh=1#rooms", url).href, { waitUntil: "load" });
   await expect.poll(() => new URL(page.url()).hash).toBe("#worlds");
-  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(new URL(page.url()).pathname, "/v45/");
   await page.goto(new URL("?fresh=1#operator", url).href);
   await expect.poll(() => new URL(page.url()).hash).toBe("#doug");
-  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(new URL(page.url()).pathname, "/v45/");
   // A deep link from an earlier edition opens that edition.
   await page.goto(new URL("?fresh=2#studies", url).href);
   await expect.poll(() => new URL(page.url()).pathname).toBe("/v43/");
@@ -680,11 +680,15 @@ test("the ring answers the keyboard: the heart can be pressed, and every light c
   if (status.containers.running < status.containers.documented) {
     await dark.click();
     await expect(name).toHaveText(new RegExp(`^Bay \\d\\d of ${status.containers.documented} · container stopped$`));
-    await expect(page.locator("[data-light-story]")).toBeVisible();
-    // Shown and said: the card speaks the story's own words, whatever they are.
-    await expect(page.locator("[data-light-say]")).toHaveText(
-      ((await page.locator("[data-light-story]").textContent()) || "").replace(/\s+/g, " ").trim(),
-    );
+    // The story belongs to one dated record. While it is on the page it is shown and said in its own words; without
+    // one the card says the plain state.
+    const story = page.locator("[data-light-story]");
+    if (await story.count()) {
+      await expect(story).toBeVisible();
+      await expect(page.locator("[data-light-say]")).toHaveText(
+        ((await story.textContent()) || "").replace(/\s+/g, " ").trim(),
+      );
+    } else await expect(page.locator("[data-light-about]")).toHaveText("Stopped when the record was taken.");
     // The card reads the record and the ring draws it: they name the same dark slot.
     const slot = Number((await name.innerText()).slice(4, 6)) - 1;
     const onRing = await page.evaluate(() => /** @type {any} */ (window).__cashio.sky().darkLights("bays"));
@@ -762,11 +766,15 @@ test("the lights can be read with no sky at all: the card is the record's, not t
   if (status.containers.stopped) {
     await dark.click();
     await expect(name).toHaveText(/container stopped$/);
-    await expect(page.locator("[data-light-story]")).toBeVisible();
-    // Shown and said: the card speaks the story's own words, whatever they are.
-    await expect(page.locator("[data-light-say]")).toHaveText(
-      ((await page.locator("[data-light-story]").textContent()) || "").replace(/\s+/g, " ").trim(),
-    );
+    // The story belongs to one dated record. While it is on the page it is shown and said in its own words; without
+    // one the card says the plain state.
+    const story = page.locator("[data-light-story]");
+    if (await story.count()) {
+      await expect(story).toBeVisible();
+      await expect(page.locator("[data-light-say]")).toHaveText(
+        ((await story.textContent()) || "").replace(/\s+/g, " ").trim(),
+      );
+    } else await expect(page.locator("[data-light-about]")).toHaveText("Stopped when the record was taken.");
   } else await expect(dark).toBeHidden();
   await page.locator('.tile[data-find="beacons"]').click();
   await expect(name).toHaveText(new RegExp(`^Beacon 01 of ${status.backup.latestChecked} · snapshot `));

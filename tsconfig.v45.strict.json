@@ -8,13 +8,21 @@
   },
   "include": [
     "src/v45/pace.js",
+    "src/v46/pace.js",
     "src/v45/ride.js",
+    "src/v46/ride.js",
     "src/v45/sound.js",
+    "src/v46/sound.js",
     "src/v45/util.js",
+    "src/v46/util.js",
     "src/v45/shell.js",
+    "src/v46/shell.js",
     "src/v45/record.js",
+    "src/v46/record.js",
     "src/v45/sky-kit.js",
+    "src/v46/sky-kit.js",
     "src/v45/sky-streaks.js",
+    "src/v46/sky-streaks.js",
     "src/vite-env.d.ts"
   ]
 }

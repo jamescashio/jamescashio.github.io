@@ -1,9 +1,9 @@
 {
   "release": "V41 Eagle",
-  "revised": "2026-12-11",
+  "revised": "2026-12-31",
   "status": "dated-export",
-  "verified": "2026-12-11",
-  "verifiedLong": "December 11, 2026",
+  "verified": "2026-12-31",
+  "verifiedLong": "December 31, 2026",
   "expires": null,
   "containers": {
     "running": 20,
@@ -36,18 +36,18 @@
     "contextWindow": 32768
   },
   "backup": {
-    "observedAtUtc": "2026-12-12T02:36:49+00:00",
-    "snapshotsListed": 301,
+    "observedAtUtc": "2026-12-31T18:03:23+00:00",
+    "snapshotsListed": 302,
     "latestChecked": 23,
     "latestVerified": 23,
     "restoredFiles": 12,
-    "restoreReceiptDate": "2026-12-11",
+    "restoreReceiptDate": "2026-12-31",
     "fullSystemRecovery": null,
-    "guestRecoveryDrill": "2026-12-06"
+    "guestRecoveryDrill": "2026-12-29"
   },
   "law": "Quality picks the model. Cost only breaks a tie.",
   "schemaVersion": 2,
-  "note": "Read only observation of December 11, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. The practice restore covers the files one scheduled check restored, and the recovery drill covers one guest. Neither proves complete backup coverage, recovery of the whole fleet or independent offsite recovery.",
+  "note": "Read only observation of December 31, 2026. Running guest counts describe inventory, not application health. This static export makes no production network calls and establishes no future health window. Backup verification describes the latest snapshot reported for each guest only. The practice restore covers the files one scheduled check restored, and the recovery drill covers one guest, brought back from an encrypted offsite copy. Neither proves complete backup coverage or recovery of the whole fleet.",
   "withheldReasons": {
     "lanes.public": "The lanes were counted on Fri Dec 11, 2026. The count is held until every lane passes its routing test.",
     "lanes.privateCatalog": "The private model catalog is withheld and is never added to public capability lanes.",
@@ -55,14 +55,14 @@
     "cluster.version": "Hypervisor identity and version are private.",
     "containers.zeus": "Per host guest counts are private.",
     "containers.apollo": "Per host guest counts are private.",
-    "backup.fullSystemRecovery": "A drill on Sun Dec 6, 2026 restored one whole guest from backup, started it in quarantine, checked it and removed it. Recovering the whole fleet at once has not been rehearsed."
+    "backup.fullSystemRecovery": "A drill on Tue Dec 29, 2026 restored one whole guest from an encrypted offsite copy, started it in quarantine, checked it and removed it. Recovering the whole fleet at once has not been rehearsed."
   },
   "provenance": {
-    "observedAtUtc": "2026-12-12T02:36:49+00:00",
-    "observedAtAmericaChicago": "2026-12-11T20:36:49-06:00",
-    "auditCollectedAtUtc": "2026-12-12T02:37:06+00:00",
-    "fleetAgentObservedAtUtc": "2026-12-12T02:31:16+00:00",
-    "sourceProposalSha256": "9f1941e8d121a0a8f29452b7fef26faee7cfe1727cc6e6fdf6320fc0c4164b99",
+    "observedAtUtc": "2026-12-31T18:03:23+00:00",
+    "observedAtAmericaChicago": "2026-12-31T12:03:23-06:00",
+    "auditCollectedAtUtc": "2026-12-31T20:35:00+00:00",
+    "fleetAgentObservedAtUtc": "2026-12-31T20:35:00+00:00",
+    "sourceProposalSha256": "0196651d293e0793585ecaf7deef9154d23bff62b1d63a103a7ad8e2c6dcf223",
     "methods": {
       "containers": "Counted running, stopped and documented container guests, templates excluded, from the cluster guest API.",
       "virtualMachines": "Counted running, stopped and documented virtual machine guests, templates excluded, from the cluster guest API.",
@@ -73,7 +73,8 @@
       "restore": "Read the newest receipt written by the scheduled restore check, and the log of the scheduled recovery drill. No restore was run for this record.",
       "routing": "One smallest possible request was sent down each public lane through the router. A lane passed only if its own route answered. Not every lane passed.",
       "publication": "Public aggregates refreshed from read only observations. No fleet service was changed.",
-      "lanes": "Both counts remain withheld."
+      "lanes": "Both counts remain withheld.",
+      "fleetAgent": "The scheduler, model, restore and drill lines were read by the fleet agent on Thu Dec 31, 2026. The time given is when its record arrived."
     }
   },
   "archive": {

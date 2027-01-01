@@ -1,4 +1,8 @@
-# V45 · Heart of Gold
+# V46 · Defiant
+
+Defiant is V46, named for the ship docked at _Deep Space Nine_: small, far too much power, and she nearly shook herself apart on the first run. The gate arrives under a cloak and drops it while you watch. Worlds leads with the rebuilt Roadster, which turns under a drag, and the arms register with 114 drawings. Under them NX Aeronautics Lab opens with seven concept aircraft, each one door away. The starship lab opens up and flies on the page: cut its cloud link and see which of twelve requests still get answered. A scale weighs a ton of error messages. The record is the read only observation of December 31, 2026. It opens with the year: through Wed Jan 6, 2027, fireworks burst behind the gate and write 2027 around its heart, then take themselves down. V45 Heart of Gold is kept at /v45/.
+
+## V45 · Heart of Gold
 
 Heart of Gold 45.10 is Deck the Hulls, a holiday layer that takes itself down, with three small fixes from a nine category rating made on December 17, 2026. The record stays the read only observation of December 11, 2026. Through Fri Dec 25, 2026 the lit bays on the ring wear red, green and gold, snow drifts past the gate, Bit has a cap and E.V.E. knows a few seasonal words. A dark bay stays dark and every count is the record's. The layer is fetched only in season, by the visitor's own calendar, so on Sat Dec 26, 2026 it is gone with no release needed, and one switch turns it off sooner. On a phone, small labels now have a floor of 12px and copy no longer runs under Bit. The privacy note is current again.
 

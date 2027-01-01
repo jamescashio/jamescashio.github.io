@@ -1,0 +1,315 @@
+/* footer */
+footer {
+  border-top: 1px solid var(--line);
+  background: rgba(5, 7, 12, 0.92);
+  padding: 2.4rem 0 7rem;
+  font-size: 0.95rem;
+}
+.foot {
+  display: grid;
+  gap: 1.6rem;
+}
+.foot p {
+  margin-bottom: 0.8rem;
+  max-width: 44rem;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem 3rem;
+}
+.foot nav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+/* rail, bridge, bit */
+.rail {
+  position: fixed;
+  left: max(0.5rem, calc(var(--gutter) - 3rem));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: none;
+}
+.rail ol {
+  display: grid;
+  gap: 0.1rem;
+  position: relative;
+}
+.rail ol::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.rail .ship {
+  position: absolute;
+  left: 17px;
+  top: 18px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px 3px var(--blue);
+  transform: translateY(calc(var(--rail, 0) * 44px));
+  pointer-events: none;
+}
+.rail a {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  text-decoration: none;
+}
+.rail a::before {
+  content: "";
+  margin-left: 18px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--muted);
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+.rail a span {
+  position: absolute;
+  left: 40px;
+  font: 400 0.66rem var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(5, 7, 12, 0.9);
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: 0.2s;
+  pointer-events: none;
+}
+.rail a:hover span,
+.rail a:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+.rail a[aria-current]::before {
+  border-color: var(--blue-text);
+  background: var(--blue);
+}
+#bridge {
+  position: fixed;
+  right: 1.4rem;
+  top: calc(var(--hud-h) + 1.4rem);
+  bottom: 8.5rem;
+  width: 20rem;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow: hidden;
+}
+#bridge .inst {
+  padding: 0.9rem 1rem;
+  --cut: 12px;
+  font-size: 0.9rem;
+}
+#bridge h2 {
+  font: 400 0.66rem var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--blue-text);
+  margin-bottom: 0.6rem;
+}
+.plan li {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.plan a {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 1.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+.plan a:hover {
+  color: #fff;
+}
+.plan li i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--muted);
+  transform: rotate(45deg);
+  justify-self: center;
+}
+.plan li small {
+  font: 400 0.66rem var(--mono);
+  color: var(--muted);
+}
+.plan li.on {
+  color: #fff;
+}
+.plan li.on i {
+  background: var(--blue);
+  border-color: var(--blue-text);
+  box-shadow: 0 0 10px var(--blue);
+}
+.plan li.done i {
+  background: var(--muted);
+}
+.tele {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 0.8rem;
+}
+.tele div > span {
+  display: block;
+  font: 400 0.6rem var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tele div b {
+  font: 700 1.15rem var(--display);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#bridge .bays {
+  grid-template-columns: repeat(21, 1fr);
+  gap: 0.16rem;
+  margin: 0.2rem 0 0.6rem;
+}
+#bridge .bays i {
+  width: auto;
+  height: 0.55rem;
+}
+.comms p {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  min-height: 4.2em;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.keys kbd {
+  font: 400 0.72rem var(--mono);
+  border: 1px solid var(--line-strong);
+  padding: 0.05rem 0.35rem;
+  color: #fff;
+  margin-right: 0.3rem;
+}
+.bit {
+  position: fixed;
+  right: max(0.7rem, env(safe-area-inset-right));
+  bottom: max(0.7rem, env(safe-area-inset-bottom));
+  z-index: 6;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 50% 40%, #16203a, #05070c 75%);
+  display: grid;
+  place-items: center;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bit canvas {
+  width: 3.7rem;
+  height: 3.7rem;
+}
+.bit:hover {
+  border-color: var(--blue-text);
+}
+.bit-say {
+  position: fixed;
+  right: 5.3rem;
+  bottom: 1.25rem;
+  z-index: 6;
+  max-width: min(19rem, calc(100vw - 6.6rem));
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  background: rgba(5, 7, 12, 0.94);
+  border: 1px solid var(--line-strong);
+  color: var(--pearl);
+  opacity: 0;
+  transform: translateX(8px);
+  transition: 0.35s;
+  pointer-events: none;
+}
+.bit-say.on {
+  opacity: 1;
+  transform: none;
+}
+/* Bit asks one question in the same place he speaks, and this once the box takes an answer. */
+.bit-say.ask {
+  opacity: 1;
+  pointer-events: auto;
+}
+.bit-say.ask:not([hidden]) {
+  display: block;
+}
+.bit-say.ask[hidden] {
+  display: none;
+}
+.bit-say.ask p {
+  margin: 0;
+}
+.bit-say.ask .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.bit-panel {
+  position: fixed;
+  right: 0.8rem;
+  bottom: 5.4rem;
+  z-index: 7;
+  width: min(23rem, calc(100vw - 1.6rem));
+  background: var(--hull-solid);
+  padding: 1rem;
+}
+.bit-panel[hidden] {
+  display: none;
+}
+.bit-panel .bp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.6rem;
+}
+.bit-panel .bp-head canvas {
+  width: 3rem;
+  height: 3rem;
+}
+.bit-panel .bp-head p {
+  margin-right: auto;
+}
+.bit-panel .bp-head b {
+  font: 700 1.15rem var(--display);
+  color: #fff;
+}
+.bit-panel .bp-head span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.bit-line {
+  min-height: 3.2em;
+  margin-bottom: 0.8rem;
+}
+.bit-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}

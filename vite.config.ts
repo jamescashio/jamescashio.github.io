@@ -11,7 +11,7 @@ const assetDelivery = heliosAssetDelivery();
 
 // The V44 edition's passage script goes last in its head, after the stylesheet the build adds there, so the
 // browser has the styles that opt the page into the passage before it starts the body. See public/passage.js.
-// The V45 front door makes its own jump in its sky and does not take part.
+// V45 and the V46 front door make their own jump in their sky and do not take part.
 const passageLast: Plugin = {
   name: "passage-last",
   transformIndexHtml: {
@@ -27,6 +27,7 @@ export default defineConfig({
   plugins: [
     v44Status(__dirname),
     v44Status(__dirname, { page: "v44/index.html", receipt: "public/v44/site-release.json" }),
+    v44Status(__dirname, { page: "v45/index.html", receipt: "public/v45/site-release.json" }),
     react(),
     tailwindcss(),
     assetDelivery.plugin,
@@ -58,7 +59,8 @@ export default defineConfig({
       },
       input: {
         helios: path.resolve(__dirname, "v39/index.html"),
-        heartOfGold: path.resolve(__dirname, "index.html"),
+        defiant: path.resolve(__dirname, "index.html"),
+        heartOfGold: path.resolve(__dirname, "v45/index.html"),
         navigator: path.resolve(__dirname, "v44/index.html"),
         mostlyHarmless: path.resolve(__dirname, "v43/index.html"),
         heliosAlias: path.resolve(__dirname, "v38/index.html"),

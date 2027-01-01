@@ -1,0 +1,89 @@
+/* Happy New Year: the few rules the layer brings with it. It leaves with newyear.js. */
+#arrival .kicker {
+  position: relative;
+}
+.ny-go {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: -0.45rem 0 -0.45rem 1.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  background: none;
+  color: #ffd27d;
+  font: inherit;
+  letter-spacing: 0.1em;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.ny-go[hidden] {
+  display: none;
+}
+.ny-go i {
+  font-style: normal;
+}
+.ny-go b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ny-go span {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 210, 125, 0.7);
+  text-underline-offset: 0.3em;
+}
+.ny-go:hover span,
+.ny-go:focus-visible span {
+  color: #ffd27d;
+}
+html[data-motion="on"] .ny-go i {
+  animation: ny-spark 1.8s ease-in-out infinite;
+}
+@keyframes ny-spark {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7) rotate(45deg);
+  }
+}
+/* While the year is written around the heart, the heart's label steps aside. */
+.anchor[data-a="heart"] {
+  transition: opacity 0.35s;
+}
+html.year-up .anchor[data-a="heart"]:not(:focus-visible) {
+  opacity: 0;
+}
+@media (max-width: 759px) {
+  /* On a phone it stands at the end of the kicker's line and grows up into the sky, so nothing under it moves. */
+  .ny-go {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid rgba(255, 210, 125, 0.55);
+    background: rgba(8, 11, 20, 0.78);
+  }
+  /* Read, not shown: the button keeps its whole name. */
+  .ny-go span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 374px) {
+  .ny-go {
+    right: auto;
+    left: 0;
+    bottom: calc(100% + 0.4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-go i {
+    animation: none !important;
+  }
+}
