@@ -222,6 +222,24 @@ test("closing Mission Control preserves an explicit focus handoff to a film", as
   const page = await visit(t, { width: 390, hash: "#ai-worm" });
   const film = page.locator("#ai-worm");
   const play = film.getByRole("button", { name: "Play The Sovereign", exact: true });
+  // The film rightly stops once it is half out of view, so let the arrival scroll come to rest first.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let last = -1;
+        let still = 0;
+        const tick = setInterval(() => {
+          const top = Math.round(document.querySelector("#ai-worm").getBoundingClientRect().top + scrollY * 2);
+          still = top === last && scrollY > 0 ? still + 1 : 0;
+          last = top;
+          if (still >= 10) {
+            clearInterval(tick);
+            resolve();
+          }
+        }, 50);
+      }),
+  );
+  await film.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await play.click();
   const video = film.locator("video");
   await expect(video).toBeVisible();

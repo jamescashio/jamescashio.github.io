@@ -1,35 +1,35 @@
 {
-  "experienceVersion": "45.10.0",
-  "releaseId": "heart-of-gold-45.10.0-20261217",
-  "releaseName": "HEART OF GOLD",
-  "visualEdition": "Heart of Gold",
+  "experienceVersion": "46.0.0",
+  "releaseId": "defiant-46.0.0-20270101",
+  "releaseName": "DEFIANT",
+  "visualEdition": "Defiant",
   "presentation": {
-    "name": "Heart of Gold",
+    "name": "Defiant",
     "subtitle": "Human in command",
-    "revision": "The front door is one flight under a live sky: the ring carries the dated record in its lights, the gate has a heart, the improbability drive is one press away, and the screening room opens on the recut trailer, where the heart of gold engages and Bit answers only yes or no.",
-    "preparedDate": "2026-12-17"
+    "revision": "The gate arrives under a cloak and drops it. The Worlds station leads with a Roadster to spin and the Arms Atlas, NX Aeronautics Lab opens under them with seven aircraft, and the starship opens up and flies on the page.",
+    "preparedDate": "2027-01-01"
   },
   "entry": "/",
   "status": "released",
   "published": true,
-  "releaseDate": "2026-12-05",
+  "releaseDate": "2027-01-01",
   "previousExperience": {
-    "version": "44.5.0",
-    "entry": "/v44/",
-    "receipt": "/v44/site-release.json"
+    "version": "45.10.0",
+    "entry": "/v45/",
+    "receipt": "/v45/site-release.json"
   },
-  "rollbackCommit": "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b",
+  "rollbackCommit": "59e46a95988677106190ce2a2188e965bcea8ce4",
   "evidenceSnapshot": {
     "url": "/status.json",
-    "fleetObserved": "2026-12-11",
+    "fleetObserved": "2026-12-31",
     "routingObserved": null
   },
-  "statement": "V45 Heart of Gold rebuilds the front door as one flight through a live sky in the platinum cAshIo identity: the ring around the gate carries the dated record in its lights, the gate has a heart that beats and can be pressed, and the screening room opens with House Cashio: Heart of Gold, a new trailer filmed in this page's own sky with voices and sound effects made with ElevenLabs. The sky is generative artwork. The helm, E.V.E. and Bit are scripted browser experiences that send no requests. Observation records and historical releases retain their original dates, versions and limits.",
-  "updatedDate": "2026-12-17",
+  "statement": "V46 Defiant is named for the ship docked at Deep Space Nine. The gate arrives cloaked and appears as a visitor watches, and one button hides the page again. The Worlds station leads with the rebuilt Roadster, which turns under a drag, and the Cashio Arms Atlas; NX Aeronautics Lab opens under them with seven concept aircraft; and the starship lab runs on the page itself. The sky is generative artwork. The helm, the starship, E.V.E. and Bit are scripted browser experiences that send no requests. The aircraft are design studies and every figure on them is an estimate. Observation records and historical releases retain their original dates, versions and limits.",
+  "updatedDate": "2027-01-01",
   "previousRelease": {
-    "version": "44.5.0",
-    "name": "Navigator",
-    "receipt": "/v44/site-release.json",
-    "commit": "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b"
+    "version": "45.10.0",
+    "name": "Heart of Gold",
+    "receipt": "/v45/site-release.json",
+    "commit": "59e46a95988677106190ce2a2188e965bcea8ce4"
   }
 }

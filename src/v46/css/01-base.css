@@ -1,0 +1,181 @@
+/* cAshIo V45 Heart of Gold. One visual world: deep space navy, platinum type, the red A and the blue I.
+   Layout idea: a fixed live sky underneath, seven stations of glass panels above it, a bridge of instruments on wide screens. */
+@font-face {
+  font-family: "Oxanium";
+  src: url("/fonts/oxanium-latin-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Exo 2";
+  src: url("/fonts/exo2-500.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Exo 2";
+  src: url("/fonts/exo2-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-400.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+:root {
+  --bg: var(--cashio-background);
+  --deep: var(--cashio-deep);
+  --graphite: var(--cashio-graphite);
+  --platinum: var(--cashio-platinum);
+  --pearl: var(--cashio-pearl);
+  --muted: var(--cashio-muted);
+  --line: rgba(226, 230, 238, 0.14);
+  --line-strong: rgba(226, 230, 238, 0.32);
+  --blue: var(--cashio-blue);
+  --blue-text: var(--cashio-blue-text);
+  --red: var(--cashio-red);
+  --red-text: var(--cashio-red-text);
+  --amber: #ffb454;
+  --violet: #ad80ff;
+  --good: #7fe3b0;
+  --hull: rgba(10, 13, 20, 0.8);
+  --hull-solid: #0b0e15;
+  --display: "Oxanium", "Exo 2", system-ui, sans-serif;
+  --body: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --gutter: clamp(18px, 4vw, 56px);
+  --cut: var(--cashio-corner-cut);
+  /* The header keeps its size at every text size, so its height is measured in unscaled rem. */
+  --hud-h: calc(4.25rem / var(--cashio-text-scale, 1));
+  --frame-max: 82rem;
+  --bridge-w: 0rem;
+  --world: #4da3ff;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  /* The visitor's text size scales every rem on the page. */
+  font-size: calc(clamp(16px, calc(11px + 0.42vw), 23px) * var(--cashio-text-scale, 1));
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--hud-h) + 0.5rem);
+  scroll-behavior: auto;
+}
+body {
+  margin: 0;
+  color: var(--platinum);
+  font: 500 1.0625rem/1.6 var(--body);
+  background: var(--bg);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+  color: var(--pearl);
+}
+a {
+  color: var(--blue-text);
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  color: #fff;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(53, 120, 255, 0.65);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 20;
+  background: var(--pearl);
+  color: #05070c;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+}
+.skip:focus {
+  top: calc(var(--hud-h) + 0.5rem);
+}
+/* A link within the page lands the keyboard on main or on a station. Those are places, not controls: no ring. */
+main:focus,
+main:focus-visible,
+.station:focus,
+.station:focus-visible {
+  outline: none;
+}
+.mono,
+.kicker,
+.label {
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+}
+.kicker {
+  color: var(--blue-text);
+}
+.label {
+  color: var(--muted);
+}
+.frame {
+  width: min(100% - 2 * var(--gutter), var(--frame-max));
+  margin-inline: auto;
+}

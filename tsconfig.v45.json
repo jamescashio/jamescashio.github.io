@@ -7,5 +7,5 @@
     "strictNullChecks": false,
     "types": ["vite/client"]
   },
-  "include": ["src/v45", "src/vite-env.d.ts"]
+  "include": ["src/v45", "src/v46", "src/vite-env.d.ts"]
 }

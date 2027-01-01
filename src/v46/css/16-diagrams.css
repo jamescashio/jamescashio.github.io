@@ -1,0 +1,195 @@
+/* diagrams */
+.wire {
+  fill: none;
+  stroke: var(--blue-text);
+  stroke-width: 1.6;
+}
+.wire.dash {
+  stroke-dasharray: 6 6;
+}
+.wire.back {
+  stroke: var(--red-text);
+  stroke-dasharray: 3 7;
+}
+svg .node {
+  fill: #0a1020;
+  stroke: var(--blue-text);
+  stroke-width: 1.6;
+}
+svg .node.you {
+  stroke: var(--red-text);
+  fill: #140a10;
+}
+svg text {
+  fill: var(--pearl);
+  font: 700 19px var(--display);
+}
+svg text.sub {
+  font: 400 12px var(--mono);
+  fill: var(--muted);
+  letter-spacing: 0.08em;
+}
+svg .pk {
+  fill: #fff;
+}
+svg .pk.red {
+  fill: var(--red-text);
+}
+/* One request, sent from the button under the drawing: a gold packet, and the box it is in lights up. */
+svg .pk.gold {
+  fill: #ffd58a;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 213, 138, 0.9));
+}
+svg .pk.gold.on {
+  opacity: 1;
+}
+svg .node.busy {
+  stroke: #ffd58a;
+  fill: #1c1608;
+}
+svg .node.chosen {
+  stroke: #ffe7b8;
+}
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.7rem;
+}
+.send .fine {
+  flex: 1 1 14rem;
+}
+.routemap {
+  width: 100%;
+  height: auto;
+}
+.routemap .rl {
+  opacity: 0.25;
+}
+.routemap .lane {
+  opacity: 0.45;
+}
+.routemap .pk,
+.routemap .holdgate {
+  opacity: 0;
+}
+.routemap[data-lane="workhorse"] .rl-workhorse,
+.routemap[data-lane="workhorse"] .ln-workhorse,
+.routemap[data-lane="workhorse"] .pk-workhorse,
+.routemap[data-lane="synthesis"] .rl-synthesis,
+.routemap[data-lane="synthesis"] .ln-synthesis,
+.routemap[data-lane="synthesis"] .pk-synthesis,
+.routemap[data-lane="research"] .rl-research,
+.routemap[data-lane="research"] .ln-research,
+.routemap[data-lane="research"] .pk-research,
+.routemap[data-lane="hold"] .holdgate,
+.routemap[data-lane="hold"] .pk-hold {
+  opacity: 1;
+}
+.routemap[data-lane="workhorse"] .ln-workhorse .node,
+.routemap[data-lane="synthesis"] .ln-synthesis .node,
+.routemap[data-lane="research"] .ln-research .node {
+  fill: rgba(53, 120, 255, 0.38);
+  stroke: #fff;
+}
+.hud nav a {
+  padding: 0 0.6rem;
+  font-size: 0.86rem;
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .hud nav {
+    display: none;
+  }
+  .only-phone {
+    display: inline-flex;
+  }
+}
+.chip-btn .ico {
+  display: none;
+}
+@media (max-width: 759px) {
+  .chip-btn .ico {
+    display: inline;
+  }
+}
+.preview-tag.only-wide {
+  display: none;
+}
+@media (min-width: 1500px) {
+  .preview-tag.only-wide {
+    display: inline-block;
+  }
+}
+
+/* World colors and small spacings live here, so the page needs no inline styles. */
+.world[data-world="starship"] {
+  --w: #4da3ff;
+}
+.world[data-world="principles"] {
+  --w: #ffa847;
+}
+.world[data-world="studios"] {
+  --w: #ad80ff;
+}
+.world[data-world="heritage"] {
+  --w: #ff5c52;
+}
+.hud-kbd {
+  font: 400 0.75rem var(--mono);
+  margin-left: 0.3rem;
+}
+.kbd-gap {
+  margin-left: 0.3rem;
+}
+.gap-top {
+  margin-top: 1rem;
+}
+.gap-top-s {
+  margin-top: 0.5rem;
+}
+.gap-top-m {
+  margin-top: 0.9rem;
+}
+.noscript {
+  position: relative;
+  z-index: 2;
+  padding: 1rem var(--gutter);
+}
+
+/* On the narrowest phones the mark yields to the wordmark, so every header control stays on screen. */
+@media (max-width: 359px) {
+  .hud .brand img:first-child {
+    display: none;
+  }
+}
+
+/* Text size: one Aa button steps through Standard, Large and Larger (public/v45/text-size.js). */
+.chip-btn.text-size {
+  font: 600 1rem var(--display);
+  letter-spacing: 0.02em;
+  min-width: 44px;
+  padding: 0 0.7rem;
+}
+.chip-btn.text-size small {
+  font-size: 0.72em;
+}
+:root[data-text-size] .chip-btn.text-size {
+  background: rgba(53, 120, 255, 0.3);
+  border-color: var(--blue-text);
+}
+:root[data-text-size="larger"] .chip-btn.text-size small {
+  font-size: 0.86em;
+}
+/* The header bars stay the same size when the visitor enlarges the text, so every control still fits. */
+:root[data-text-size] :is(.hud, .room-bar) {
+  zoom: calc(1 / var(--cashio-text-scale, 1));
+  height: calc(var(--hud-h) * var(--cashio-text-scale, 1));
+}
+/* On phones the header has room for four controls, so text size lives in the Stations sheet instead. */
+@media (max-width: 759px) {
+  .hud .chip-btn.text-size {
+    display: none;
+  }
+}

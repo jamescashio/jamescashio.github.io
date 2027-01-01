@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="cashio-build" content="{{build.commit}}" />
+    <meta name="theme-color" content="#0D1017" />
+    <meta
+      name="description"
+      content="Doug Cashio’s after hours workshop: local AI experiments, original films and worlds you can explore. The machines can think. You still decide."
+    />
+    <link rel="icon" href="/brand/platinum/favicon.svg?v=c-red-top-20261105" type="image/svg+xml" />
+    <link rel="icon" href="/brand/platinum/favicon-32.png?v=c-red-top-20261105" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/brand/platinum/apple-touch-icon.png?v=c-red-top-20261105" sizes="180x180" />
+    <link rel="manifest" href="/brand/platinum/site.webmanifest?v=c-red-top-20261105" />
+    <link rel="canonical" href="https://cashio.us/v45/" />
+    <meta property="og:url" content="https://cashio.us/v45/" />
+    <meta property="og:title" content="Doug Cashio · cAshIo · Local AI workshop" />
+    <meta
+      property="og:description"
+      content="Fly through the gate: a new film, four worlds, a routing experiment you can steer and a dated record of the lab. Human in command."
+    />
+    <meta property="og:image" content="https://cashio.us/brand/platinum/share-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The sculpted platinum cAshIo signature with electric blue and laser red inlays."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/oxanium-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/exo2-500.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Doug Cashio · cAshIo · Local AI workshop · V45 Heart of Gold</title>
+    <script src="/v45/text-size.js?v=1"></script>
+    <script type="module" src="/src/v45/main.js"></script>
+  </head>
+  <body data-station="arrival">
+    <div
+      id="rec"
+      hidden
+      data-verified="{{status.verified}}"
+      data-record="{{status.record}}"
+      data-worlds='{"starship": {"n": "01", "name": "Starship lab", "color": "#4da3ff", "kicker": "Systems you can fly", "headline": "Your ship.&lt;br&gt;&lt;em&gt;Your intelligence.&lt;/em&gt;", "lede": "Step aboard. Open the hull. Trace twelve AI requests. Cut the cloud link. See what stays with you.", "list": ["Routine flight: six private requests and six public ones", "Deep space blackout: the same work with the cloud link offline", "Classified mission: twelve private requests, cloud permission off"], "bit": "I recommend this one. I am biased; I live here."}, "principles": {"n": "02", "name": "Principles engine", "color": "#ffa847", "kicker": "Ideas you can turn", "headline": "Put the principles&lt;br&gt;&lt;em&gt;in motion.&lt;/em&gt;", "lede": "Turn the instrument. Choose a principle. See the design decision behind it.", "list": ["Observe: show the age of a fact", "Route: send each kind of work to the lane that fits", "Verify: keep the evidence beside the answer"], "bit": "Turn the big dial. It likes that."}, "studios": {"n": "03", "name": "The Studios", "color": "#ad80ff", "kicker": "Room for wonder", "headline": "A world worth&lt;br&gt;&lt;em&gt;getting lost in.&lt;/em&gt;", "lede": "Step inside the artwork. Shape the light, ignite the signature, or take a quiet moment in the cinema.", "list": ["Lensing Observatory: one planet, an impossible orbit", "Celestial Forge: the cAshIo signature up close", "A little wonder: short films from the collection"], "bit": "Mind the light. It is the good kind."}, "heritage": {"n": "04", "name": "Flight heritage", "color": "#ff5c52", "kicker": "Test pilot thinking", "headline": "Built with a&lt;br&gt;&lt;em&gt;test pilot’s mind.&lt;/em&gt;", "lede": "The future rewards imagination. Flight teaches you to prove it.", "list": ["Yeager: fly the card, report what the machine did", "Johnson: a small team and short reports", "Rutan and Hoover: build light, test honestly"], "bit": "Four pilots. Zero excuses."}}'
+    ></div>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div id="stage" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <div class="poster"></div>
+    </div>
+    <div id="scrim" aria-hidden="true"></div>
+    <div id="grain" aria-hidden="true"></div>
+    <button type="button" class="anchor gold press" data-a="heart" data-improb>
+      <b>Heart of Gold</b><small>Press the heart</small>
+    </button>
+    <div id="anchors" aria-hidden="true">
+      <div class="marks" data-marks>
+        <i></i><i></i><i></i><i></i>
+        <p>
+          <b>Transit gate</b> <em data-lock>Acquiring</em><br /><span class="rng"
+            >Range <span data-range>6.4</span> km · Closing <span data-closing>0</span> m/s<br /></span
+          ><span class="tip for-mouse">Drag to spin · click to knock</span
+          ><span class="tip for-touch">Swipe to spin · tap to knock</span>
+        </p>
+      </div>
+      <div class="anchor keep" data-a="bays">
+        <b>{{status.containers.running}} of {{status.containers.documented}} bays lit</b
+        ><small>Containers · record of {{status.verifiedDay}}</small>
+      </div>
+      <div class="anchor keep" data-a="bays-hero"><b>The bays</b><small>One light per container</small></div>
+      <div class="anchor" data-a="hatches">
+        <b>{{status.virtualMachines.running}} of {{status.virtualMachines.documented}} hatches lit</b
+        ><small>Virtual machines</small>
+      </div>
+      <div class="anchor" data-a="beacons">
+        <b>{{status.backup.latestVerified}} rim beacons</b><small>Latest snapshots verified</small>
+      </div>
+      <div class="anchor" data-a="hermes"><b>Hermes</b><small>Scheduler</small></div>
+      <div class="anchor" data-a="zeus"><b>Zeus</b><small>Host</small></div>
+      <div class="anchor" data-a="apollo"><b>Apollo</b><small>Host</small></div>
+      <div class="anchor" data-a="lane-workhorse"><b>Workhorse</b><small>Lane</small></div>
+      <div class="anchor" data-a="lane-synthesis"><b>Synthesis</b><small>Lane</small></div>
+      <div class="anchor" data-a="lane-research"><b>Research</b><small>Lane</small></div>
+      <div class="anchor" data-a="lane-hold"><b>Human review</b><small>Held for a person</small></div>
+      <div class="anchor" data-a="w-starship"><b>Starship lab</b><small>World 01</small></div>
+      <div class="anchor" data-a="w-principles"><b>Principles engine</b><small>World 02</small></div>
+      <div class="anchor" data-a="w-studios"><b>The Studios</b><small>World 03</small></div>
+      <div class="anchor" data-a="w-heritage"><b>Flight heritage</b><small>World 04</small></div>
+      <div class="anchor" data-a="fargate"><b>Far gate</b><small>Pick a world to light it</small></div>
+    </div>
+
+    <header class="hud">
+      <div class="frame">
+        <a class="brand" href="#arrival" aria-label="Doug Cashio, back to the top">
+          <img src="/brand/platinum/icon.svg?v=c-red-top-20261105" width="30" height="30" alt="" />
+          <img class="brand-word" src="/brand/platinum/wordmark.svg" width="104" height="24" alt="" />
+        </a>
+        <span class="preview-tag only-wide">V45 Heart of Gold</span>
+        <nav aria-label="Stations">
+          <ul>
+            <li>
+              <a href="#arrival"><span>01</span>Arrival</a>
+            </li>
+            <li>
+              <a href="#cinema"><span>02</span>Cinema</a>
+            </li>
+            <li>
+              <a href="#worlds"><span>03</span>Worlds</a>
+            </li>
+            <li>
+              <a href="#workshop"><span>04</span>Workshop</a>
+            </li>
+            <li>
+              <a href="#helm"><span>05</span>Helm</a>
+            </li>
+            <li>
+              <a href="#evidence"><span>06</span>Evidence</a>
+            </li>
+            <li>
+              <a href="#doug"><span>07</span>Doug</a>
+            </li>
+          </ul>
+        </nav>
+        <div class="hud-ctl">
+          <button type="button" class="chip-btn only-phone" data-open-stations aria-haspopup="dialog">Stations</button>
+          <button type="button" class="chip-btn" data-sound aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              <path data-waves d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" opacity=".3" /></svg
+            ><span class="txt" data-sound-label>Sound off</span>
+          </button>
+          <button
+            type="button"
+            class="chip-btn text-size"
+            data-text-size-toggle
+            aria-label="Text size: Standard. Press for Large."
+          >
+            <span aria-hidden="true">A<small>a</small></span>
+          </button>
+          <button type="button" class="chip-btn" data-motion-toggle aria-label="Pause motion">
+            <span class="txt">Pause<span class="only-wide"> motion</span></span
+            ><span class="ico" aria-hidden="true">❙❙</span>
+          </button>
+          <button type="button" class="chip-btn only-wide" data-open-palette aria-haspopup="dialog">
+            Command <kbd class="hud-kbd">/</kbd>
+          </button>
+          <a class="chip-btn solid only-wide" href="#hello">Say hello</a>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"></div>
+    </header>
+
+    <nav class="rail" aria-hidden="true">
+      <ol>
+        <li class="ship"></li>
+        <li>
+          <a href="#arrival" tabindex="-1"><span>01 Arrival</span></a>
+        </li>
+        <li>
+          <a href="#cinema" tabindex="-1"><span>02 Cinema</span></a>
+        </li>
+        <li>
+          <a href="#worlds" tabindex="-1"><span>03 Worlds</span></a>
+        </li>
+        <li>
+          <a href="#workshop" tabindex="-1"><span>04 Workshop</span></a>
+        </li>
+        <li>
+          <a href="#helm" tabindex="-1"><span>05 Helm</span></a>
+        </li>
+        <li>
+          <a href="#evidence" tabindex="-1"><span>06 Evidence</span></a>
+        </li>
+        <li>
+          <a href="#doug" tabindex="-1"><span>07 Doug</span></a>
+        </li>
+      </ol>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <section id="arrival" class="station arrival" data-station="arrival" aria-labelledby="arrival-title">
+        <div class="frame">
+          <div class="hero">
+            <p class="kicker"><span class="pip"></span>Local AI workshop</p>
+            <h1 id="arrival-title">
+              <span class="ln">The machines</span> <span class="ln">can think.</span>
+              <span class="ln">You still <em>decide.</em></span>
+            </h1>
+            <p class="lede">
+              I’m Doug Cashio. This is my after hours workshop for local AI experiments, original films and worlds you
+              can explore.
+            </p>
+            <ul class="chips">
+              <li>30 years in IT</li>
+              <li>Over twenty years in cybersecurity</li>
+              <li>21 Claude Academy badges</li>
+            </ul>
+            <div class="hero-cta">
+              <a class="cta" href="#cinema" data-transit-go
+                ><span
+                  ><strong>Begin the transit</strong
+                  ><small
+                    >First stop: the screening room. Now showing: So Long, and Thanks for All the RAM.</small
+                  ></span
+                ><i aria-hidden="true">↓</i></a
+              >
+              <a class="alt" href="#helm"
+                ><small>Or try it now</small>Route a private request and watch the helm change course</a
+              >
+            </div>
+            <a class="fleet-chip" href="#evidence">
+              <span class="bays" aria-hidden="true"></span>
+              <b
+                >The ring is the fleet. Each light is one container:
+                <span data-roll>{{status.containers.running}}</span> of {{status.containers.documented}} are lit.</b
+              >
+              <small
+                >Record of <span data-rec-day>{{status.verifiedDay}}</span><span data-rec-age-sep hidden> · </span
+                ><span data-rec-age></span> · See the evidence</small
+              >
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="cinema" class="station" data-station="cinema" aria-labelledby="cinema-title">
+        <div class="frame">
+          <header class="st-head">
+            <p class="st-num" aria-hidden="true">02</p>
+            <p class="kicker">Now showing</p>
+            <h2 id="cinema-title" data-film-title>House Cashio: So Long, and Thanks for All the RAM</h2>
+            <p class="st-lede" data-film-lede>
+              How the lab got built: a Sun workstation in 1996, thirty years of help desks, a great many error messages
+              and a robot who only says yes or no.
+            </p>
+          </header>
+          <div class="cinema-grid">
+            <div>
+              <figure class="screen hull" data-screen>
+                <p class="marquee" aria-hidden="true"><span data-film-tag>New film</span></p>
+                <i class="iris" aria-hidden="true"></i>
+                <video
+                  data-trailer
+                  preload="none"
+                  playsinline
+                  poster="/v45/so-long-poster.webp"
+                  aria-label="House Cashio: So Long, and Thanks for All the RAM, the film"
+                >
+                  <source src="/v45/so-long.mp4" type="video/mp4" />
+                  <track kind="captions" src="/v45/so-long.vtt" srclang="en" label="English" />
+                </video>
+                <div class="endcard" data-endcard hidden>
+                  <canvas width="120" height="120" aria-hidden="true" data-end-bit></canvas>
+                  <p class="kicker">Bit’s review</p>
+                  <p class="verdict" data-end-line></p>
+                  <p class="end-actions">
+                    <button type="button" class="chip-btn" data-end-again>Encore</button
+                    ><button type="button" class="chip-btn gold" data-end-board>Board the starship →</button
+                    ><a class="chip-btn" href="#evidence" data-end-record>See the latest record ↓</a>
+                  </p>
+                </div>
+                <button type="button" class="bar" data-trailer-play>
+                  <i aria-hidden="true">▶</i
+                  ><span
+                    ><strong data-film-play>Play So Long</strong
+                    ><small data-film-meta>Two minutes · Sound on · Every line is on screen</small></span
+                  >
+                </button>
+              </figure>
+              <p class="note" data-film-note="ram">
+                Voices and sound effects by ElevenLabs. The sky is this page’s own, filmed one frame at a time. The
+                figures are the record of Fri Dec 4, 2026; today’s are at <a href="#evidence">Evidence</a>.
+              </p>
+              <details class="words">
+                <summary>Read the film’s words</summary>
+                <ol class="cast" data-film-words="ram">
+                  <li><b>E.V.E.</b> This is a true story. I checked.</li>
+                  <li><b>Narrator</b> In 1996, a young man met his first Sun workstation.</li>
+                  <li><b>Narrator</b> The most advanced 3D he had ever seen was Doom.</li>
+                  <li><b>E.V.E.</b> Which is not, technically, 3D.</li>
+                  <li><b>Narrator</b> Then came the green screens. Then Windows. Then everyone moved to the cloud.</li>
+                  <li><b>E.V.E.</b> Somebody else’s computer.</li>
+                  <li>
+                    <b>Narrator</b> Thirty years of help desks taught him the first law of IT. Have you tried turning it
+                    off and on again?
+                  </li>
+                  <li><b>Bit</b> Yes.</li>
+                  <li>
+                    <b>Narrator</b> So he built a lab of his own. At home. Two hosts. Twenty one containers. And a small
+                    crew of AI agents, who argue politely.
+                  </li>
+                  <li><b>E.V.E.</b> And me. I verify.</li>
+                  <li><b>Narrator</b> His method was simple. Discover. Build. Break. Mostly break.</li>
+                  <li><b>E.V.E.</b> Then verify, improve, document, and demonstrate. I added those.</li>
+                  <li><b>Narrator</b> He is not an expert. He is a man who has read a great many error messages.</li>
+                  <li>
+                    <b>Narrator</b> Along the way, he learned a few things. A backup is a rumor, until you restore it.
+                  </li>
+                  <li><b>E.V.E.</b> 298 snapshots. 23 of 23 verified. Restore rehearsal pending.</li>
+                  <li><b>Narrator</b> Have you tried turning the cluster off and on again?</li>
+                  <li><b>E.V.E.</b> That is not a backup strategy.</li>
+                  <li><b>Narrator</b> Quality picks the model. Cost only breaks a tie. And the machines can think.</li>
+                  <li><b>E.V.E.</b> You still decide.</li>
+                  <li><b>E.V.E.</b> Is the human still in command?</li>
+                  <li><b>Bit</b> Yes.</li>
+                  <li><b>E.V.E.</b> Does he know where every cable goes?</li>
+                  <li><b>Bit</b> No.</li>
+                  <li><b>Narrator</b> House Cashio. So long, and thanks for all the RAM.</li>
+                  <li>
+                    <b>Narrator</b> Contains one cat, two hosts, and a robot with a limited vocabulary. Human in
+                    command. Don’t panic.
+                  </li>
+                  <li><b>E.V.E.</b> Now showing at cashio.us. Mind the cables.</li>
+                  <li><b>Narrator</b> No servers were harmed in the making of this film.</li>
+                  <li><b>E.V.E.</b> One was restarted. Twice.</li>
+                  <li><b>Gracie, the cat</b> I was consulted this time.</li>
+                </ol>
+              </details>
+            </div>
+            <div class="reel">
+              <h3>Also showing</h3>
+              <ul>
+                <li>
+                  <a href="https://www.youtube.com/watch?v=QyvmhInRoDw" rel="noopener"
+                    ><span class="th"
+                      ><img
+                        src="/v45/thumb-sovereign.webp"
+                        alt=""
+                        width="480"
+                        height="270"
+                        loading="lazy"
+                        decoding="async"
+                      /><b aria-hidden="true">▶ YouTube</b></span
+                    ><span
+                      ><strong>The Sovereign</strong
+                      ><small>One man. Several providers. No remaining hobbies. Two minutes, on YouTube ↗</small></span
+                    ></a
+                  >
+                </li>
+              </ul>
+              <p><a class="link" href="/rooms/studios/">Enter the Studios for the full collection →</a></p>
+            </div>
+          </div>
+          <p class="next">
+            <a href="#worlds"><b>03</b> Next: Worlds ↓</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="worlds" class="station narrow-head" data-station="worlds" aria-labelledby="worlds-title">
+        <div class="frame">
+          <header class="st-head">
+            <p class="st-num" aria-hidden="true">03</p>
+            <p class="kicker">A hangar and four worlds</p>
+            <h2 id="worlds-title">Pick a world. Stay a while.</h2>
+            <p class="st-lede">
+              Everything here runs in your browser, and each world has a text version for quiet reading. Choose one and
+              the far gate lights in its color.
+            </p>
+          </header>
+          <div class="split">
+            <div>
+              <div class="bay">
+                <a class="hangar hull feature" href="/atlas/">
+                  <span class="th"
+                    ><img
+                      src="/images/arms-atlas-carrier-960.webp"
+                      srcset="/images/arms-atlas-carrier-960.webp 960w, /images/arms-atlas-carrier-1600.webp 1600w"
+                      sizes="(min-width: 1900px) 1100px, (min-width: 1100px) 740px, 94vw"
+                      alt="A carrier, a stealth bomber, two jets, a spaceplane and a tank side by side at one scale on a drafting floor, from the Cashio Arms Atlas"
+                      width="1600"
+                      height="704"
+                      loading="lazy"
+                      decoding="async"
+                    /><img
+                      src="/images/arms-atlas-raptor-960.webp"
+                      srcset="/images/arms-atlas-raptor-960.webp 960w, /images/arms-atlas-raptor-1600.webp 1600w"
+                      sizes="(min-width: 1900px) 1100px, (min-width: 1100px) 740px, 94vw"
+                      alt=""
+                      width="1600"
+                      height="704"
+                      loading="lazy"
+                      decoding="async"
+                    /><img
+                      src="/images/arms-atlas-quesst-960.webp"
+                      srcset="/images/arms-atlas-quesst-960.webp 960w, /images/arms-atlas-quesst-1600.webp 1600w"
+                      sizes="(min-width: 1900px) 1100px, (min-width: 1100px) 740px, 94vw"
+                      alt=""
+                      width="1600"
+                      height="704"
+                      loading="lazy"
+                      decoding="async"
+                    /><img
+                      src="/images/arms-atlas-raider-960.webp"
+                      srcset="/images/arms-atlas-raider-960.webp 960w, /images/arms-atlas-raider-1600.webp 1600w"
+                      sizes="(min-width: 1900px) 1100px, (min-width: 1100px) 740px, 94vw"
+                      alt=""
+                      width="1600"
+                      height="704"
+                      loading="lazy"
+                      decoding="async"
+                    /><b aria-hidden="true">Live 3D · open the atlas →</b></span
+                  >
+                  <div>
+                    <p class="kicker">New in the hangar</p>
+                    <h3>Cashio Arms Atlas</h3>
+                    <p>
+                      114 aircraft, ships, missiles and vehicles from 20 countries, drawn from public sources with every
+                      estimate marked. Turn one, open it up, or let the guided demo do the flying.
+                    </p>
+                  </div>
+                </a>
+                <p class="doors">
+                  <span>Run a guided demo</span><a href="/atlas/a-01/#demo">Raptor</a
+                  ><a href="/atlas/a-02/#demo">Raider</a><a href="/atlas/a-23/#demo">Quesst</a
+                  ><a href="/atlas/s-05/#demo">Ford</a>
+                </p>
+              </div>
+              <ul class="worlds">
+                <li class="world hull" data-world="starship">
+                  <img
+                    src="/v40/thumbs/room-starship-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="body">
+                    <p class="kicker">Systems you can fly</p>
+                    <h3>Starship lab</h3>
+                    <p>Trace twelve requests, cut the cloud link and see which work stays aboard.</p>
+                    <p class="acts">
+                      <button type="button" class="link go" data-jump="starship">Board the starship →</button
+                      ><a class="link quiet" href="/rooms/starship/"
+                        >Read the text version<span class="sr"> of the starship lab</span></a
+                      >
+                    </p>
+                  </div>
+                </li>
+                <li class="world hull" data-world="principles">
+                  <img
+                    src="/v40/thumbs/room-principles-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="body">
+                    <p class="kicker">Ideas you can turn</p>
+                    <h3>Principles engine</h3>
+                    <p>Turn an instrument and follow a principle into the decision it changes.</p>
+                    <p class="acts">
+                      <button type="button" class="link go" data-jump="principles">Turn the instrument →</button
+                      ><a class="link quiet" href="/rooms/principles/"
+                        >Read the text version<span class="sr"> of the principles engine</span></a
+                      >
+                    </p>
+                  </div>
+                </li>
+                <li class="world hull" data-world="studios">
+                  <img
+                    src="/v40/thumbs/room-studios-threshold-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="body">
+                    <p class="kicker">Room for wonder</p>
+                    <h3>The Studios</h3>
+                    <p>Light, signatures and short films. A ship, a workshop, a distant world.</p>
+                    <p class="acts">
+                      <button type="button" class="link go" data-jump="studios">Follow the light →</button
+                      ><a class="link quiet" href="/rooms/studios/"
+                        >Read the text version<span class="sr"> of the Studios</span></a
+                      >
+                    </p>
+                  </div>
+                </li>
+                <li class="world hull" data-world="heritage">
+                  <img
+                    src="/v40/thumbs/room-heritage-640.webp"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="body">
+                    <p class="kicker">Test pilot thinking</p>
+                    <h3>Flight heritage</h3>
+                    <p>Four aviation pioneers and what a test pilot would check before trusting anything.</p>
+                    <p class="acts">
+                      <button type="button" class="link go" data-jump="heritage">Meet the pioneers →</button
+                      ><a class="link quiet" href="/rooms/heritage/"
+                        >Read the text version<span class="sr"> of flight heritage</span></a
+                      >
+                    </p>
+                  </div>
+                </li>
+              </ul>
+              <a class="hangar hull" href="https://roadster-studio.hotsaucecashio.chatgpt.site/" rel="noopener">
+                <span class="th"
+                  ><img
+                    src="/images/roadster-studio-960.webp"
+                    alt="The Roadster Studio concept car, a white wedge shaped roadster in a dark studio"
+                    width="960"
+                    height="540"
+                    loading="lazy"
+                    decoding="async"
+                  /><b aria-hidden="true">Preview · opens the full studio ↗</b></span
+                >
+                <div>
+                  <p class="kicker">Also in the hangar</p>
+                  <h3>Roadster Studio</h3>
+                  <p>
+                    An independent design study: a roadster, ten thrusters and one unreasonable departure. Turn it,
+                    light it and compose a photograph in the full studio.
+                  </p>
+                </div>
+              </a>
+            </div>
+            <div class="sky-room" aria-hidden="true"></div>
+          </div>
+          <p class="next">
+            <a href="#workshop"><b>04</b> Next: Workshop ↓</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="workshop" class="station" data-station="workshop" aria-labelledby="workshop-title">
+        <div class="frame">
+          <header class="st-head">
+            <p class="st-num" aria-hidden="true">04</p>
+            <p class="kicker">How it is built</p>
+            <h2 id="workshop-title">Built at home. Open to inspect.</h2>
+            <p class="st-lede">
+              Two servers I own, Zeus and Apollo, do the computing. Hermes, my scheduler, is built to pick where each
+              task runs. They are named for gods, and they still answer to a person.
+            </p>
+          </header>
+          <div class="two">
+            <figure class="diagram hull">
+              <figcaption>The design: how a request is meant to move</figcaption>
+              <svg viewBox="0 0 640 360" role="img" aria-labelledby="dg-t dg-d">
+                <title id="dg-t">How a request is meant to move</title>
+                <desc id="dg-d">
+                  A person sends intent to Hermes, the scheduler. Hermes places the work on Zeus or Apollo, and the
+                  result returns to the person for review.
+                </desc>
+                <defs>
+                  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M32 0H0V32" fill="none" stroke="rgba(154,190,255,.09)" />
+                  </pattern>
+                  <radialGradient id="glow">
+                    <stop stop-color="rgba(53,120,255,.5)" />
+                    <stop offset="1" stop-color="rgba(53,120,255,0)" />
+                  </radialGradient>
+                </defs>
+                <rect width="640" height="360" fill="url(#grid)" />
+                <circle cx="300" cy="180" r="92" fill="url(#glow)" />
+                <path id="p-in" class="wire dash" d="M112 180H246" />
+                <path id="p-z" class="wire" d="M354 170C420 170 428 92 496 92" />
+                <path id="p-a" class="wire" d="M354 190C420 190 428 268 496 268" />
+                <path id="p-back" class="wire back" d="M548 300C470 352 190 352 92 214" />
+                <path id="p-back-z" class="wire back" d="M548 60C470 8 190 8 92 146" />
+                <circle class="node you" cx="80" cy="180" r="32" />
+                <text x="80" y="186" text-anchor="middle">You</text>
+                <path class="node" data-host="hermes" d="M246 150h96l12 12v48h-96l-12-12z" />
+                <text x="300" y="178" text-anchor="middle">Hermes</text>
+                <text class="sub" x="300" y="197" text-anchor="middle">scheduler</text>
+                <path class="node" data-host="zeus" d="M496 64h92l12 12v44h-104z" />
+                <text x="548" y="98" text-anchor="middle">Zeus</text>
+                <path class="node" data-host="apollo" d="M496 240h92l12 12v44h-104z" />
+                <text x="548" y="274" text-anchor="middle">Apollo</text>
+                <circle class="pk" r="4">
+                  <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p-in" /></animateMotion>
+                </circle>
+                <circle class="pk" r="4">
+                  <animateMotion dur="2.2s" repeatCount="indefinite" begin=".4s"><mpath href="#p-z" /></animateMotion>
+                </circle>
+                <circle class="pk" r="4">
+                  <animateMotion dur="2.2s" repeatCount="indefinite" begin="1.3s"><mpath href="#p-a" /></animateMotion>
+                </circle>
+                <circle class="pk red" r="3.5">
+                  <animateMotion dur="4.4s" repeatCount="indefinite"><mpath href="#p-back" /></animateMotion>
+                </circle>
+                <text class="sub" x="320" y="346" text-anchor="middle">Results come back to a person for review</text>
+                <circle class="pk gold" r="6.5" data-send-pk />
+              </svg>
+              <p class="send">
+                <button type="button" class="chip-btn gold" data-send>Send a request</button>
+                <span class="fine" data-send-says>An illustration of the design. Nothing leaves your browser.</span>
+                <span class="sr" role="status" data-send-status></span>
+              </p>
+            </figure>
+            <div class="brief hull">
+              <p class="kicker">An example brief</p>
+              <h3>A brief worth keeping.</h3>
+              <p>
+                I use a one page brief to keep four things apart: what was observed, where it came from, what is still
+                unknown and who decides.
+              </p>
+              <dl>
+                <dt>Observed</dt>
+                <dd>{{status.containers.running}} of {{status.containers.documented}} containers running</dd>
+                <dt>Source</dt>
+                <dd>The published record · {{status.verifiedDay}}</dd>
+                <dt>Unknown</dt>
+                <dd>Full recovery and current routing</dd>
+                <dt>Decides</dt>
+                <dd>A named person, never the tool</dd>
+              </dl>
+              <p class="fine">An example made from the published record, not a new check.</p>
+              <p><a class="link" href="/artifacts/decision-brief-example.txt" download>Open the example brief ↗</a></p>
+            </div>
+          </div>
+          <p class="next">
+            <a href="#helm"><b>05</b> Next: Helm ↓</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="helm" class="station narrow-head" data-station="helm" aria-labelledby="helm-title">
+        <div class="frame">
+          <header class="st-head">
+            <p class="st-num" aria-hidden="true">05</p>
+            <p class="kicker">Your turn</p>
+            <h2 id="helm-title">Take the helm.</h2>
+            <p class="st-lede">
+              Change an input and watch the route change, here and in the sky. Each lane is a kind of model for a kind
+              of work. This illustration of my routing rules runs entirely in your browser, and no request is sent.
+            </p>
+          </header>
+          <div class="helm-wrap">
+            <div class="helm hull">
+              <form data-helm>
+                <p class="try">Try this: choose Research, then add private information. Watch what wins.</p>
+                <fieldset>
+                  <legend>Choose the work</legend>
+                  <div class="seg">
+                    <label><input type="radio" name="intent" value="draft" id="in-draft" checked />Draft</label
+                    ><label><input type="radio" name="intent" value="research" id="in-research" />Research</label
+                    ><label><input type="radio" name="intent" value="analyze" id="in-analyze" />Analyze</label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Add a boundary</legend>
+                  <label class="sw"
+                    ><input type="checkbox" name="privateData" id="in-private" role="switch" />Contains private
+                    information</label
+                  >
+                  <label class="sw"
+                    ><input type="checkbox" name="sources" id="in-sources" role="switch" />Requires attributable
+                    sources</label
+                  >
+                </fieldset>
+                <svg
+                  class="routemap"
+                  data-route-map
+                  data-lane="workhorse"
+                  viewBox="0 0 640 250"
+                  role="img"
+                  aria-label="Route map: a request moves from you, through Hermes, to the chosen lane, or stops at the gate when held for a person"
+                >
+                  <rect width="640" height="250" fill="url(#grid)" />
+                  <path class="wire dash" d="M92 125H170" />
+                  <path id="r-workhorse" class="wire rl rl-workhorse" d="M270 115C340 115 360 45 440 45" />
+                  <path id="r-synthesis" class="wire rl rl-synthesis" d="M270 125H440" />
+                  <path id="r-research" class="wire rl rl-research" d="M270 135C340 135 360 205 440 205" />
+                  <path id="r-hold" d="M92 125H300" fill="none" />
+                  <circle class="node you" cx="62" cy="125" r="28" />
+                  <text x="62" y="131" text-anchor="middle">You</text>
+                  <path class="node" d="M170 98h88l12 12v42h-88l-12-12z" />
+                  <text x="220" y="131" text-anchor="middle">Hermes</text>
+                  <g class="lane ln-workhorse">
+                    <path class="node" d="M440 22h150l12 12v34h-162z" />
+                    <text x="521" y="52" text-anchor="middle">Workhorse</text>
+                  </g>
+                  <g class="lane ln-synthesis">
+                    <path class="node" d="M440 102h150l12 12v34h-162z" />
+                    <text x="521" y="132" text-anchor="middle">Synthesis</text>
+                  </g>
+                  <g class="lane ln-research">
+                    <path class="node" d="M440 182h150l12 12v34h-162z" />
+                    <text x="521" y="212" text-anchor="middle">Research</text>
+                  </g>
+                  <g class="holdgate">
+                    <path d="M312 70V180" stroke="#ff3d55" stroke-width="3" />
+                    <text class="sub" x="322" y="66" fill="#ff8a9d">Held for a person</text>
+                  </g>
+                  <circle class="pk pk-workhorse" r="5">
+                    <animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#r-workhorse" /></animateMotion>
+                  </circle>
+                  <circle class="pk pk-synthesis" r="5">
+                    <animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#r-synthesis" /></animateMotion>
+                  </circle>
+                  <circle class="pk pk-research" r="5">
+                    <animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#r-research" /></animateMotion>
+                  </circle>
+                  <circle class="pk red pk-hold" r="5">
+                    <animateMotion
+                      dur="1.6s"
+                      repeatCount="indefinite"
+                      keyPoints="0;1;1"
+                      keyTimes="0;.6;1"
+                      calcMode="linear"
+                    >
+                      <mpath href="#r-hold" />
+                    </animateMotion>
+                  </circle>
+                </svg>
+              </form>
+              <div class="result" data-helm-result data-code="QUALIFIED">
+                <p class="task">Example task: <span data-helm-example>a first draft of a project update.</span></p>
+                <p class="label gap-top">Illustrative route</p>
+                <p class="lane" data-helm-lane>Workhorse</p>
+                <p class="code" data-helm-code>Suggested lane</p>
+                <p class="detail" data-helm-detail>
+                  Routine drafting fits a capable general lane. A costlier one needs a reason.
+                </p>
+                <ol class="steps" data-helm-steps>
+                  <li>Intent identified</li>
+                  <li>Public input accepted</li>
+                  <li>Workhorse lane selected</li>
+                  <li>Decision recorded</li>
+                  <li>Operator reviews the draft</li>
+                </ol>
+                <p class="sr" aria-live="polite" data-helm-say></p>
+                <button type="button" class="chip-btn" data-share>Share this route</button>
+              </div>
+            </div>
+            <div class="sky-room" aria-hidden="true"></div>
+          </div>
+          <p class="fine gap-top">
+            Six more experiments, from escalation to exposure triage, wait in the lab archive.
+            <a class="archive-link" href="/v43/#studies">Open the V43 archive</a>
+          </p>
+          <p class="next">
+            <a href="#evidence"><b>06</b> Next: Evidence ↓</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="evidence" class="station narrow-head" data-station="evidence" aria-labelledby="evidence-title">
+        <div class="frame">
+          <header class="st-head">
+            <p class="st-num" aria-hidden="true">06</p>
+            <p class="kicker">The dated record</p>
+            <h2 id="evidence-title">Trust has a timestamp.</h2>
+            <p class="st-lede">
+              The ring outside is the record. Every lit bay is a container, a small server with one job, that was
+              running when it was counted. Point at any light and it tells you what it is.
+            </p>
+          </header>
+          <div class="split">
+            <div>
+              <div class="record hull">
+                <p class="when">
+                  <span class="label">Observed</span> <b data-rec-day>{{status.verifiedDay}}</b> <em data-rec-age></em>
+                  <span class="label">Checked without changing anything</span>
+                </p>
+                <div class="tiles" role="group" aria-label="The four counts. Select one to find it on the ring.">
+                  <button type="button" class="tile" data-find="bays" aria-pressed="false">
+                    <span>Containers running</span
+                    ><b>{{status.containers.running}}<small>of {{status.containers.documented}}</small></b
+                    ><u>Bays on the ring</u>
+                  </button>
+                  <button type="button" class="tile" data-find="hatches" aria-pressed="false">
+                    <span>Virtual machines</span
+                    ><b>{{status.virtualMachines.running}}<small>of {{status.virtualMachines.documented}}</small></b
+                    ><u>Hatches beside the bays</u>
+                  </button>
+                  <button type="button" class="tile" data-find="hosts" aria-pressed="false">
+                    <span>Hosts reporting</span><b>{{status.cluster.hostsOnline}}</b><u>Zeus and Apollo</u>
+                  </button>
+                  <button type="button" class="tile" data-find="beacons" aria-pressed="false">
+                    <span>Latest snapshots verified</span
+                    ><b>{{status.backup.latestVerified}}<small>of {{status.backup.latestChecked}}</small></b
+                    ><u>Beacons on the rim</u>
+                  </button>
+                </div>
+                <div
+                  class="light-card"
+                  data-light-card
+                  role="group"
+                  aria-label="The lights on the ring, one at a time"
+                  hidden
+                >
+                  <button type="button" class="chip-btn" data-light-step="-1" aria-label="Previous light">
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <div class="light-read">
+                    <p class="light-name" data-light-name aria-live="polite">
+                      Every light has a slot and a state. Step through them here, or point at one on the ring.
+                    </p>
+                    <p class="light-about" data-light-about hidden></p>
+                  </div>
+                  <button type="button" class="chip-btn" data-light-step="1" aria-label="Next light">
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" class="link light-dark" data-light-dark hidden>
+                    One bay is dark. Ask it why.
+                  </button>
+                  <p class="sr" aria-live="polite" data-light-say></p>
+                </div>
+                <p class="limits">
+                  Counts, settings and integrity checks only. They do not show application health, recovery of the whole
+                  fleet or current AI routing. Private details stay private, and the browser experiments are
+                  simulations.
+                </p>
+                {{status.openedSection}}
+                <section class="wall" aria-labelledby="wall-title">
+                  <h3 id="wall-title">What is withheld, and why</h3>
+                  <p class="fine">
+                    {{status.withheldCount}} lines stay sealed. Open any one to read the reason it is sealed.
+                  </p>
+                  <ul class="seals">
+                    {{status.withheldWall}}
+                  </ul>
+                </section>
+                <p class="rec-links">
+                  <a class="link" href="/status.json">Read the latest export ↗</a
+                  ><a class="link" href="/evidence/console-snapshot-2026-10-03.json"
+                    >Earlier recovery receipt, Sat Oct 3, 2026 ↗</a
+                  >
+                </p>
+                <details class="earlier">
+                  <summary>Earlier dated records</summary>
+                  <ul>
+                    {{status.history}}
+                  </ul>
+                </details>
+              </div>
+              <div class="eve hull" data-eve>
+                <p class="eve-head">
+                  <b>E.V.E.</b> <span>Evaluation Verification Engine</span><i aria-hidden="true"></i>
+                </p>
+                <div
+                  class="eve-log"
+                  data-eve-log
+                  role="log"
+                  aria-live="off"
+                  aria-label="E.V.E. console output"
+                  tabindex="0"
+                >
+                  <p>E.V.E. online. I explain the dated record and its limits.</p>
+                  <p>
+                    Type <kbd>help</kbd>, or try <kbd>status</kbd>, <kbd>backups</kbd>, <kbd>open</kbd> or
+                    <kbd>limits</kbd>.
+                  </p>
+                </div>
+                <form data-eve-form autocomplete="off">
+                  <label for="eve-in">eve&gt;</label
+                  ><input
+                    id="eve-in"
+                    name="cmd"
+                    type="text"
+                    placeholder="type a command"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    enterkeyhint="go"
+                  /><button type="submit" class="chip-btn">Run</button>
+                </form>
+                <p class="quick">
+                  <button type="button" class="chip-btn" data-eve-cmd="status">status</button
+                  ><button type="button" class="chip-btn" data-eve-cmd="backups">backups</button
+                  ><button type="button" class="chip-btn" data-eve-cmd="open">open</button
+                  ><button type="button" class="chip-btn" data-eve-cmd="limits">limits</button
+                  ><button type="button" class="chip-btn" data-eve-cmd="help">help</button>
+                </p>
+              </div>
+            </div>
+            <div class="sky-room" aria-hidden="true"></div>
+          </div>
+          <p class="next">
+            <a href="#doug"><b>07</b> Next: Doug ↓</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="doug" class="station" data-station="doug" aria-labelledby="doug-title">
+        <div class="frame">
+          <header class="st-head">
+            <p class="st-num" aria-hidden="true">07</p>
+            <p class="kicker">The human in command</p>
+            <h2 id="doug-title">A workbench for the things I keep wondering about.</h2>
+          </header>
+          <div class="doug-grid">
+            <div class="bio" itemscope itemtype="https://schema.org/Person">
+              <meta itemprop="name" content="Doug Cashio" />
+              <meta itemprop="url" content="https://cashio.us/" />
+              <div class="me">
+                <img
+                  src="/v44/doug-320.webp"
+                  itemprop="image"
+                  alt="Doug Cashio, arms crossed, in a light blue shirt."
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p><b>Doug Cashio</b><span class="label">In IT since 1996</span></p>
+              </div>
+              <p>
+                I started in IT in 1996, the year Quake went truly 3D after the brilliant 2.5D worlds of Wolfenstein and
+                Doom. I still like systems I can take apart, explain and put back together.
+              </p>
+              <p>
+                By day, I’m a <span itemprop="jobTitle">Principal Solutions Consultant</span> helping managed service
+                providers deliver security and cloud services, with more than twenty years in cybersecurity. After
+                hours, that curiosity meets aviation, science fiction and the pleasure of making something work.
+              </p>
+              <p class="links">
+                <a class="chip-btn" href="https://www.linkedin.com/in/dougcashio/" rel="noopener" itemprop="sameAs"
+                  >LinkedIn</a
+                ><a class="chip-btn" href="https://github.com/jamescashio" rel="noopener" itemprop="sameAs"
+                  >GitHub · @jamescashio</a
+                ><a
+                  class="chip-btn"
+                  href="https://www.credly.com/users/james-cashio/badges/credly"
+                  rel="noopener"
+                  itemprop="sameAs"
+                  >Credly · @james-cashio</a
+                >
+              </p>
+              <details class="badges">
+                <summary>Claude Academy · 21 verified course badges</summary>
+                <div class="grp">
+                  <p>Claude</p>
+                  <ul>
+                    <li>
+                      <a href="https://academy.claude.com/verify/325cd25524507752fbfbe530141787e6" rel="noopener"
+                        >Claude 101</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/50590ec176df0f02a1865df40cfd7d19" rel="noopener"
+                        >Introduction to Claude Cowork</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+                <div class="grp">
+                  <p>Claude Code</p>
+                  <ul>
+                    <li>
+                      <a href="https://academy.claude.com/verify/11e347ae2b95137232cddc1d72df4873" rel="noopener"
+                        >Claude Code 101</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/d599790a69e3cec65eceb61d044c9746" rel="noopener"
+                        >Claude Code in Action</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/7a9d9895a5cb78aced1d6eb24d1b8163" rel="noopener"
+                        >Introduction to agent skills</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/978b8880a6498811beb063501aa58804" rel="noopener"
+                        >Introduction to subagents</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+                <div class="grp">
+                  <p>Building with Claude</p>
+                  <ul>
+                    <li>
+                      <a href="https://academy.claude.com/verify/795d21b60b7bfe16de69d018a338cf08" rel="noopener"
+                        >Claude Platform 101</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/8bad2b9799149b96a604be0abb4880db" rel="noopener"
+                        >Building with the Claude API</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/b99f188d4b3c4d8f3bc930ec7f698030" rel="noopener"
+                        >Introduction to Model Context Protocol</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/1b1f2d38b1d65dda4429eed3f9de65f3" rel="noopener"
+                        >Model Context Protocol: Advanced Topics</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/ffb22f8ba422e9b9d93767ae7909c790" rel="noopener"
+                        >Claude with Amazon Bedrock</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/87dad4cc6a1f3875f28af35d918e638d" rel="noopener"
+                        >Claude on Google Cloud</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+                <div class="grp">
+                  <p>AI Fluency</p>
+                  <ul>
+                    <li>
+                      <a href="https://academy.claude.com/verify/d648021ceb625c186df9b3a9354a9eb4" rel="noopener"
+                        >Framework &amp; Foundations</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/27bafd7e76c8011f85f48681ec0538bf" rel="noopener"
+                        >Capabilities and Limitations</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/673a6746270561fcfb5f02301352b272" rel="noopener"
+                        >For Builders</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/69f98d179b9d26a044389ada09de9b56" rel="noopener"
+                        >For Creative Work</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/0b7f04953df629f723bb759bde777f9b" rel="noopener"
+                        >For Small Businesses</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/f5550be9a0930f5691760fa304ab2ef6" rel="noopener"
+                        >For Nonprofits</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/577f560b4392c06cffa4888412d00ce1" rel="noopener"
+                        >For Educators</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/19096297b35ff4f71a64c38edcc229dc" rel="noopener"
+                        >For Students</a
+                      >
+                    </li>
+                    <li>
+                      <a href="https://academy.claude.com/verify/f39017c5513b90ba86f87f5c838d1645" rel="noopener"
+                        >Teaching AI Fluency</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+                <p class="fine">
+                  Completion badges issued by Claude Academy, Sep and Oct 2026. Each name opens its public verification
+                  page on academy.claude.com.
+                </p>
+              </details>
+              <p class="fine">The GitHub and Credly handles use my first name, James. Everyone calls me Doug.</p>
+            </div>
+            <div>
+              <div class="hello hull lit" id="hello">
+                <img
+                  src="/brand/platinum/signature-clear-840.webp"
+                  alt="The cAshIo signature in sculpted platinum with a red A and a blue I"
+                  width="840"
+                  height="387"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <h2>Don’t panic. Say hello.</h2>
+                <p>
+                  Have a question about local AI, private data or human judgment? Tell me what you’re trying to do. I’m
+                  open to speaking, mentoring and comparing notes. The answer is probably not 42.
+                </p>
+                <p class="acts">
+                  <!--email_off--><a
+                    class="chip-btn solid"
+                    href="mailto:doug@cashio.us?subject=Comparing%20notes%20from%20cashio.us"
+                    >doug@cashio.us</a
+                  ><!--/email_off--><button type="button" class="chip-btn" data-copy-email>Copy email address</button>
+                </p>
+              </div>
+              <div class="log hull">
+                <p class="kicker">Ship’s log</p>
+                <h3>The gate grew a heart in December. Now every light on it has something to say.</h3>
+                <ol>
+                  <li class="now">
+                    <time>Thu Dec 17, 2026</time
+                    ><span
+                      ><b>V45.10 Heart of Gold</b> · Deck the Hulls. For the holidays the lit bays wear red, green and
+                      gold, it snows past the gate and Bit has a cap. One switch turns it off, and it takes itself down
+                      on Sat Dec 26, 2026. Small labels are larger on phones, and copy no longer runs under Bit.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Fri Dec 11, 2026</time
+                    ><span
+                      ><b>V45.9 Heart of Gold</b> · Four lines of the record that were sealed are open: the scheduler,
+                      its jobs, the local model’s settings and a practice restore, each with what it does not
+                      prove.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Fri Dec 11, 2026</time
+                    ><span
+                      ><b>V45.8 Heart of Gold</b> · Every light can be read with the keys, the dark bay tells its story,
+                      a request crosses the workshop, the film opens through the gate, and on a phone each station keeps
+                      its own window of sky.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Thu Dec 10, 2026</time
+                    ><span
+                      ><b>V45.7 Heart of Gold</b> · The gate turns under a drag, every light on the ring answers a
+                      touch, a world card lands you inside its room, and the fleet has a new record.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Sun Dec 6, 2026</time
+                    ><span
+                      ><b>V45.6 Heart of Gold</b> · One look everywhere: the Studios worlds, the workspace and the off
+                      chart page, plus an Aa for text size.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Sat Dec 5, 2026</time
+                    ><span
+                      ><b>V45.3 to V45.5 Heart of Gold</b> · One film takes the screening room, the four rooms wear the
+                      front door’s sky, and the Cashio Arms Atlas joins the hangar with 106 sheets.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Fri Dec 4, 2026</time
+                    ><span
+                      ><b>V45.2 Heart of Gold</b> · A fresh record of the fleet, and a new film about how the lab got
+                      built.</span
+                    >
+                  </li>
+                  <li class="">
+                    <time>Wed Dec 2, 2026</time
+                    ><span
+                      ><b>V45 Heart of Gold</b> · The page becomes one flight, the ring carries the record, the gate
+                      gets a heart and the screening room gets a new trailer.</span
+                    >
+                  </li>
+                </ol>
+                <p class="drive">
+                  <button type="button" class="chip-btn gold" data-improb>Engage the improbability drive</button
+                  ><span class="fine">Six unlikely seconds. Then everything is exactly where the record left it.</span>
+                </p>
+                <p>
+                  <a
+                    class="link"
+                    href="https://github.com/jamescashio/jamescashio.github.io/blob/main/CHANGELOG.md"
+                    rel="noopener"
+                    >Read every release, back to the first ↗</a
+                  >
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="frame foot">
+        <div>
+          <p>
+            <strong>The Human Reckoning.</strong> Frank Herbert’s <cite>Dune</cite> taught caution about thinking
+            machines; Douglas Adams’s <cite>Hitchhiker’s Guide</cite> taught the rest: keep a towel handy and don’t
+            panic. Capable tools. Human judgment in command.
+          </p>
+          <p class="fine">
+            V45 Heart of Gold. The page is one flight, the ring carries the record and the gate has a heart. Directed by
+            Doug Cashio. Updated {{release.updated}}.
+          </p>
+          <p class="fine">
+            This is an earlier edition, kept as it shipped. The current site is <a href="/">V46 Defiant</a>.
+          </p>
+          <p class="fine">A personal site. The builds and views here are my own and do not speak for my employer.</p>
+        </div>
+        <nav aria-label="Earlier editions and project links">
+          <div>
+            <p class="label">Earlier editions</p>
+            <ul>
+              <li><a href="/">V46 Defiant, the current site</a></li>
+              <li><a href="/v44/">V44 Navigator</a></li>
+              <li><a href="/v43/">V43 Centauri</a></li>
+              <li><a href="/v39/">V39.8 First Light</a></li>
+              <li><a href="/odyssey.html">V37.17 Continuum</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="label">Project</p>
+            <ul>
+              <li><a href="/cashio.html">My AI workspace</a></li>
+              <li><a href="/nx/">NX Aeronautics Lab</a></li>
+              <li><a href="https://github.com/jamescashio/jamescashio.github.io" rel="noopener">View source</a></li>
+              <li>
+                <a href="https://github.com/jamescashio/jamescashio.github.io/blob/main/PRIVACY.md" rel="noopener"
+                  >Privacy</a
+                >
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </footer>
+
+    <aside id="bridge" aria-label="Bridge instruments">
+      <section class="inst hull">
+        <h2>Flight plan</h2>
+        <ol class="plan" data-plan>
+          <li>
+            <a href="#arrival"><i></i>Arrival<small>01</small></a>
+          </li>
+          <li>
+            <a href="#cinema"><i></i>Cinema<small>02</small></a>
+          </li>
+          <li>
+            <a href="#worlds"><i></i>Worlds<small>03</small></a>
+          </li>
+          <li>
+            <a href="#workshop"><i></i>Workshop<small>04</small></a>
+          </li>
+          <li>
+            <a href="#helm"><i></i>Helm<small>05</small></a>
+          </li>
+          <li>
+            <a href="#evidence"><i></i>Evidence<small>06</small></a>
+          </li>
+          <li>
+            <a href="#doug"><i></i>Doug<small>07</small></a>
+          </li>
+        </ol>
+      </section>
+      <section class="inst hull">
+        <h2>Telemetry</h2>
+        <div class="tele">
+          <div>
+            <span>Range to gate</span><b><span data-range>6.4</span> km</b>
+          </div>
+          <div>
+            <span>Closing</span><b><span data-closing>0</span> m/s</b>
+          </div>
+          <div><span>Station</span><b data-st-name>Arrival</b></div>
+          <div><span>Record age</span><b data-rec-age-short>dated</b></div>
+        </div>
+      </section>
+      <section class="inst hull">
+        <h2>Fleet lights</h2>
+        <div class="bays" aria-hidden="true"></div>
+        <p class="fine">A bay is a container, a hatch is a virtual machine and a beacon is a verified snapshot.</p>
+      </section>
+      <section class="inst hull comms">
+        <h2>Comms · Bit</h2>
+        <p data-comms>Welcome aboard. The gate is open and the coffee is mostly harmless.</p>
+      </section>
+      <section class="inst hull">
+        <h2>Controls</h2>
+        <p class="keys">
+          <span><kbd>/</kbd>Command</span><span><kbd>S</kbd>Sound</span><span><kbd>P</kbd>Clean view</span
+          ><span><kbd>1</kbd>to<kbd class="kbd-gap">7</kbd>Stations</span>
+        </p>
+        <p class="fine gap-top-s">The gold light in the gate is the improbability drive. Press it.</p>
+      </section>
+    </aside>
+
+    <button
+      type="button"
+      class="bit"
+      data-bit-open
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-label="Talk to Bit, your copilot"
+    >
+      <canvas width="176" height="176" data-bit-face aria-hidden="true"></canvas>
+    </button>
+    <p class="bit-say" data-bit-say aria-hidden="true"></p>
+    <div class="bit-say ask" data-sound-ask role="group" aria-label="Bit asks about sound" hidden>
+      <p aria-live="polite" data-sound-q></p>
+      <p class="acts">
+        <button type="button" class="chip-btn solid" data-sound-yes>Sound on</button
+        ><button type="button" class="chip-btn" data-sound-no>Not now</button>
+      </p>
+    </div>
+    <p class="light-tag" data-light-tag aria-hidden="true"></p>
+    <div class="bit-panel hull" data-bit-panel role="dialog" aria-labelledby="bit-title" hidden>
+      <div class="bp-head">
+        <canvas width="144" height="144" data-bit-portrait aria-hidden="true"></canvas>
+        <p id="bit-title"><b>Bit</b> <span>your copilot</span></p>
+        <button type="button" class="chip-btn" data-bit-close>Close</button>
+      </div>
+      <p class="bit-line" data-bit-line aria-live="polite">
+        Welcome aboard. The gate is open and the coffee is mostly harmless.
+      </p>
+      <p class="bit-acts">
+        <button type="button" class="chip-btn" data-bit-joke>Tell me a joke</button
+        ><button type="button" class="chip-btn" data-bit-go="helm">Take me to the helm</button
+        ><button type="button" class="chip-btn" data-bit-go="evidence" data-bit-fleet>Show me the fleet</button
+        ><button type="button" class="chip-btn" data-bit-eve>Open E.V.E.</button
+        ><button type="button" class="chip-btn gold" data-improb>Do something improbable</button
+        ><button type="button" class="chip-btn" data-holiday-toggle aria-pressed="true" hidden>
+          Holiday lights: on
+        </button>
+      </p>
+    </div>
+
+    <dialog id="stations" class="sheet" aria-labelledby="stations-title">
+      <div class="hull">
+        <h2 id="stations-title">Stations</h2>
+        <ol>
+          <li>
+            <a href="#arrival"><span>01</span>Arrival</a>
+          </li>
+          <li>
+            <a href="#cinema"><span>02</span>Cinema</a>
+          </li>
+          <li>
+            <a href="#worlds"><span>03</span>Worlds</a>
+          </li>
+          <li>
+            <a href="#workshop"><span>04</span>Workshop</a>
+          </li>
+          <li>
+            <a href="#helm"><span>05</span>Helm</a>
+          </li>
+          <li>
+            <a href="#evidence"><span>06</span>Evidence</a>
+          </li>
+          <li>
+            <a href="#doug"><span>07</span>Doug</a>
+          </li>
+        </ol>
+        <p class="row">
+          <button type="button" class="chip-btn" data-motion-toggle aria-label="Pause motion">Pause motion</button
+          ><button type="button" class="chip-btn" data-open-palette>Command</button
+          ><button type="button" class="chip-btn" data-clean>Clean view</button
+          ><button
+            type="button"
+            class="chip-btn"
+            data-text-size-toggle
+            aria-label="Text size: Standard. Press for Large."
+          >
+            Text size</button
+          ><button type="button" class="chip-btn gold" data-improb>Improbability drive</button
+          ><button type="button" class="chip-btn" data-holiday-toggle aria-pressed="true" hidden>
+            Holiday lights: on</button
+          ><button type="button" class="chip-btn solid" data-close-dialog>Close</button>
+        </p>
+      </div>
+    </dialog>
+
+    <dialog id="palette" aria-label="Command palette">
+      <div class="hull">
+        <label class="sr" for="pal-in">Type a command or a station</label>
+        <input
+          id="pal-in"
+          type="text"
+          placeholder="Go to a station, open a world, or ask E.V.E."
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="pal-list"
+          aria-autocomplete="list"
+        />
+        <ul id="pal-list" role="listbox" aria-label="Commands"></ul>
+        <p>Enter to run · Esc to close · Anything else you type goes to E.V.E.</p>
+      </div>
+    </dialog>
+
+    <dialog id="room" aria-labelledby="room-title">
+      <div class="room-bar">
+        <a class="brand" href="#worlds" data-room-close aria-label="Back to the four worlds"
+          ><svg viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#111217" />
+            <path
+              d="M54 11H31C16 11 7 20 7 32S16 53 31 53H54L47 42H31C23 42 18 38 18 32S23 22 31 22H47Z"
+              fill="#E2E6EE"
+            />
+            <path d="M41 11H54L47 22H34Z" fill="#FF3D55" />
+            <path d="M34 42H47L54 53H41Z" fill="#3578FF" /></svg
+        ></a>
+        <ol aria-label="Worlds">
+          <li><button type="button" data-room-go="starship">01 Starship lab</button></li>
+          <li><button type="button" data-room-go="principles">02 Principles engine</button></li>
+          <li><button type="button" data-room-go="studios">03 The Studios</button></li>
+          <li><button type="button" data-room-go="heritage">04 Flight heritage</button></li>
+        </ol>
+        <button type="button" class="chip-btn" data-room-close>← Back through the gate</button>
+      </div>
+      <div class="room-in">
+        <div>
+          <p class="kicker" data-room-kicker></p>
+          <h2 id="room-title" data-room-title></h2>
+          <p class="lede" data-room-lede></p>
+        </div>
+        <div class="room-card hull">
+          <img data-room-img alt="" width="640" height="360" />
+          <div>
+            <p class="label">In this room</p>
+            <ul data-room-list></ul>
+            <p class="acts">
+              <a class="chip-btn solid" data-room-enter href="/rooms/starship/interactive/">Enter the full room</a
+              ><a class="chip-btn" data-room-text href="/rooms/starship/">Read the text version</a>
+            </p>
+            <p class="fine gap-top-m">
+              This is the arrival. The full room opens in its own page, with a text version beside it.
+            </p>
+          </div>
+        </div>
+        <p class="room-bit">
+          <canvas width="144" height="144" data-bit-room aria-hidden="true"></canvas><span data-room-bit></span>
+        </p>
+      </div>
+    </dialog>
+
+    <div id="fold" aria-hidden="true"></div>
+    <p class="odds" data-odds aria-hidden="true" hidden>
+      <b>Improbability drive</b><span data-odds-n>1,000,000,000 to 1 against</span>
+    </p>
+    <p class="toast" role="status" aria-live="polite" data-toast></p>
+    <button type="button" class="chip-btn solid" id="clean-exit" hidden>Exit clean view</button>
+    <noscript
+      ><p class="noscript">
+        This page reads fully without JavaScript. The gate, the films, the helm, E.V.E. and Bit need it to move.
+      </p></noscript
+    >
+  </body>
+</html>

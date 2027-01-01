@@ -57,7 +57,7 @@ test("the layer's words follow the site's copy rule: no hyphen and no dash", asy
     assert.doesNotMatch(line, /[\u2010-\u2015]/, `no dash in: ${line}`);
     assert.doesNotMatch(line.replace(/\$\{[^}]*\}/g, ""), /[a-z]-[a-z]/i, `no hyphen in: ${line}`);
   }
-  const html = await read("index.html");
+  const html = await read("v45/index.html");
   assert.equal(
     [...html.matchAll(/data-holiday-toggle/g)].length,
     2,

@@ -15,26 +15,32 @@ const asset = (path) => new URL(`../${path}`, import.meta.url);
 const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
-test("Heart of Gold identity advances the current release and preserves the exact V44, V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "45.10.0");
-  assert.equal(currentRelease.releaseName, "HEART OF GOLD");
-  assert.equal(currentRelease.visualEdition, "Heart of Gold");
+test("Defiant identity advances the current release and preserves the exact V45, V44, V43 and V42 receipts", async () => {
+  assert.equal(currentRelease.experienceVersion, "46.0.0");
+  assert.equal(currentRelease.releaseName, "DEFIANT");
+  assert.equal(currentRelease.visualEdition, "Defiant");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "heart-of-gold-45.10.0-20261217");
-  assert.equal(currentRelease.updatedDate, "2026-12-17");
-  // 45.10 keeps the read only observation 45.9 carried; it was prepared six days later.
-  assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-11");
-  assert.equal(currentRelease.presentation.preparedDate, "2026-12-17");
+  assert.equal(currentRelease.releaseId, "defiant-46.0.0-20270101");
+  assert.equal(currentRelease.updatedDate, "2027-01-01");
+  // The record and the release share a day.
+  assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-31");
+  assert.equal(currentRelease.presentation.preparedDate, "2027-01-01");
   // Doug approved publication; approval sets the release date and published flag together.
   assert.equal(currentRelease.published, currentRelease.status === "released");
   assert.equal(currentRelease.releaseDate === null, !currentRelease.published);
   assert.deepEqual(currentRelease.previousRelease, {
-    version: "44.5.0",
-    name: "Navigator",
-    receipt: "/v44/site-release.json",
-    commit: "8e70b73c7ea0a0a88012897de75e2ea2c51e8b9b",
+    version: "45.10.0",
+    name: "Heart of Gold",
+    receipt: "/v45/site-release.json",
+    commit: "59e46a95988677106190ce2a2188e965bcea8ce4",
   });
   assert.equal(currentRelease.rollbackCommit, currentRelease.previousRelease.commit);
+  const heart = await readFile(asset("public/v45/site-release.json"));
+  assert.equal(
+    createHash("sha256").update(heart).digest("hex"),
+    "5509083dd7e7316d1b843184e66de43821b6b47ba6cb5b8d9baceabfc17f3c67",
+  );
+  assert.deepEqual(await readFile(asset("dist/v45/site-release.json")), heart);
   const navigator = await readFile(asset("public/v44/site-release.json"));
   assert.equal(
     createHash("sha256").update(navigator).digest("hex"),
@@ -176,8 +182,9 @@ test("V43 Centauri keeps its real reading edition at /v43/ under the strict prod
   assert.ok((await stat(asset("dist/v42/prism-sculpture-960.webp"))).size < 250_000);
   assert.ok((await stat(asset("dist/v41/first-light-share-card.jpg"))).size < 250_000);
   assert.ok((await stat(asset("dist/brand/platinum/share-card.jpg"))).size < 250_000);
+  assert.ok((await stat(asset("dist/v46/share-defiant.jpg"))).size < 250_000);
   assert.ok((await stat(asset("dist/brand/platinum/signature-840.webp"))).size < 60_000);
-  // The preserved edition keeps its own version; the package now carries the V45 front door.
+  // The preserved edition keeps its own version; the package now carries the V46 front door.
   assert.equal(receipt.experienceVersion, "43.0.0");
   assert.equal(receipt.previousExperience.entry, "/v39/");
   assert.equal(receipt.published, receipt.status === "released");
@@ -222,9 +229,11 @@ test("V43 Centauri keeps its real reading edition at /v43/ under the strict prod
     assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v40/);
     assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v44/);
     assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v45/);
+    assert.match(await read(`.github/workflows/${workflow}`), /npm run test:v46/);
   }
   assert.match(await read(".github/workflows/public-safety.yml"), /steps\.v40_runtime\.outcome != 'success'/);
   assert.match(await read(".github/workflows/public-safety.yml"), /steps\.v45_runtime\.outcome != 'success'/);
+  assert.match(await read(".github/workflows/public-safety.yml"), /steps\.v46_runtime\.outcome != 'success'/);
 });
 
 function imageDimensions(buffer, extension) {
@@ -356,7 +365,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
   assert.doesNotMatch(expandedTest[0], /tests\/release-gates\.test\.mjs/);
   assert.equal(
     packageJson.scripts["test:artifact"],
-    "node --import tsx --test tests/release-gates.test.mjs tests/v44-artifact.test.mjs tests/v45-heart-of-gold.test.mjs",
+    "node --import tsx --test tests/release-gates.test.mjs tests/v44-artifact.test.mjs tests/v45-heart-of-gold.test.mjs tests/v46-defiant.test.mjs",
   );
   assert.match(expandedTest.at(-2), /tests\/release-gates\.test\.mjs/);
   assert.match(expandedTest.at(-1), /^python -m unittest /);
@@ -380,6 +389,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
     packageJson.scripts["test:v40"],
     packageJson.scripts["test:v44"],
     packageJson.scripts["test:v45"],
+    packageJson.scripts["test:v46"],
     packageJson.scripts["test:release"],
     "python scripts/public_repo_guard.py",
     "python scripts/check_release_consistency.py",
@@ -401,7 +411,7 @@ test("V37 software gates preserve the independent V35 dated evidence", async () 
   assert.equal(archive.expires, "2026-09-27");
   assert.deepEqual(archive.containers, { running: 18, documented: 19, stopped: 1, zeus: null, apollo: null });
   assert.equal(archive.routingVerified, "2026-08-21");
-  assert.equal(status.verified, "2026-12-11");
+  assert.equal(status.verified, "2026-12-31");
   assert.equal(status.routingVerified, null);
   assert.deepEqual(status.lanes, { public: null, privateCatalog: null });
   assert.equal(await read("dist/status.json"), await read("public/status.json"));

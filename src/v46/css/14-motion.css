@@ -1,0 +1,84 @@
+/* the improbability drive: six seconds, one smooth turn of the colour wheel, no flashing */
+.odds {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--hud-h) + 1rem);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.55rem 0.9rem;
+  background: rgba(5, 7, 12, 0.9);
+  border: 1px solid rgba(255, 197, 106, 0.6);
+  font: 400 0.74rem var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffe7b8;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.odds b {
+  font-weight: 500;
+  color: #ffc56a;
+}
+.odds span {
+  font-variant-numeric: tabular-nums;
+  min-width: 19ch;
+  text-align: right;
+}
+html.improbable #gl {
+  animation: improb 6s linear 1;
+}
+html.improbable h1 em,
+html.improbable .progress,
+html.improbable .rail .ship {
+  animation: improb 6s linear 1;
+}
+@keyframes improb {
+  0% {
+    filter: hue-rotate(0deg) saturate(1);
+  }
+  14% {
+    filter: hue-rotate(50deg) saturate(1.45);
+  }
+  86% {
+    filter: hue-rotate(310deg) saturate(1.45);
+  }
+  100% {
+    filter: hue-rotate(360deg) saturate(1);
+  }
+}
+::selection {
+  background: rgba(53, 120, 255, 0.55);
+  color: #fff;
+}
+html {
+  scrollbar-color: #2c3a5c #05070c;
+}
+
+/* reveal: content is readable at rest; panels only gain a short light sweep when they arrive */
+.hull::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(154, 190, 255, 0.16) 50%, transparent 60%);
+  transform: translateX(-120%);
+}
+html[data-motion="on"] .hull.arrived::after {
+  animation: sweep 1.1s ease-out 1;
+}
+@keyframes sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+html[data-motion="on"] .pip {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

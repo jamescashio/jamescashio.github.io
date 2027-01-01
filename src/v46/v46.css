@@ -1,0 +1,1004 @@
+/* V46: the hangar deck, the starship's desk, the scale and the cloak. Read after the V45 parts. */
+/* ---------- the hangar deck ---------- */
+#worlds .deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+.show {
+  --w: var(--blue-text);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.3s;
+}
+.show-nx {
+  --w: #ffb454;
+}
+.show-roadster {
+  --w: #ff7a70;
+}
+.show-atlas {
+  --w: #b996ff;
+}
+.show-ship {
+  --w: #6fb6ff;
+}
+.show:hover,
+.show:focus-within {
+  border-color: var(--w);
+}
+.show .kicker {
+  color: var(--w);
+}
+.show h3 {
+  font-size: clamp(1.6rem, 2.3vw, 2.3rem);
+  margin: 0.25rem 0 0;
+}
+.show .cap {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem 2rem;
+  padding: 1.2rem 1.4rem 1.4rem;
+}
+.show .cap p:not(.kicker, .acts),
+.ship-desk > p:not(.kicker, .acts, .rule, .fine) {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  max-width: 46rem;
+}
+.show .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+/* NX: the ramp */
+.ramp {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  overflow: hidden;
+  background: #2a2350;
+}
+.ramp img {
+  width: 100%;
+  height: auto;
+  transform: scale(1.035) translate(calc(var(--px) * -1.4%), calc(var(--py) * -1.6%));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ramp-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    ellipse 17% 34% at var(--sx, 50%) var(--sy, 50%),
+    rgba(6, 8, 22, 0) 55%,
+    rgba(6, 8, 22, 0.72) 100%
+  );
+}
+.ramp.lit-one .ramp-dim {
+  opacity: 1;
+}
+.spots {
+  position: absolute;
+  inset: 0;
+}
+.spots li {
+  position: absolute;
+  width: 15%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+}
+.spots .at-pelican {
+  left: 28.4%;
+  top: 33%;
+  width: 23%;
+  height: 28%;
+}
+.spots .at-tyto {
+  left: 21.5%;
+  top: 60%;
+  width: 22%;
+  height: 15%;
+}
+.spots .at-zephyr {
+  left: 37.3%;
+  top: 75%;
+  width: 20%;
+  height: 27%;
+}
+.spots .at-pegasus {
+  left: 52.4%;
+  top: 52%;
+  width: 20%;
+  height: 24%;
+}
+.spots .at-bronte {
+  left: 57.7%;
+  top: 78%;
+  width: 15%;
+  height: 38%;
+}
+.spots .at-chiron {
+  left: 78.6%;
+  top: 62%;
+  width: 23%;
+  height: 30%;
+}
+.spots .at-talos {
+  left: 66.6%;
+  top: 45%;
+  width: 8%;
+  height: 19%;
+}
+.spots a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  text-decoration: none;
+  color: #fff;
+  text-align: center;
+}
+.spots b,
+.spots small {
+  position: relative;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+  white-space: nowrap;
+  background: rgba(5, 7, 16, 0.86);
+  padding: 0.1rem 0.7rem;
+}
+.spots b {
+  font: 700 1.25rem/1.4 var(--display);
+  margin-top: -2.4rem;
+  color: var(--w);
+}
+.spots small {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.spots a:hover :is(b, small),
+.spots a:focus-visible :is(b, small) {
+  opacity: 1;
+  transform: none;
+}
+.spots a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* the launch line on the arrival, and what a lab costs to load */
+.launch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0.45rem 1rem 0.45rem 0.55rem;
+  border: 1px solid rgba(255, 180, 84, 0.55);
+  background: rgba(20, 12, 6, 0.62);
+  color: #fff;
+  text-decoration: none;
+  line-height: 1.35;
+  transition:
+    border-color 0.25s,
+    background 0.25s;
+}
+.launch b {
+  padding: 0.15rem 0.6rem;
+  background: #ffb454;
+  color: #1a0f02;
+  font: 700 0.95rem/1.5 var(--display);
+}
+.launch:hover,
+.launch:focus-visible {
+  border-color: #ffb454;
+  background: rgba(46, 27, 8, 0.8);
+}
+.show-nx .facts {
+  margin: 0;
+}
+:is(.show-nx, .show-atlas) .loads {
+  margin: 0;
+  max-width: 60rem;
+}
+.since {
+  margin-top: 1.6rem;
+}
+.since ul {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.since li {
+  line-height: 1.5;
+}
+.since time {
+  display: block;
+  font: 600 0.95rem/1.5 var(--display);
+  color: var(--blue-text);
+}
+
+/* the Roadster on its turntable, and the Atlas beside it at the same height */
+.spin,
+.turns {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2/1;
+  background: #03060e;
+}
+.spin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: grab;
+  touch-action: pan-y;
+  transform-origin: 0 0;
+  background: url("/images/roadster-studio-960.webp") center/cover;
+  transition:
+    transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.5s 0.35s;
+}
+.spin.ready canvas {
+  background: none;
+}
+.spin canvas:active {
+  cursor: grabbing;
+}
+.spin canvas:focus-visible {
+  outline-offset: -4px;
+}
+.spin .doors-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transform: matrix(1.174, 0, 0, 1.174, 0, 0) translate(-4.7%, -32.1%);
+  transition:
+    opacity 0.7s,
+    transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.spin.open .doors-open {
+  opacity: 1;
+  transform: none;
+}
+.spin.open canvas {
+  transform: translate(4.7%, 32.1%) scale(0.852);
+  opacity: 0;
+}
+.spin .hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.9rem;
+  font: 400 0.82rem var(--mono);
+  color: var(--platinum);
+  background: rgba(5, 7, 12, 0.66);
+  border: 1px solid var(--line-strong);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.spin .hint i {
+  font-style: normal;
+  color: var(--w);
+}
+.spin .hint.gone {
+  opacity: 0;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2rem;
+}
+.facts dt {
+  font: 400 0.75rem var(--mono);
+  color: var(--muted);
+}
+.facts dd {
+  font: 700 1.35rem/1.2 var(--display);
+  color: #fff;
+}
+.facts dd small {
+  font: 400 0.85rem var(--body);
+  color: var(--muted);
+}
+.turns img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.turns img + img {
+  opacity: 0;
+}
+html[data-motion="on"] .turns img + img {
+  animation: bay-turn 28s linear infinite backwards;
+}
+html[data-motion="on"] .turns img:nth-of-type(2) {
+  animation-delay: 7s;
+}
+html[data-motion="on"] .turns img:nth-of-type(3) {
+  animation-delay: 14s;
+}
+html[data-motion="on"] .turns img:nth-of-type(4) {
+  animation-delay: 21s;
+}
+
+/* ---------- the starship's desk ---------- */
+.ship-view {
+  position: relative;
+  min-height: 18rem;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: #03060d;
+}
+.ship-view canvas,
+.ship-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ship-view canvas {
+  opacity: 0;
+  transition: opacity 0.9s;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ship-still {
+  object-fit: cover;
+}
+.show-ship.live .ship-view canvas {
+  opacity: 1;
+}
+.legend {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  font-size: 0.92rem;
+  pointer-events: none;
+  text-shadow: 0 0 8px #000;
+}
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.45rem;
+  background: var(--k);
+  box-shadow: 0 0 10px var(--k);
+}
+.k-local {
+  --k: #6fb6ff;
+}
+.k-cloud {
+  --k: #ffbe63;
+}
+.k-held {
+  --k: #ff5c6e;
+}
+.ship-alarm {
+  position: absolute;
+  left: 50%;
+  top: 1.2rem;
+  transform: translateX(-50%);
+  padding: 0.4rem 1.1rem;
+  font: 700 1.05rem var(--display);
+  color: #fff;
+  background: rgba(150, 12, 34, 0.82);
+  border: 1px solid #ff5c6e;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.dark-link .ship-alarm {
+  opacity: 1;
+}
+.ship-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 7rem rgba(255, 40, 70, 0.5);
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+.dark-link .ship-view::after {
+  opacity: 0.3;
+}
+.ship-desk {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.95rem;
+  padding: 1.4rem;
+}
+.plug {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4.6rem;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  color: #fff;
+  background: rgba(255, 190, 99, 0.09);
+  border: 1px solid rgba(255, 190, 99, 0.5);
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.plug small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.plug b {
+  font: 700 1.35rem/1.15 var(--display);
+}
+.plug em {
+  font-style: normal;
+  font-weight: 700;
+  padding: 0.5rem 0.95rem;
+  background: #d81e3c;
+  color: #fff;
+}
+.plug:hover em {
+  background: #f0304f;
+}
+.plug .lever {
+  position: relative;
+  width: 2.1rem;
+  height: 3.2rem;
+  border: 1px solid var(--line-strong);
+  background: #06080e;
+}
+.plug .lever i {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 1.35rem;
+  top: 4px;
+  background: linear-gradient(#ffe0a8, #ffb347);
+  transition:
+    top 0.22s cubic-bezier(0.6, 0, 0.3, 1.5),
+    background 0.2s;
+}
+.plug[aria-pressed="false"] {
+  background: rgba(255, 61, 85, 0.13);
+  border-color: rgba(255, 92, 110, 0.75);
+}
+.plug[aria-pressed="false"] .lever i {
+  top: calc(100% - 1.35rem - 4px);
+  background: linear-gradient(#ff8b99, #d81e3c);
+}
+.plug[aria-pressed="false"] em {
+  background: #2257d0;
+}
+.bay-seg {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.bay-seg legend {
+  padding: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.bay-seg label {
+  position: relative;
+}
+.bay-seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.bay-seg span {
+  display: grid;
+  place-items: center;
+  min-height: 2.9rem;
+  border: 1px solid var(--line-strong);
+  margin-left: -1px;
+  font-weight: 700;
+}
+.bay-seg input:checked + span {
+  background: var(--pearl);
+  color: #05070c;
+}
+.bay-seg input:focus-visible + span {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.show-ship .sw {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  cursor: pointer;
+  position: relative;
+}
+.show-ship .sw input {
+  position: absolute;
+  opacity: 0;
+  width: 3rem;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.show-ship .sw > span {
+  width: 3rem;
+  height: 1.6rem;
+  border: 1px solid var(--line-strong);
+  background: #06080e;
+  position: relative;
+  flex: none;
+}
+.show-ship .sw > span::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.15rem;
+  bottom: 3px;
+  background: var(--muted);
+  transition: transform 0.2s;
+}
+.show-ship .sw input:checked + span::after {
+  transform: translateX(1.45rem);
+  background: #ff5c6e;
+}
+.show-ship .sw input:focus-visible + span {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.tally {
+  display: grid;
+  gap: 0.55rem;
+}
+.tally > div {
+  display: grid;
+  grid-template-columns: 9rem 2.2rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tally dd {
+  font: 700 1.5rem/1 var(--display);
+  color: #fff;
+  text-align: right;
+}
+.tally > div::after {
+  content: "";
+  height: 0.6rem;
+  background: linear-gradient(var(--k), var(--k)) 0 0 / calc(var(--n, 0) * 100%) 100% no-repeat rgba(226, 230, 238, 0.1);
+  transition: background-size 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tally > div {
+  --n: inherit;
+}
+.rule {
+  min-height: 4.6rem;
+}
+.rule small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.rule q {
+  quotes: none;
+  display: block;
+  font: 700 1.22rem/1.3 var(--display);
+  color: #fff;
+  text-wrap: balance;
+}
+.show-ship .fine {
+  margin: 0;
+}
+.aboard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 2rem;
+  margin-top: 1.3rem;
+}
+.aboard > span {
+  color: var(--muted);
+}
+.aboard a {
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.aboard small {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.studios-in {
+  margin-top: 1.4rem;
+  font-size: 0.98rem;
+}
+.studios-in b {
+  display: block;
+  color: #fff;
+}
+
+/* ---------- the scale ---------- */
+.ton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.4rem;
+}
+.doug-grid .ton {
+  grid-column: 1 / -1;
+}
+.ton h3 {
+  font-size: clamp(1.6rem, 2.6vw, 2.5rem);
+  margin: 0.3rem 0 0.7rem;
+}
+.ton .acts {
+  margin-top: 1rem;
+}
+.ton-scale {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: 15rem;
+}
+.slip {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 27rem);
+  min-height: 6.6rem;
+  display: grid;
+  align-content: center;
+  gap: 0.35rem;
+  padding: 0.9rem 1.2rem;
+  color: #11131a;
+  background: #f4f1e8;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.slip b {
+  font: 500 1.02rem/1.35 var(--mono);
+}
+.slip small {
+  color: #4a4d58;
+  font-size: 0.95rem;
+}
+.stack {
+  width: min(94%, 25rem);
+  height: 4.2rem;
+  margin-top: -0.6rem;
+  background: repeating-linear-gradient(180deg, #e9e5da 0 2px, #b9b4a6 2px 3px, #f3efe5 3px 5px, #cfcaba 5px 6px);
+  clip-path: polygon(1% 0, 99% 4%, 100% 34%, 98.6% 60%, 99.6% 100%, 0.6% 100%, 0 66%, 1.2% 30%);
+}
+.dial {
+  width: min(100%, 27rem);
+  padding: 0.7rem 1.2rem 0.8rem;
+  text-align: center;
+  font: 700 1.7rem/1.1 var(--display);
+  color: #ffd9a0;
+  background: #0a0d14;
+  border: 1px solid var(--line-strong);
+  border-top: 6px solid #6d7484;
+  font-variant-numeric: tabular-nums;
+}
+.dial small {
+  display: block;
+  font: 400 0.92rem var(--mono);
+  color: var(--muted);
+}
+html[data-motion="on"] .slip.drop {
+  animation: slip-in 0.42s cubic-bezier(0.3, 0.9, 0.3, 1.15);
+}
+html[data-motion="on"] .stack.drop {
+  animation: squash 0.4s 0.16s;
+}
+html[data-motion="on"] .dial.drop {
+  animation: squash 0.4s 0.2s;
+}
+@keyframes slip-in {
+  0% {
+    transform: translateY(-4.5rem) rotate(5deg);
+    opacity: 0;
+  }
+}
+@keyframes squash {
+  40% {
+    transform: translateY(3px) scaleY(0.985);
+  }
+}
+
+/* ---------- the cloak ---------- */
+.cloak-btn {
+  background: none;
+  border: 0;
+  border-left: 2px solid var(--red);
+  text-align: left;
+  font: inherit;
+}
+.cloak-btn:hover {
+  color: #fff;
+  border-color: #fff;
+}
+.hero .lede a {
+  color: inherit;
+  text-decoration-color: var(--red);
+}
+#decloak {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 12vh;
+  transform: translateX(-50%);
+  min-height: 3.2rem;
+  padding: 0 1.6rem;
+  font-size: 1.05rem;
+}
+main,
+footer,
+.hud,
+#bridge,
+.rail {
+  transition:
+    opacity 1.1s ease,
+    filter 1.1s ease;
+}
+html.cloaked :is(main, footer, .hud, #bridge, .rail) {
+  opacity: 0;
+  filter: blur(14px) brightness(2);
+  pointer-events: none;
+}
+html.cloaked #scrim {
+  opacity: 0;
+}
+html.js[data-motion="on"] .fleet-chip .bays i {
+  animation-delay: calc(3.1s + var(--i, 0) * 85ms);
+}
+
+/* ---------- widths ---------- */
+@media (min-width: 760px) {
+  .show .cap {
+    padding: 1.3rem 1.6rem 1.6rem;
+  }
+  .show-nx .cap {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .show-nx .cap > :is(p, div):not(.acts) {
+    grid-column: 1;
+  }
+  .show-nx .cap > :is(.facts, .acts) {
+    grid-column: 2;
+  }
+  .show-nx .cap > .facts {
+    grid-row: 1 / span 2;
+  }
+  .show-nx .cap > .acts {
+    grid-row: 3;
+    justify-content: flex-end;
+    align-self: end;
+  }
+  .ton {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media (min-width: 1000px) {
+  #worlds .deck {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .show-nx,
+  .show-ship {
+    grid-column: 1 / -1;
+  }
+  .show-ship {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(21rem, 1fr);
+  }
+  .show-ship .ship-view {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .show:is(.show-roadster, .show-atlas) .cap {
+    flex: 1;
+    grid-template-rows: auto 1fr auto;
+  }
+  .show-roadster .cap {
+    grid-template-rows: auto auto auto 1fr auto !important;
+  }
+}
+@media (min-width: 2000px) {
+  /* The hangar uses the whole deck: everything between the margin and the bridge. */
+  #worlds .frame {
+    width: calc(100% - 7vw - var(--bridge-w) - 4rem);
+  }
+  .show-ship {
+    grid-template-columns: minmax(0, 2.3fr) minmax(24rem, 1fr);
+  }
+}
+@media (max-width: 999px) {
+  .spots b,
+  .spots small {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  /* On a phone the names stand under the picture, where a thumb can reach them. */
+  .spots {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem 0;
+    background: rgb(10, 13, 20);
+  }
+  .spots li,
+  .spots li[class] {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
+  .spots a {
+    position: static;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    justify-content: center;
+    border: 1px solid var(--line-strong);
+  }
+  .spots b {
+    display: block;
+    opacity: 1;
+    transform: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-size: 1rem;
+  }
+  .ramp img {
+    transform: none;
+  }
+  .ship-view {
+    aspect-ratio: 4/3;
+  }
+  .tally > div {
+    grid-template-columns: 8.4rem 1.8rem 1fr;
+  }
+}
+
+/* ---------- header: at laptop widths the last button ran off the edge ---------- */
+@media (min-width: 1500px) and (max-width: 1799px) {
+  .hud-ctl [data-open-palette] {
+    display: none;
+  }
+}
+
+/* ---------- why the ship is called what it is called ---------- */
+.why-name {
+  margin: 0.9rem 0 1.1rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border-left: 3px solid var(--red, #ff3d55);
+  background: rgba(255, 255, 255, 0.035);
+}
+.why-name p {
+  margin: 0.35rem 0 0;
+  line-height: 1.55;
+}
+.why-name b {
+  font-family: var(--display);
+}
+
+/* The screen takes the film's own shape: scope for the feature, 16 by 9 for the Atlas film, upright on a phone. */
+.screen[data-shape="hd"] :is(video, .endcard) {
+  aspect-ratio: 16/9;
+}
+.screen[data-shape="tall"] :is(video, .endcard) {
+  aspect-ratio: 9/16;
+}
+/* The ring of light follows the iris, so its size and place follow the shape too. */
+.screen[data-shape="hd"] .iris {
+  width: 121.7%;
+  left: -10.85%;
+  margin-top: -32.72%;
+}
+.screen[data-shape="tall"] .iris {
+  width: 216.4%;
+  left: -58.2%;
+  margin-top: -19.3%;
+}
+
+/* Three things to do in the studio, in the room the card has to spare. */
+.todo {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--platinum);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.todo li {
+  padding-left: 1.1rem;
+  position: relative;
+}
+.todo li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid var(--red-text, #ff8a84);
+  transform: rotate(45deg);
+}
+/* The log keeps this release in the open and the last edition's entries one press away. */
+.log > ol {
+  columns: 1;
+}
+.log .older {
+  margin: 0.4rem 0 1rem;
+  border-top: 1px solid var(--line);
+}
+.log .older summary {
+  padding: 0.8rem 0;
+  min-height: 2.75rem;
+  font-weight: 700;
+  color: var(--blue-text);
+  cursor: pointer;
+}
+/* On a phone the contact card and the scale are two cards, with air between them. */
+@media (max-width: 759px) {
+  .doug-grid .ton {
+    margin-top: 1.4rem;
+  }
+}
+
+/* On the bridge layout the card is wide enough for the figures and the list to stand side by side. */
+@media (min-width: 2000px) {
+  .show-roadster .cap {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto !important;
+    column-gap: 3rem;
+  }
+  .show-roadster .cap > :not(.facts, .todo) {
+    grid-column: 1 / -1;
+  }
+}

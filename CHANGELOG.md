@@ -1,5 +1,35 @@
 # Changelog
 
+## V46.0.0 · Defiant · 01-01-2027
+
+Named for the ship docked at Deep Space Nine: a small prototype with too much engine for her hull, who nearly shook herself apart at full power, carried a borrowed cloak and wore a hull number that starts with NX. The structure, the words, the logo and the seven stations stay. The record is a new one: the read only observation of December 31, 2026.
+
+The cloak. The gate arrives hidden and appears while a visitor watches. One button, the C key, the palette or E.V.E. hides the whole page again, and one press brings it back. A visitor with motion paused or reduced gets the gate as it always was.
+
+The hangar. Worlds leads with the rebuilt Roadster Studio, which turns under a drag or the arrow keys and opens its doors, beside the Cashio Arms Atlas with 114 drawings. Under them NX Aeronautics Lab opens with seven concept aircraft on one wet ramp: Pegasus, Tyto, Pelican, Talos, Chiron, Zephyr and Bronte. Each name is a door to that aircraft's lab at cashio.us/nx, and the card says how large a lab is and how long it takes to build before anyone opens one.
+
+The starship. The Starship lab runs on the page: twelve requests travel between the ship and its cloud relay, and a lever cuts the link. It uses the same rules as the full room, it asks nothing of any AI service, and it is fetched only when a visitor comes near it.
+
+What moved. The Studios card left Worlds and its films stay in the Cinema. The Principles engine and Flight heritage are one line under the hangar.
+
+The new film. The Cashio Arms Atlas in one minute plays in the screening room and from a button on the Atlas card: 114 exhibits, sound effects and no talking. A desk gets the wide cut at about 13 MB and a phone held upright gets its own cut at about 6 MB. Both are served from this site, with captions and every line on the page, and nothing is fetched before a visitor presses play. The Atlas card now says how long a sheet takes to build.
+
+The scale. At the last station a scale weighs what a ton of error messages looks like, at one error to a page.
+
+The polish. Bit no longer talks over somebody who is reading: his line waits for open sky and stops when a card comes under it. The opening keeps real time on a slow device. A finger that scrolls past a card no longer fetches the page behind it. The Ship's log shows this release and folds the last edition away, and the Roadster card lists three things to do.
+
+The record. The scheduler, its jobs, the local model setting and the practice restore were read again by the fleet's own agent, whose answer is identified by `sourceProposalSha256`. A new part, Since the last record, gives three dated changes: one guest restored from an encrypted offsite copy, spending ceilings on the guarded paid routes, and the share of enabled jobs on the local lane.
+
+The New Year. Fireworks burst behind the gate and the last shell writes 2027 around the heart of gold, with a countdown before midnight, a hat for Bit, and words for E.V.E. It is a guest layer that is fetched only in season, by the visitor's own calendar, and takes itself down on Thu Jan 7, 2027. Motion off means no fireworks, and sound stays by invitation. `docs/v46/new-year.md` says how it comes out.
+
+The share picture. A link to the site now shows the gate, the signature and the headline, at `/v46/share-defiant.jpg`, made from the page itself by `scripts/build-v46-share-card.mjs`.
+
+The code. V46 lives in `src/v46`. V45 Heart of Gold is preserved at `/v45/` with its own code in `src/v45`, its page in `v45/index.html` and its receipt byte for byte at `public/v45/site-release.json`. The holiday layer stays with V45, where its season has ended.
+
+Gates, named because they changed. `tests/v46-defiant.test.mjs` and `tests/v46-runtime.test.mjs` cover the new front door, and the V45 suites now read `/v45/`.
+
+Rollback is the previous production commit `59e46a95988677106190ce2a2188e965bcea8ce4`.
+
 ## V45.10.0 · Heart of Gold · 12-17-2026
 
 Deck the Hulls: a holiday layer that takes itself down, and three small fixes from a nine category rating made on December 17, 2026. The record stays the read only observation of December 11, 2026. The look is the same.

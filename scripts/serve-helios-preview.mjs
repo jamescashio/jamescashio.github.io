@@ -41,6 +41,13 @@ http
         return;
       }
       const relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      // The Atlas and the NX lab live beside this site in repositories of their own. Here they get a stand in, so a page
+      // that fetches one ahead is not told that it does not exist.
+      if (relative === "atlas/" || relative === "nx/") {
+        response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" });
+        response.end(`<!doctype html><title>${relative} is served from its own repository</title>`);
+        return;
+      }
       let target = path.resolve(root, relative);
       if (target !== root && !target.startsWith(root + path.sep)) {
         response.writeHead(403).end();
