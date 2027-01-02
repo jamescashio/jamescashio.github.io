@@ -295,7 +295,9 @@ void main(){
         way = LANES[ways[lane++ % ways.length]];
       ring = way.includes("ring");
       crossed = false;
-      way.forEach((p, i) => (p === "ring" ? P[i].set(0, 0, -1) : place(/** @type {[number, number, number]} */ (p), P[i])));
+      way.forEach((p, i) =>
+        p === "ring" ? P[i].set(0, 0, -1) : place(/** @type {[number, number, number]} */ (p), P[i]),
+      );
       path.updateArcLengths();
       // The height of the view where the gate stands, or its width on a tall phone, whichever is less.
       const tall = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.length();
