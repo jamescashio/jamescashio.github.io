@@ -69,6 +69,10 @@ test("the layer's words follow the site's copy rule: no hyphen and no dash outsi
   assert.ok(spoken.length >= 36, `the layer has its lines (${spoken.length} found)`);
   for (const line of spoken) {
     assert.doesNotMatch(line, /[\u2010-\u2015]/, `no dash in: ${line}`);
-    assert.doesNotMatch(line.replace(/\$\{[^}]*\}/g, "").replace(/\b(SR|X)-\d+\b/g, ""), /[a-z]-[a-z]/i, `no hyphen in: ${line}`);
+    assert.doesNotMatch(
+      line.replace(/\$\{[^}]*\}/g, "").replace(/\b(SR|X)-\d+\b/g, ""),
+      /[a-z]-[a-z]/i,
+      `no hyphen in: ${line}`,
+    );
   }
 });

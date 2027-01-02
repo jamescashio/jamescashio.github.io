@@ -159,11 +159,7 @@ function yard(THREE) {
         const a = (i / seg) * Math.PI * 2,
           x = Math.cos(a),
           u = Math.sin(a);
-        pos.push(
-          Math.sign(x) * Math.abs(x) ** (2 / sq) * w,
-          y + Math.sign(u) * Math.abs(u) ** (2 / sq) * h,
-          z,
-        );
+        pos.push(Math.sign(x) * Math.abs(x) ** (2 / sq) * w, y + Math.sign(u) * Math.abs(u) ** (2 / sq) * h, z);
       }
     for (let r = 0; r < rows.length - 1; r++)
       for (let i = 0; i < seg; i++) {
@@ -215,10 +211,7 @@ function yard(THREE) {
     g.applyMatrix4(
       new THREE.Matrix4().compose(
         from.clone().add(to).multiplyScalar(0.5),
-        new THREE.Quaternion().setFromUnitVectors(
-          new THREE.Vector3(0, 0, 1),
-          to.clone().sub(from).normalize(),
-        ),
+        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), to.clone().sub(from).normalize()),
         new THREE.Vector3(1, 1, 1),
       ),
     );
@@ -396,7 +389,12 @@ const BUILD = {
     y.add(new THREE.TorusGeometry(0.25, 0.005, 6, 44).rotateX(Math.PI / 2), SILVER, { at: [0, 0.145, 0] });
     y.add(new THREE.ConeGeometry(0.035, 0.05, 16), SILVER, { at: [0, 0.2, 0], turn: [Math.PI, 0, 0] });
     for (const a of [0.5, 2.6, 4.7])
-      y.strut([Math.cos(a) * 0.17, 0.1, Math.sin(a) * 0.17], [Math.cos(a) * 0.02, 0.21, Math.sin(a) * 0.02], 0.003, SILVER);
+      y.strut(
+        [Math.cos(a) * 0.17, 0.1, Math.sin(a) * 0.17],
+        [Math.cos(a) * 0.02, 0.21, Math.sin(a) * 0.02],
+        0.003,
+        SILVER,
+      );
     y.add(new THREE.CylinderGeometry(0.105, 0.105, 0.065, 10), 0x2c2f38, { at: [0, 0.012, 0] });
     y.add(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 10), FOIL, { at: [0, -0.034, 0] });
     // The record, gold side out.
@@ -406,7 +404,8 @@ const BUILD = {
       glow: true,
     });
     y.strut([0.1, -0.01, 0], [0.66, -0.04, -0.08], 0.0055, SILVER);
-    for (let i = 0; i < 9; i++) y.box(0.004, 0.022, 0.022, STEEL, { at: [0.15 + i * 0.056, -0.0127 - i * 0.003, -0.007 - i * 0.008] });
+    for (let i = 0; i < 9; i++)
+      y.box(0.004, 0.022, 0.022, STEEL, { at: [0.15 + i * 0.056, -0.0127 - i * 0.003, -0.007 - i * 0.008] });
     y.strut([-0.1, -0.02, 0], [-0.4, -0.09, 0.02], 0.005, STEEL);
     for (let i = 0; i < 3; i++)
       y.add(new THREE.CylinderGeometry(0.026, 0.026, 0.075, 12).rotateZ(Math.PI / 2 + 0.23), 0x3b3f4a, {
@@ -530,17 +529,31 @@ const BUILD = {
     const { THREE } = y;
     y.rod(0.105, 0.05, 0.13, 0x5b606c, { at: [0, 0, -0.455] }, 26, true);
     y.rod(0.04, 0.02, 0.04, 0x9cc4ff, { at: [0, 0, -0.42], glow: true });
-    y.rod(0.135, 0.135, 0.3, (x, h, z) => (Math.floor((Math.atan2(h, x) + 3.2) * 2.55) % 2 ? SILVER : WHITE), {
-      at: [0, 0, -0.24],
-    }, 48);
+    y.rod(
+      0.135,
+      0.135,
+      0.3,
+      (x, h) => (Math.floor((Math.atan2(h, x) + 3.2) * 2.55) % 2 ? SILVER : WHITE),
+      {
+        at: [0, 0, -0.24],
+      },
+      48,
+    );
     for (const z of [-0.385, -0.095]) y.rod(0.137, 0.137, 0.012, 0x6d7482, { at: [0, 0, z] }, 40);
     for (let i = 0; i < 4; i++) {
       const a = Math.PI / 4 + (i * Math.PI) / 2;
       y.box(0.03, 0.03, 0.05, 0x4c515e, { at: [Math.cos(a) * 0.15, Math.sin(a) * 0.15, -0.16], turn: [0, 0, a] });
     }
-    y.rod(0.133, 0.034, 0.12, (x, h, z, n) => (Math.abs(Math.atan2(h, x) - 1.57) < 0.25 ? 0x3c4250 : 0xdde2ea), {
-      at: [0, 0, -0.028],
-    }, 36);
+    y.rod(
+      0.133,
+      0.034,
+      0.12,
+      (x, h) => (Math.abs(Math.atan2(h, x) - 1.57) < 0.25 ? 0x3c4250 : 0xdde2ea),
+      {
+        at: [0, 0, -0.028],
+      },
+      36,
+    );
     y.strut([0.1, -0.09, -0.37], [0.2, -0.2, -0.41], 0.006, STEEL);
     for (const [x, h] of [
       [0.17, -0.19],
@@ -551,14 +564,22 @@ const BUILD = {
       y.add(new THREE.ConeGeometry(0.03, 0.02, 14, 1, true).rotateX(Math.PI / 2), WHITE, { at: [x, h, -0.4] });
     // The lander, on the nose: a dark, folded cabin and a gold skirt with four legs.
     y.rod(0.04, 0.04, 0.05, 0x3c4250, { at: [0, 0, 0.055] });
-    y.add(new THREE.DodecahedronGeometry(0.105, 0), (x, h, z, n) => (n.y > 0.3 ? 0xa9afbb : n.x > 0 ? 0x565b67 : 0x2f333d), {
-      at: [0, 0, 0.14],
-      size: [1.15, 1, 0.78],
-    });
+    y.add(
+      new THREE.DodecahedronGeometry(0.105, 0),
+      (x, h, z, n) => (n.y > 0.3 ? 0xa9afbb : n.x > 0 ? 0x565b67 : 0x2f333d),
+      {
+        at: [0, 0, 0.14],
+        size: [1.15, 1, 0.78],
+      },
+    );
     y.box(0.09, 0.07, 0.09, 0x8b93a3, { at: [0.1, 0.02, 0.15] });
-    y.add(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 8).rotateX(Math.PI / 2), (x, h, z, n) => (n.z > 0.5 ? 0x8a5c1c : Math.abs(n.x) > 0.5 ? FOIL : 0xe0a53e), {
-      at: [0, 0, 0.275],
-    });
+    y.add(
+      new THREE.CylinderGeometry(0.15, 0.15, 0.1, 8).rotateX(Math.PI / 2),
+      (x, h, z, n) => (n.z > 0.5 ? 0x8a5c1c : Math.abs(n.x) > 0.5 ? FOIL : 0xe0a53e),
+      {
+        at: [0, 0, 0.275],
+      },
+    );
     y.rod(0.02, 0.05, 0.06, 0x5b606c, { at: [0, 0, 0.35] }, 18, true);
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2 + 0.0001,
@@ -695,8 +716,14 @@ const BUILD = {
       0x223044,
       16,
     );
-    y.add(new y.THREE.CylinderGeometry(0.026, 0.026, 0.004, 22).rotateZ(Math.PI / 2), BLUE, { at: [0.0735, 0.01, -0.02], both: true });
-    y.add(new y.THREE.CylinderGeometry(0.011, 0.011, 0.005, 5).rotateZ(Math.PI / 2), WHITE, { at: [0.0742, 0.01, -0.02], both: true });
+    y.add(new y.THREE.CylinderGeometry(0.026, 0.026, 0.004, 22).rotateZ(Math.PI / 2), BLUE, {
+      at: [0.0735, 0.01, -0.02],
+      both: true,
+    });
+    y.add(new y.THREE.CylinderGeometry(0.011, 0.011, 0.005, 5).rotateZ(Math.PI / 2), WHITE, {
+      at: [0.0742, 0.01, -0.02],
+      both: true,
+    });
     for (const [x, h] of [
       [0.009, 0.015],
       [-0.009, 0.015],
@@ -711,7 +738,10 @@ const BUILD = {
     y.rod(0.138, 0.138, 0.3, foil, { at: [0, 0, -0.24] }, 36);
     y.rod(0.138, 0.105, 0.03, SILVER, { at: [0, 0, -0.078] }, 36);
     y.rod(0.1, 0.1, 0.01, 0x0a0c12, { at: [0, 0, 0.34] }, 32);
-    y.add(new y.THREE.CylinderGeometry(0.108, 0.108, 0.008, 32).rotateX(Math.PI / 2), 0xe8ecf3, { at: [0, 0.13, 0.46], turn: [0.95, 0, 0] });
+    y.add(new y.THREE.CylinderGeometry(0.108, 0.108, 0.008, 32).rotateX(Math.PI / 2), 0xe8ecf3, {
+      at: [0, 0.13, 0.46],
+      turn: [0.95, 0, 0],
+    });
     y.box(0.5, 0.01, 0.014, STEEL, { at: [0, 0, 0.06] });
     y.plate(
       [
@@ -727,7 +757,10 @@ const BUILD = {
     y.strut([0, 0.1, 0.02], [0, 0.26, 0.02], 0.005, STEEL);
     y.strut([0, -0.1, 0.02], [0, -0.26, 0.02], 0.005, STEEL);
     for (const s of [1, -1])
-      y.add(new y.THREE.ConeGeometry(0.04, 0.018, 18, 1, true), WHITE, { at: [0, s * 0.265, 0.02], turn: [s > 0 ? Math.PI : 0, 0, 0] });
+      y.add(new y.THREE.ConeGeometry(0.04, 0.018, 18, 1, true), WHITE, {
+        at: [0, s * 0.265, 0.02],
+        turn: [s > 0 ? Math.PI : 0, 0, 0],
+      });
     y.strut([0.139, 0.02, -0.14], [0.139, 0.02, -0.34], 0.004, 0xffcf57, { both: true });
   },
   bronte(y) {

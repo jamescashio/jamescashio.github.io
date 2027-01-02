@@ -91,14 +91,18 @@ function paintMark(x, y, r, show) {
     const [h, v] = CORNER[i];
     c.style.transform = `translate(${(x + h * box).toFixed(1)}px,${(y + v * box * 0.84).toFixed(1)}px) rotate(${i * 90}deg)`;
   });
-  // The words hang under the ship, inside the open sky, and go above it when there is no room below.
+  // On a stacked page the words stand still at the top of the window of sky, where the gate's readout steps aside.
+  // Anywhere wider they hang under the ship, inside the open sky, and go above it when there is no room below.
+  if (state.mode === "phone" || state.mode === "tablet") {
+    tag.style.transform = "translate(12px,calc(var(--hud-h) + 10px))";
+    return;
+  }
   const w = innerWidth,
-    left = state.mode === "phone" || state.mode === "tablet" ? 10 : w * (state.mode === "wide" ? 0.36 : 0.53),
+    left = w * (state.mode === "wide" ? 0.36 : 0.53),
     right = state.mode === "wide" ? w * 0.84 : w - 14,
     under = y + box * 0.84 + 12,
-    low = state.mode === "phone" || state.mode === "tablet" ? innerHeight * 0.62 : innerHeight * 0.8;
-  const tx = Math.min(Math.max(x - tagW / 2, left), right - tagW),
-    ty = under + tagH > low ? y - box * 0.84 - tagH - 12 : under;
+    tx = Math.min(Math.max(x - tagW / 2, left), right - tagW),
+    ty = under + tagH > innerHeight * 0.8 ? y - box * 0.84 - tagH - 12 : under;
   tag.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
 }
 /** Write what the tag says: a question, or a name once it is known. */
@@ -161,7 +165,8 @@ function rush(from, to, dur, gain, delay = 0) {
   }
 }
 /** A name in the middle of a sentence. @param {string} name */
-const inSentence = (name) => (/^A /.test(name) ? `a${name.slice(1)}` : /^(Space|James|Inter|Hubble Space|Bell)/.test(name) ? `the ${name}` : name);
+const inSentence = (name) =>
+  /^A /.test(name) ? `a${name.slice(1)}` : /^(Space|James|Inter|Hubble Space|Bell)/.test(name) ? `the ${name}` : name;
 const show = flybys({
   next,
   peek,
@@ -174,8 +179,7 @@ const show = flybys({
     write(id);
     tone(96, 0.9, "sine", 0.1, 0.45);
     rush(2400, 160, 1.3, 0.2);
-    if (id === "sputnik")
-      for (let i = 0; i < 6; i++) tone(i % 2 ? 1780 : 1960, 0.22, "sine", 0.018, 0, 2 + i * 0.5);
+    if (id === "sputnik") for (let i = 0; i < 6; i++) tone(i % 2 ? 1780 : 1960, 0.22, "sine", 0.018, 0, 2 + i * 0.5);
     if (spoke) return;
     spoke = true;
     if (!seen.has(id)) bitSay("Contact. Something just dropped out of warp. Tell me if you recognize it.");

@@ -159,7 +159,10 @@ export function flybys(page) {
     const beam = new THREE.Group();
     for (const roll of [0, Math.PI / 2]) {
       // The bright end of the plane is its front, at the ship.
-      const g = new THREE.PlaneGeometry(1, 1).translate(-0.5, 0, 0).rotateY(-Math.PI / 2).rotateZ(roll);
+      const g = new THREE.PlaneGeometry(1, 1)
+        .translate(-0.5, 0, 0)
+        .rotateY(-Math.PI / 2)
+        .rotateZ(roll);
       const m = new THREE.Mesh(g, beamMat);
       m.frustumCulled = false;
       m.renderOrder = 5;
@@ -259,10 +262,10 @@ void main(){
     function zone() {
       const w = innerWidth,
         h = innerHeight;
-      if (view.stacked) return [w * 0.1, Math.max(96, view.winTop + 24), w * 0.9, view.winTop + view.winTall * 0.84];
-      return state.mode === "wide"
-        ? [w * 0.38, h * 0.16, w * 0.84, h * 0.8]
-        : [w * 0.55, h * 0.17, w * 0.97, h * 0.82];
+      // On a stacked page the tag takes the top of the window of sky, and the ships keep to the rest of it.
+      if (view.stacked)
+        return [w * 0.14, view.winTop + view.winTall * 0.62, w * 0.86, view.winTop + view.winTall * 0.94];
+      return state.mode === "wide" ? [w * 0.38, h * 0.16, w * 0.84, h * 0.8] : [w * 0.55, h * 0.17, w * 0.97, h * 0.82];
     }
     const place = ([across, up, depth], into) => {
       const [l, t, r, b] = zone();
@@ -297,7 +300,7 @@ void main(){
       // The height of the view where the gate stands, or its width on a tall phone, whichever is less.
       const tall = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.length();
       unit = tall * Math.min(1, (innerWidth / innerHeight) * 0.78);
-      length = unit * who.size * (ring ? 0.82 : 1);
+      length = unit * who.size * (ring ? 0.82 : 1) * (view.stacked ? 1.5 : 1);
       path.getPointAt(0, entry);
       path.getTangentAt(0, entryDir);
       path.getPointAt(1, exit);
@@ -401,8 +404,7 @@ void main(){
       }
       // Past a third of the way out there is no ship left to see, only the light it was.
       carrier.visible = a > FOLD && outK < 0.34;
-      let stretch = 1,
-        white = 0;
+      let stretch, white;
       if (a < T_IN) {
         at.copy(entry).addScaledVector(entryDir, -(1 - slow) * unit * 5);
         dir.copy(entryDir);
@@ -474,7 +476,8 @@ void main(){
       const tail = gone >= 0 ? Math.exp(-gone * 3) : pop >= 0 ? (1 - slow) ** 0.8 : 0;
       beam.visible = tail > 0.01;
       if (beam.visible) {
-        const long = gone >= 0 ? Math.min(at.distanceTo(exit), unit * 16) + unit * 0.1 : unit * 5 * (1 - slow) + unit * 0.3;
+        const long =
+          gone >= 0 ? Math.min(at.distanceTo(exit), unit * 16) + unit * 0.1 : unit * 5 * (1 - slow) + unit * 0.3;
         beam.position.copy(at);
         beam.lookAt(_v.copy(at).add(dir));
         beam.scale.set(unit * 0.05 * (0.4 + tail), unit * 0.05 * (0.4 + tail), long);
@@ -482,8 +485,14 @@ void main(){
       }
       /* the mark around it, for the page to draw */
       _v.copy(at).project(camera);
-      const r = (length * 0.56 * innerHeight) / (2 * Math.tan((camera.fov * Math.PI) / 360)) / at.distanceTo(camera.position);
-      page.mark((_v.x * 0.5 + 0.5) * innerWidth, (-_v.y * 0.5 + 0.5) * innerHeight, r, inK > 0.75 && gone < 0 && _v.z < 1);
+      const r =
+        (length * 0.56 * innerHeight) / (2 * Math.tan((camera.fov * Math.PI) / 360)) / at.distanceTo(camera.position);
+      page.mark(
+        (_v.x * 0.5 + 0.5) * innerWidth,
+        (-_v.y * 0.5 + 0.5) * innerHeight,
+        r,
+        inK > 0.75 && gone < 0 && _v.z < 1,
+      );
       return false;
     };
   }

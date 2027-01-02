@@ -379,7 +379,14 @@ export async function createSky(opts) {
     if (live) {
       if (shipU < 0) {
         shipWait -= dt;
-        if (shipWait < 0 && boot >= 1 && !state.contact && state.jump === 0 && im === 0 && (state.p < 0.55 || state.p > 4.7)) {
+        if (
+          shipWait < 0 &&
+          boot >= 1 &&
+          !state.contact &&
+          state.jump === 0 &&
+          im === 0 &&
+          (state.p < 0.55 || state.p > 4.7)
+        ) {
           shipU = 0;
           shipCrossed = false;
         }

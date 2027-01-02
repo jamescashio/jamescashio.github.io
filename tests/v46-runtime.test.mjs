@@ -356,10 +356,12 @@ test("a scroll reads no layout inside its frames and leaves the root's style alo
   const page = await visit(t);
   await expect(page.locator("#stage")).toHaveClass(/is-(live|static)/, { timeout: 30000 });
   const seen = await page.evaluate(async () => {
-    const count = { rect: 0, height: 0 };
+    const count = { rect: 0, bubble: 0, height: 0 };
     const rect = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function () {
-      count.rect++;
+      // Bit looks where his line would stand on a timer of his own, outside the frames, so he is counted by the clock.
+      if (this.classList.contains("bit-say")) count.bubble++;
+      else count.rect++;
       return rect.call(this);
     };
     const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight");
@@ -372,6 +374,7 @@ test("a scroll reads no layout inside its frames and leaves the root's style alo
       },
     });
     const end = height.get.call(document.documentElement) - innerHeight;
+    const from = performance.now();
     let frames = 0;
     await new Promise((done) => {
       const step = () => {
@@ -383,9 +386,11 @@ test("a scroll reads no layout inside its frames and leaves the root's style alo
       requestAnimationFrame(step);
     });
     await new Promise((r) => setTimeout(r, 400));
+    const ms = performance.now() - from;
     const own = (selector, name) => document.querySelector(selector).style.getPropertyValue(name);
     return {
       frames,
+      ms,
       ...count,
       root: ["--p", "--rail", "--veil"].map((name) => document.documentElement.style.getPropertyValue(name)).join(""),
       bar: Number(own(".progress", "--p")),
@@ -394,7 +399,8 @@ test("a scroll reads no layout inside its frames and leaves the root's style alo
   });
   // Until 45.7 every frame read Bit's place and the page's height, one of each per frame: 90 of each in this scroll.
   // On a wide screen each read cost more than the frame. A few reads between frames, when the page is measured, are fine.
-  assert.ok(seen.rect < seen.frames / 4, `${seen.rect} rectangle reads in ${seen.frames} frames`);
+  assert.ok(seen.rect < seen.frames / 10, `${seen.rect} rectangle reads in ${seen.frames} frames`);
+  assert.ok(seen.bubble <= seen.ms / 280 + 2, `${seen.bubble} looks at Bit's line in ${Math.round(seen.ms)} ms`);
   assert.ok(seen.height < seen.frames / 4, `${seen.height} page height reads in ${seen.frames} frames`);
   assert.equal(seen.root, "", "nothing that changes per frame is written on the root");
   assert.ok(seen.bar > 0.9, `the progress bar followed the scroll to ${seen.bar}`);
@@ -1193,4 +1199,53 @@ test("the New Year: the clock counts down to midnight and turns, and with motion
   await still.click();
   await expect(calm.locator("[data-toast]")).toContainText("Motion is paused");
   await expect(calm.locator("html")).not.toHaveClass(/\byear-up\b/);
+});
+
+test("passing traffic: from Thu Jan 7, 2027 a ship can be hailed, recognized and counted, and the count is kept", async (t) => {
+  const page = await visit(t, { init: calendar(2027, 0, 7, 9) });
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 60000 });
+  const hail = page.locator("#arrival .hail-go");
+  await expect(hail).toContainText("Passing traffic", { timeout: 30000 });
+  await hail.click();
+  const mark = page.locator(".contact");
+  await expect(mark).toHaveClass(/\bon\b/, { timeout: 60000 });
+  await expect(mark.locator(".contact-who")).toBeHidden();
+  // The button moves with the ship, so it is pressed from the keyboard, which is also how the focus is checked.
+  await mark.locator(".contact-go").focus();
+  await page.keyboard.press("Enter");
+  await expect(mark.locator(".contact-who b")).toHaveText("Space Shuttle");
+  await expect(hail).toContainText("1 of 12 spotted");
+  await expect(hail).toBeFocused();
+  assert.equal(await page.evaluate(() => localStorage.getItem("cashio-contacts")), "shuttle");
+  await expect(mark).not.toHaveClass(/\bon\b/, { timeout: 90000 });
+  await page.reload({ waitUntil: "load" });
+  await expect(hail).toContainText("1 of 12 spotted", { timeout: 30000 });
+  await page.locator("[data-bit-open]").click();
+  await page.locator("[data-bit-panel] [data-traffic-toggle]").click();
+  await expect(hail).toBeHidden();
+
+  const calm = await visit(t, { init: calendar(2027, 0, 7, 9), motion: "reduce" });
+  await calm.locator("#arrival .hail-go").click({ timeout: 30000 });
+  await expect(calm.locator("[data-toast]")).toContainText("Motion is paused");
+  await expect(calm.locator(".contact")).not.toHaveClass(/\bon\b/);
+});
+
+test("a first visit prepares the sky's programs before drawing with them, and no light is ever switched", async (t) => {
+  // Programs take their time here, as they do on a graphics card that has never seen them. Drawing with one that is not
+  // ready would make the browser stop and wait.
+  const page = await visit(t, {
+    init: `{
+      const P = WebGL2RenderingContext.prototype, early = (window.__early = []), SLOW = 900;
+      const ask = P.getExtension, link = P.linkProgram, get = P.getProgramParameter, use = P.useProgram;
+      P.getExtension = function (n) { return n === "KHR_parallel_shader_compile" ? { COMPLETION_STATUS_KHR: 0x91b1 } : ask.call(this, n); };
+      P.linkProgram = function (p) { p.at = performance.now(); return link.call(this, p); };
+      P.getProgramParameter = function (p, e) { return e === 0x91b1 ? performance.now() - p.at > SLOW : get.call(this, p, e); };
+      P.useProgram = function (p) { if (p && !p.seen) { p.seen = true; if (performance.now() - p.at < SLOW) early.push(Math.round(performance.now())); } return use.call(this, p); };
+    }`,
+  });
+  await expect(page.locator("#stage")).toHaveClass(/is-live/, { timeout: 60000 });
+  await page.waitForTimeout(6000);
+  // The nebula is painted once at the start with a small program of its own, and the cloak's redraw has one variant.
+  const early = await page.evaluate(() => /** @type {any} */ (window).__early.length);
+  assert.ok(early <= 3, `${early} programs were drawn with before they were ready`);
 });
