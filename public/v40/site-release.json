@@ -1,18 +1,18 @@
 {
-  "experienceVersion": "46.0.0",
-  "releaseId": "defiant-46.0.0-20270101",
+  "experienceVersion": "46.1.0",
+  "releaseId": "defiant-46.1.0-20270107",
   "releaseName": "DEFIANT",
   "visualEdition": "Defiant",
   "presentation": {
     "name": "Defiant",
     "subtitle": "Human in command",
-    "revision": "The gate arrives under a cloak and drops it. The Worlds station leads with a Roadster to spin and the Arms Atlas, NX Aeronautics Lab opens under them with seven aircraft, and the starship opens up and flies on the page.",
-    "preparedDate": "2027-01-01"
+    "revision": "The gate arrives under a cloak and drops it. The Worlds station leads with a Roadster to spin and the Arms Atlas, NX Aeronautics Lab opens under them with seven aircraft, and the starship opens up and flies on the page. Since Thu Jan 7, 2027 ships drop out of warp beside the gate for a visitor to recognize.",
+    "preparedDate": "2027-01-07"
   },
   "entry": "/",
   "status": "released",
   "published": true,
-  "releaseDate": "2027-01-01",
+  "releaseDate": "2027-01-07",
   "previousExperience": {
     "version": "45.10.0",
     "entry": "/v45/",
@@ -25,7 +25,7 @@
     "routingObserved": null
   },
   "statement": "V46 Defiant is named for the ship docked at Deep Space Nine. The gate arrives cloaked and appears as a visitor watches, and one button hides the page again. The Worlds station leads with the rebuilt Roadster, which turns under a drag, and the Cashio Arms Atlas; NX Aeronautics Lab opens under them with seven concept aircraft; and the starship lab runs on the page itself. The sky is generative artwork. The helm, the starship, E.V.E. and Bit are scripted browser experiences that send no requests. The aircraft are design studies and every figure on them is an estimate. Observation records and historical releases retain their original dates, versions and limits.",
-  "updatedDate": "2027-01-01",
+  "updatedDate": "2027-01-07",
   "previousRelease": {
     "version": "45.10.0",
     "name": "Heart of Gold",

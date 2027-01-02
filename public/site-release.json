@@ -28,7 +28,7 @@
   },
   "frontDoor": {
     "entry": "/",
-    "experienceVersion": "46.0.0",
+    "experienceVersion": "46.1.0",
     "visualEdition": "Defiant",
     "receipt": "/v40/site-release.json"
   }

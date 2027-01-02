@@ -247,8 +247,8 @@ test("the release receipt advances to V46 and preserves V45 Heart of Gold's exac
   const receipt = JSON.parse(await read("public/v40/site-release.json"));
   const pkg = JSON.parse(await read("package.json"));
   assert.equal(receipt.experienceVersion, pkg.version);
-  assert.equal(pkg.version, "46.0.0");
-  assert.equal(receipt.releaseId, "defiant-46.0.0-20270101");
+  assert.equal(pkg.version, "46.1.0");
+  assert.equal(receipt.releaseId, "defiant-46.1.0-20270107");
   assert.equal(receipt.published, receipt.status === "released");
   assert.deepEqual(receipt.previousRelease, {
     version: "45.10.0",
@@ -526,8 +526,11 @@ test("the screening room opens on the feature and holds the Atlas film, with eve
 test("the log keeps this release in the open and the last edition one press away", async () => {
   const document = await page();
   const open = [...document.querySelectorAll(".log > ol > li")];
-  assert.equal(open.length, 1);
-  assert.match(open[0].textContent, /V46 Defiant/);
+  assert.deepEqual(
+    open.map((entry) => entry.textContent.match(/V46(?:\.\d+)? Defiant/)?.[0]),
+    ["V46.1 Defiant", "V46 Defiant"],
+  );
+  assert.ok(open[0].classList.contains("now") && !open[1].classList.contains("now"));
   const older = [...document.querySelectorAll(".log details.older li")];
   assert.equal(older.length, 8);
   for (const entry of older) assert.match(entry.textContent, /V45(?:\.\d+)?(?: to V45\.\d+)? Heart of Gold/);

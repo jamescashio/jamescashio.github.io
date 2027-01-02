@@ -1,5 +1,19 @@
 # Changelog
 
+## V46.1.0 · Defiant · 01-07-2027
+
+What follows the fireworks, and a first visit that no longer stalls. Doug saw it in a private preview on Fri Jan 1, 2027 and set the day. The record stays the read only observation of December 31, 2026. The look is the same.
+
+Passing traffic. Space folds beside the gate, a ship drops out of warp, crosses the open sky and jumps away. There are twelve, drawn from plain shapes in `src/v46/flyby-ships.js`: real craft, a red convertible, a teapot and Bronte from the NX Lab. No film's ship is among them. A visitor presses "Hey, I recognize that" for the name and a line, and the page counts them in this browser only. A button calls the next one in, Bit has lines, E.V.E. answers `traffic`, `hail` and `warp`, and a switch turns it off. Motion paused or reduced means an empty sky and a polite note. `main.js` fetches the layer only when the New Year's layer is out of season.
+
+The first visit. On Windows the browser built the sky's largest drawing programs in the middle of the opening and the page stood still, for about 28 seconds on a fast graphics card. The noise the sky is painted with now comes from one small table made once, every program is prepared before it is drawn with, and the gate's light is dimmed, never removed, so nothing is built twice.
+
+The fixes. The Atlas card opens on a picture with the whole carrier in it. The default text is one step smaller, and Large on the text button is close to the old size. On a wide screen an instrument is whole or absent, never cut at the bottom. The starship's legend has a ground behind it.
+
+Gates, named because they changed. `tests/v46-traffic.test.mjs` is new. `tests/v46-runtime.test.mjs` gains a test for the traffic and one that makes every program slow and counts the early ones, and its scroll test now times Bit's own looks by the clock, because a slow machine failed it one run in two.
+
+Rollback is the previous production commit `3b7c858b193acbc087e4eebe589ac97c759d4ccd`.
+
 ## V46.0.0 · Defiant · 01-01-2027
 
 Named for the ship docked at Deep Space Nine: a small prototype with too much engine for her hull, who nearly shook herself apart at full power, carried a borrowed cloak and wore a hull number that starts with NX. The structure, the words, the logo and the seven stations stay. The record is a new one: the read only observation of December 31, 2026.

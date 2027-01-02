@@ -16,15 +16,15 @@ const currentRelease = JSON.parse(await read("public/v40/site-release.json"));
 const currentVersionLabel = `V${currentRelease.experienceVersion.split(".")[0]}`;
 
 test("Defiant identity advances the current release and preserves the exact V45, V44, V43 and V42 receipts", async () => {
-  assert.equal(currentRelease.experienceVersion, "46.0.0");
+  assert.equal(currentRelease.experienceVersion, "46.1.0");
   assert.equal(currentRelease.releaseName, "DEFIANT");
   assert.equal(currentRelease.visualEdition, "Defiant");
   assert.equal(currentRelease.presentation.name, currentRelease.visualEdition);
-  assert.equal(currentRelease.releaseId, "defiant-46.0.0-20270101");
-  assert.equal(currentRelease.updatedDate, "2027-01-01");
+  assert.equal(currentRelease.releaseId, "defiant-46.1.0-20270107");
+  assert.equal(currentRelease.updatedDate, "2027-01-07");
   // The record and the release share a day.
   assert.equal(currentRelease.evidenceSnapshot.fleetObserved, "2026-12-31");
-  assert.equal(currentRelease.presentation.preparedDate, "2027-01-01");
+  assert.equal(currentRelease.presentation.preparedDate, "2027-01-07");
   // Doug approved publication; approval sets the release date and published flag together.
   assert.equal(currentRelease.published, currentRelease.status === "released");
   assert.equal(currentRelease.releaseDate === null, !currentRelease.published);
